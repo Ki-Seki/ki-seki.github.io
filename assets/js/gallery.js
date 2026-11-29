@@ -325,10 +325,22 @@
     showInfo = localStorage.getItem('gallery:info') === '1'
   } catch {}
 
+  const link = (p) => '#' + encodeURIComponent(p.id)
+
+  // index of the photo the address names, or -1
+  function wanted() {
+    let id = ''
+    try {
+      id = decodeURIComponent(location.hash.slice(1))
+    } catch {}
+    return id ? photos.findIndex((p) => p.id === id) : -1
+  }
+
   function step(d) {
     pos += d
     sync()
     render()
+    history.replaceState(history.state, '', link(photoAt(pos)))
   }
 
   function render() {
@@ -349,7 +361,6 @@
     hi.alt = 'Photograph' + (p.taken ? ', ' + new Date(p.taken).toDateString() : '')
     fillInfo(p)
     layout()
-    history.replaceState(null, '', '#' + encodeURIComponent(p.id))
 
     for (const d of [1, -1]) {
       const q = photoAt(pos + d)
@@ -481,7 +492,42 @@
 
   const resetZoom = () => setZoom({ z: 1, x: 0, y: 0 }, true)
 
-  // --- gestures: tap sides = prev/next, double tap = zoom, swipe, pinch, pan
+  // --- pulling the photo down puts it back on the pile
+
+  function pull(dy) {
+    const y = Math.max(0, dy)
+    viewer.classList.add('is-pulling')
+    frame.classList.remove('is-easing')
+    frame.style.translate = `0px ${y}px`
+    frame.style.scale = 1 - Math.min(y / 1600, 0.14)
+    viewer.style.setProperty('--gallery-pull', Math.min(y / 360, 0.85))
+  }
+
+  function unpull() {
+    viewer.classList.remove('is-pulling')
+    viewer.style.removeProperty('--gallery-pull')
+    resetZoom()
+  }
+
+  // let go far enough down, or with a flick downwards, and the viewer closes
+  function drop(g, e) {
+    const dy = e.clientY - g.y0
+    const trail = g.trail || []
+    const first = trail[0]
+    const last = trail[trail.length - 1]
+    const fresh = last && performance.now() - last.t < 120 && last.t > first.t
+    const vy = fresh ? (last.y - first.y) / (last.t - first.t) : 0
+    if (e.type !== 'pointerup' || !(dy > 110 || (dy > 24 && vy > 0.5))) return unpull()
+    viewer.classList.remove('is-pulling')
+    if (!reduced.matches) {
+      frame.classList.add('is-easing')
+      frame.style.translate = `0px ${dy + 60}px`
+    }
+    close()
+  }
+
+  // --- gestures: tap sides = prev/next, double tap = zoom, swipe, pinch, pan,
+  // pull down = close
 
   const pointers = new Map()
   let gesture = null
@@ -500,6 +546,7 @@
       gesture = { type: 'pan', x0: e.clientX, y0: e.clientY, start: { ...zoom }, moved: false }
     } else if (pointers.size === 2) {
       clearTimeout(tapTimer)
+      if (gesture?.pull) unpull()
       const [a, b] = [...pointers.values()]
       gesture = { type: 'pinch', d0: Math.hypot(a.x - b.x, a.y - b.y) || 1, m0: mid(a, b), start: { ...zoom } }
     }
@@ -521,8 +568,16 @@
     } else if (gesture?.type === 'pan') {
       const dx = e.clientX - gesture.x0
       const dy = e.clientY - gesture.y0
-      if (Math.hypot(dx, dy) > 6) gesture.moved = true
-      if (zoom.z > 1 && gesture.moved) {
+      if (!gesture.moved && Math.hypot(dx, dy) > 6) {
+        gesture.moved = true
+        // at its fitted size, a drag that sets off downwards pulls the photo
+        gesture.pull = zoom.z <= 1 && dy > Math.abs(dx)
+      }
+      if (gesture.pull) {
+        pull(dy)
+        const now = performance.now()
+        gesture.trail = [...(gesture.trail || []), { y: e.clientY, t: now }].filter((s) => now - s.t < 90)
+      } else if (zoom.z > 1 && gesture.moved) {
         viewer.classList.add('is-panning')
         setZoom({ z: zoom.z, x: gesture.start.x + dx, y: gesture.start.y + dy })
       }
@@ -542,6 +597,7 @@
     }
     gesture = null
     viewer.classList.remove('is-panning')
+    if (g?.pull) return drop(g, e)
     if (g?.type !== 'pan' || e.type === 'pointercancel') return
     const dx = e.clientX - g.x0
     const dy = e.clientY - g.y0
@@ -597,24 +653,51 @@
 
   stage.addEventListener('pointerleave', () => cursor.classList.remove('is-on'))
 
-  function open(viaKey = false) {
-    if (!deck.length) return
+  // --- opening and closing. The open viewer is a history entry of its own,
+  // so Back (on a phone, the system gesture) closes it instead of leaving the
+  // page.
+
+  function show(viaKey = false) {
     viewing = true
     viewer.hidden = false
+    viewer.style.removeProperty('--gallery-pull')
     viewer.classList.toggle('can-hover', finePointer.matches)
     render()
     requestAnimationFrame(() => requestAnimationFrame(() => viewer.classList.add('is-open')))
     if (viaKey) $('[data-act="close"]', viewer).focus({ preventScroll: true })
   }
 
-  function close() {
+  function shut() {
     viewing = false
     clearTimeout(tapTimer)
     viewer.classList.remove('is-open')
     cursor.classList.remove('is-on')
-    history.replaceState(null, '', location.pathname + location.search)
     setTimeout(() => !viewing && (viewer.hidden = true), ms(240))
   }
+
+  function open(viaKey = false) {
+    if (!deck.length) return
+    history.pushState({ galleryViewer: true }, '', link(photoAt(pos)))
+    show(viaKey)
+  }
+
+  // A photo's own link starts in the viewer with no entry of the pile behind
+  // it; closing then only clears the address.
+  function close() {
+    if (!viewing) return
+    shut()
+    if (history.state?.galleryViewer) history.back()
+    else history.replaceState(null, '', location.pathname + location.search)
+  }
+
+  // Back closed the viewer, or Forward returned to a photo
+  addEventListener('popstate', () => {
+    const at = wanted()
+    if (at < 0) return viewing && shut()
+    pos += mod(deck.indexOf(at) - pos, deck.length)
+    sync()
+    viewing ? render() : show()
+  })
 
   // --- controls -------------------------------------------------------------
 
@@ -681,8 +764,7 @@
         return
       }
       deck = shuffled(photos.length)
-      const wanted = decodeURIComponent(location.hash.slice(1))
-      const at = wanted ? photos.findIndex((p) => p.id === wanted) : -1
+      const at = wanted()
       if (at >= 0) {
         const j = deck.indexOf(at)
         ;[deck[0], deck[j]] = [deck[j], deck[0]]
@@ -690,7 +772,7 @@
       measure()
       if (at >= 0) {
         sync()
-        open()
+        show()
       } else {
         sync(deal)
       }

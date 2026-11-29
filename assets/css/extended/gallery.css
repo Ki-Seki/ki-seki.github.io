@@ -51,10 +51,12 @@
    tossed away leaves through the header and the bar, under their text. */
 
 /* No empty scrollbar track; its space stays, so the header sits where it
-   does on the other pages (which always show the track) */
+   does on the other pages (which always show the track). And since nothing
+   scrolls, a drag downwards must not end in a phone's pull-to-refresh. */
 html:has(.gallery) {
   overflow: hidden;
   scrollbar-gutter: stable;
+  overscroll-behavior: none;
 }
 
 body:has(.gallery) {
@@ -62,6 +64,7 @@ body:has(.gallery) {
   flex-direction: column;
   height: 100dvh;
   overflow: hidden;
+  overscroll-behavior: none;
 }
 
 body:has(.gallery) .header {
@@ -281,7 +284,6 @@ body:has(.gallery) .main {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-rows: minmax(0, 1fr) auto;
-  background: var(--gallery-table);
   opacity: 0;
   transition: opacity 0.22s ease;
 }
@@ -292,6 +294,41 @@ body:has(.gallery) .main {
 
 .gallery-viewer.is-open {
   opacity: 1;
+}
+
+/* while it fades in or out, touches go to the pile below */
+.gallery-viewer:not(.is-open) {
+  pointer-events: none;
+}
+
+/* The table colour behind the photo is a layer of its own. Pulling the photo
+   down to close it (--gallery-pull grows from 0 towards 1) first fades the
+   bar and the details, then that layer, so the page shows through with its
+   own bar and the two bars' labels never overlap. */
+.gallery-viewer::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--gallery-table);
+  opacity: clamp(0, (1 - var(--gallery-pull, 0)) * 1.14, 1);
+}
+
+.gallery-viewer .gallery-bar,
+.gallery-info {
+  opacity: clamp(0, 1 - var(--gallery-pull, 0) * 8, 1);
+}
+
+.gallery-viewer::before,
+.gallery-viewer .gallery-bar,
+.gallery-info {
+  transition: opacity 0.28s cubic-bezier(0.2, 0.8, 0.25, 1);
+}
+
+.gallery-viewer.is-pulling::before,
+.gallery-viewer.is-pulling .gallery-bar,
+.gallery-viewer.is-pulling .gallery-info {
+  transition: none;
 }
 
 .gallery-viewer .gallery-bar {
@@ -468,7 +505,10 @@ body:has(.gallery) .main {
   .gallery-emulsion img,
   .gallery-frame,
   .gallery-frame .gallery-hi.is-in,
-  .gallery-viewer {
+  .gallery-viewer,
+  .gallery-viewer::before,
+  .gallery-viewer .gallery-bar,
+  .gallery-info {
     transition-duration: 0.01s;
   }
 
