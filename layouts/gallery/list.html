@@ -1,7 +1,7 @@
 {{ define "main" }}
 {{- /* A pile of photo prints under the site header, and a full-screen viewer.
   assets/js/gallery.js fills both from photos.json on the data site
-  (params.gallery.data), which the gallery repo builds and deploys. The bar
+  (params.gallery.data), which the gallery-data repo builds and deploys. The bar
   stands where the site footer would: the section hides that (hideFooter). */ -}}
 <section class="gallery" data-src="{{ site.Params.gallery.data }}">
   <h1 class="gallery-heading">{{ .Title }}</h1>

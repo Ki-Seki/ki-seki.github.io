@@ -155,10 +155,10 @@ params:
     - ki-seki.github.io
 
   # Where the gallery page (content/gallery) gets its photos, thumbnails and
-  # photos.json: the Pages site of the gallery repo (Ki-Seki/gallery), which
+  # photos.json: the Pages site of the photo repo (Ki-Seki/gallery-data), which
   # optimizes uploaded photos and builds the manifest.
   gallery:
-    data: https://ki-seki.github.io/gallery/
+    data: https://ki-seki.github.io/gallery-data/
 
   assets:
     disableHLJS: true
