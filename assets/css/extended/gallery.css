@@ -118,6 +118,11 @@ body:has(.gallery) .main {
   border-radius: 2px;
 }
 
+/* the open viewer takes the focus itself, to keep it off the page behind */
+.gallery .gallery-viewer:focus-visible {
+  outline: none;
+}
+
 /* bar: four columns as wide as the site header, so its ends line up with
    the logo and the menu */
 

@@ -27,6 +27,8 @@
   const lo = $('.gallery-lo', viewer)
   const hi = $('.gallery-hi', viewer)
   const cursor = $('.gallery-cursor', viewer)
+  // the page under the open viewer, kept out of reach of Tab, touches and screen readers
+  const behind = [document.querySelector('.header'), table, $('.gallery-bar')].filter(Boolean)
 
   let photos = []
   let deck = [] // shuffled indices into photos
@@ -140,11 +142,11 @@
     $$('[data-total]').forEach((el) => (el.textContent = pad(n)))
   }
 
-  function rebuild() {
+  function rebuild(enter) {
     for (const c of cards.values()) c.el.remove()
     cards.clear()
     measure()
-    sync()
+    sync(enter)
   }
 
   const fadeIn = (c) => c.el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms(320), easing: 'ease-out' })
@@ -232,7 +234,7 @@
       deck = shuffled(photos.length)
       pos = 0
       busy = false
-      sync(deal)
+      rebuild(deal) // from an empty table, measured now: the window may have been resized meanwhile
     }, ms(380 + leaving.length * 30))
   }
 
@@ -319,9 +321,11 @@
   const info = $('.gallery-info', viewer)
   const zoomLabel = $('[data-zoom]', viewer)
   const MAX_ZOOM = 4
+  const DOUBLE_TAP = 280 // ms in which a second tap makes it a double tap
   let zoom = { z: 1, x: 0, y: 0 }
   let rim = 12 // the frame's paper border, set by layout()
   let flight = 0 // counts the photo's flights, so a timer left by an earlier one does nothing
+  let opener = null // what had the focus when the viewer opened
   let showInfo = false
   try {
     showInfo = localStorage.getItem('gallery:info') === '1'
@@ -636,7 +640,7 @@
     if (g.moved) return
 
     const now = performance.now()
-    if (now - lastTap < 280) {
+    if (now - lastTap < DOUBLE_TAP) {
       clearTimeout(tapTimer)
       lastTap = 0
       return zoom.z > 1 ? resetZoom() : zoomAt(2.5, e.clientX, e.clientY, true)
@@ -645,7 +649,7 @@
     if (zoom.z > 1) return
     const { r } = origin()
     const side = e.clientX < r.left + r.width / 2 ? -1 : 1
-    tapTimer = setTimeout(() => step(side), 260) // wait: it may become a double tap
+    tapTimer = setTimeout(() => step(side), DOUBLE_TAP) // wait: it may become a double tap
   }
 
   stage.addEventListener('pointerup', release)
@@ -691,8 +695,10 @@
   // lifted: the photo rises from the pile; a photo's own link just shows it
   function show(viaKey = false, lifted = true) {
     const mine = ++flight
+    opener = document.activeElement
     viewing = true
     root.classList.add('is-viewing')
+    for (const el of behind) el.inert = true
     viewer.hidden = false
     viewer.style.removeProperty('--gallery-pull')
     viewer.classList.remove('is-pulling')
@@ -706,7 +712,8 @@
     }
     fly(upright, lifted)
     requestAnimationFrame(() => requestAnimationFrame(() => flight === mine && viewer.classList.add('is-open')))
-    if (viaKey) $('[data-act="close"]', viewer).focus({ preventScroll: true })
+    // the focus moves in: onto "close" when a key opened it, else onto the viewer itself
+    ;(viaKey ? $('[data-act="close"]', viewer) : viewer).focus({ preventScroll: true })
   }
 
   function shut() {
@@ -716,6 +723,11 @@
     viewer.classList.remove('is-open', 'is-pulling', 'is-panning')
     viewer.classList.add('is-loose')
     cursor.classList.remove('is-on')
+    for (const el of behind) el.inert = false
+    // the focus goes back to where it was, or at least out of the viewer
+    if (opener && opener !== document.body && opener.isConnected) opener.focus({ preventScroll: true })
+    else if (viewer.contains(document.activeElement)) document.activeElement.blur()
+    opener = null
     fly(perch(), true)
     // the print is back on the pile just before the photo lands on it
     setTimeout(() => flight === mine && root.classList.remove('is-viewing'), ms(200))
@@ -793,7 +805,7 @@
   addEventListener('resize', () => {
     clearTimeout(resizeTimer)
     resizeTimer = setTimeout(() => {
-      rebuild()
+      if (!busy) rebuild() // a shuffle deals the pile afresh when it ends
       if (viewing) layout()
     }, 120)
   })
