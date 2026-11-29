@@ -59,6 +59,11 @@
   <script defer src="{{ $momentsJS.RelPermalink }}"></script>
 {{ end }}
 
+{{ if eq .Section "gallery" }}
+  {{- $galleryJS := resources.Get "js/gallery.js" | minify | fingerprint -}}
+  <script defer src="{{ $galleryJS.RelPermalink }}"></script>
+{{ end }}
+
 {{- /* Load Mermaid for diagrams */ -}}
 {{ if .Page.Store.Get "hasMermaid" }}
 <script type="module">
