@@ -320,6 +320,8 @@
   const zoomLabel = $('[data-zoom]', viewer)
   const MAX_ZOOM = 4
   let zoom = { z: 1, x: 0, y: 0 }
+  let rim = 12 // the frame's paper border, set by layout()
+  let flight = 0 // counts the photo's flights, so a timer left by an earlier one does nothing
   let showInfo = false
   try {
     showInfo = localStorage.getItem('gallery:info') === '1'
@@ -377,6 +379,7 @@
     const sh = stage.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)
     const b = Math.round(clamp(Math.min(sw, sh) * 0.018, 7, 16))
     const s = Math.min((sw - 2 * b) / p.w, (sh - 2 * b) / p.h, 1)
+    rim = b
     frame.style.setProperty('--b', b + 'px')
     frame.style.width = Math.round(p.w * s) + 2 * b + 'px'
     frame.style.height = Math.round(p.h * s) + 2 * b + 'px'
@@ -492,21 +495,53 @@
 
   const resetZoom = () => setZoom({ z: 1, x: 0, y: 0 }, true)
 
-  // --- pulling the photo down puts it back on the pile
+  // --- the photo in the viewer is the pile's top print, picked up: it rises
+  // from the pile when the viewer opens and goes back onto it when it closes
 
-  function pull(dy) {
+  const upright = { x: 0, y: 0, k: 1, r: 0 }
+
+  // where the frame lies on the top print: its centre's offset, scale and tilt
+  function perch() {
+    const c = cards.get(pos)
+    if (!c) return upright
+    const t = table.getBoundingClientRect()
+    const o = origin()
+    const { b, bb } = box
+    const a = (c.rest.r * Math.PI) / 180
+    const rise = (bb - b) / 2 // the photo sits above the print's centre: the bottom border is wider
+    return {
+      x: t.left + t.width / 2 + c.rest.x + Math.sin(a) * rise - o.x,
+      y: t.top + t.height / 2 + c.rest.y - Math.cos(a) * rise - o.y,
+      k: (c.el.offsetWidth - 2 * b) / (frame.offsetWidth - 2 * rim),
+      r: c.rest.r,
+    }
+  }
+
+  function fly(to, eased) {
+    frame.classList.toggle('is-easing', eased && !reduced.matches)
+    frame.style.translate = `${to.x}px ${to.y}px`
+    frame.style.scale = to.k
+    frame.style.rotate = `${to.r}deg`
+  }
+
+  // --- pulling the photo down: it follows the finger, shrinking towards the
+  // print's size, while the pile shows through
+
+  function pull(dy, k) {
     const y = Math.max(0, dy)
-    viewer.classList.add('is-pulling')
+    viewer.classList.add('is-pulling', 'is-loose')
     frame.classList.remove('is-easing')
     frame.style.translate = `0px ${y}px`
-    frame.style.scale = 1 - Math.min(y / 1600, 0.14)
+    frame.style.scale = 1 + (k - 1) * Math.min(y / 320, 1)
     viewer.style.setProperty('--gallery-pull', Math.min(y / 360, 0.85))
   }
 
   function unpull() {
+    const mine = ++flight
     viewer.classList.remove('is-pulling')
     viewer.style.removeProperty('--gallery-pull')
     resetZoom()
+    setTimeout(() => flight === mine && viewer.classList.remove('is-loose'), ms(340))
   }
 
   // let go far enough down, or with a flick downwards, and the viewer closes
@@ -517,13 +552,8 @@
     const last = trail[trail.length - 1]
     const fresh = last && performance.now() - last.t < 120 && last.t > first.t
     const vy = fresh ? (last.y - first.y) / (last.t - first.t) : 0
-    if (e.type !== 'pointerup' || !(dy > 110 || (dy > 24 && vy > 0.5))) return unpull()
-    viewer.classList.remove('is-pulling')
-    if (!reduced.matches) {
-      frame.classList.add('is-easing')
-      frame.style.translate = `0px ${dy + 60}px`
-    }
-    close()
+    if (e.type === 'pointerup' && (dy > 110 || (dy > 24 && vy > 0.5))) close()
+    else unpull()
   }
 
   // --- gestures: tap sides = prev/next, double tap = zoom, swipe, pinch, pan,
@@ -574,7 +604,8 @@
         gesture.pull = zoom.z <= 1 && dy > Math.abs(dx)
       }
       if (gesture.pull) {
-        pull(dy)
+        gesture.k ??= perch().k
+        pull(dy, gesture.k)
         const now = performance.now()
         gesture.trail = [...(gesture.trail || []), { y: e.clientY, t: now }].filter((s) => now - s.t < 90)
       } else if (zoom.z > 1 && gesture.moved) {
@@ -657,26 +688,42 @@
   // so Back (on a phone, the system gesture) closes it instead of leaving the
   // page.
 
-  function show(viaKey = false) {
+  // lifted: the photo rises from the pile; a photo's own link just shows it
+  function show(viaKey = false, lifted = true) {
+    const mine = ++flight
     viewing = true
+    root.classList.add('is-viewing')
     viewer.hidden = false
     viewer.style.removeProperty('--gallery-pull')
+    viewer.classList.remove('is-pulling')
+    viewer.classList.toggle('is-loose', lifted)
     viewer.classList.toggle('can-hover', finePointer.matches)
     render()
-    requestAnimationFrame(() => requestAnimationFrame(() => viewer.classList.add('is-open')))
+    if (lifted) {
+      fly(perch(), false)
+      frame.offsetWidth // it lies on the print for one layout, and rises from there
+      setTimeout(() => flight === mine && viewer.classList.remove('is-loose'), ms(340))
+    }
+    fly(upright, lifted)
+    requestAnimationFrame(() => requestAnimationFrame(() => flight === mine && viewer.classList.add('is-open')))
     if (viaKey) $('[data-act="close"]', viewer).focus({ preventScroll: true })
   }
 
   function shut() {
+    const mine = ++flight
     viewing = false
     clearTimeout(tapTimer)
-    viewer.classList.remove('is-open')
+    viewer.classList.remove('is-open', 'is-pulling', 'is-panning')
+    viewer.classList.add('is-loose')
     cursor.classList.remove('is-on')
-    setTimeout(() => !viewing && (viewer.hidden = true), ms(240))
+    fly(perch(), true)
+    // the print is back on the pile just before the photo lands on it
+    setTimeout(() => flight === mine && root.classList.remove('is-viewing'), ms(200))
+    setTimeout(() => flight === mine && (viewer.hidden = true), ms(340))
   }
 
   function open(viaKey = false) {
-    if (!deck.length) return
+    if (!deck.length || busy) return
     history.pushState({ galleryViewer: true }, '', link(photoAt(pos)))
     show(viaKey)
   }
@@ -772,7 +819,7 @@
       measure()
       if (at >= 0) {
         sync()
-        show()
+        show(false, false)
       } else {
         sync(deal)
       }

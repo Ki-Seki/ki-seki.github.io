@@ -183,6 +183,8 @@ body:has(.gallery) .main {
   user-select: none;
   -webkit-user-select: none;
   touch-action: none;
+  /* the top print leaves the pile while the viewer holds it */
+  transition: opacity 0.12s;
 }
 
 .gallery-print.is-top {
@@ -275,7 +277,9 @@ body:has(.gallery) .main {
   color: var(--gallery-stamp);
 }
 
-/* viewer: covers the whole window, header included */
+/* viewer: covers the whole window, header included. Its photo is the pile's
+   top print, picked up: the frame rises from the pile and goes back onto it
+   (gallery.js), and while it is up, that print is not on the pile. */
 
 .gallery-viewer {
   position: fixed;
@@ -284,27 +288,27 @@ body:has(.gallery) .main {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-rows: minmax(0, 1fr) auto;
-  opacity: 0;
-  transition: opacity 0.22s ease;
 }
 
 .gallery-viewer[hidden] {
   display: none;
 }
 
-.gallery-viewer.is-open {
-  opacity: 1;
-}
-
-/* while it fades in or out, touches go to the pile below */
-.gallery-viewer:not(.is-open) {
+/* opening or closing: touches reach neither the viewer nor the pile */
+.gallery-viewer:not(.is-open),
+.gallery.is-viewing .gallery-print {
   pointer-events: none;
 }
 
-/* The table colour behind the photo is a layer of its own. Pulling the photo
-   down to close it (--gallery-pull grows from 0 towards 1) first fades the
-   bar and the details, then that layer, so the page shows through with its
-   own bar and the two bars' labels never overlap. */
+.gallery.is-viewing .gallery-print.is-top {
+  opacity: 0;
+}
+
+/* The table colour behind the photo is a layer of its own, which fades in
+   and out with the bar and the details as the viewer opens and closes.
+   Pulling the photo down (--gallery-pull grows from 0 towards 1) first fades
+   the bar and the details, then that layer, so the page shows through with
+   its own bar and the two bars' labels never overlap. */
 .gallery-viewer::before {
   content: "";
   position: absolute;
@@ -317,6 +321,12 @@ body:has(.gallery) .main {
 .gallery-viewer .gallery-bar,
 .gallery-info {
   opacity: clamp(0, 1 - var(--gallery-pull, 0) * 8, 1);
+}
+
+.gallery-viewer:not(.is-open)::before,
+.gallery-viewer:not(.is-open) .gallery-bar,
+.gallery-viewer:not(.is-open) .gallery-info {
+  opacity: 0;
 }
 
 .gallery-viewer::before,
@@ -346,6 +356,11 @@ body:has(.gallery) .main {
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
+}
+
+/* rising, landing or pulled down, the photo is free to leave the stage */
+.gallery-viewer.is-loose .gallery-stage {
+  overflow: visible;
 }
 
 .gallery-info {
@@ -378,19 +393,14 @@ body:has(.gallery) .main {
   background: linear-gradient(160deg, var(--gallery-paper) 30%, var(--gallery-paper-shade));
   border-radius: 1.5px;
   box-shadow: var(--gallery-shadow);
-  transform: scale(0.97);
-  transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.25, 1);
 }
 
-.gallery-viewer.is-open .gallery-frame {
-  transform: none;
-}
-
+/* zoom steps, and the flight between the pile and the viewer */
 .gallery-frame.is-easing {
   transition:
-    transform 0.32s cubic-bezier(0.2, 0.8, 0.25, 1),
-    translate 0.28s cubic-bezier(0.2, 0.8, 0.25, 1),
-    scale 0.28s cubic-bezier(0.2, 0.8, 0.25, 1);
+    translate 0.32s cubic-bezier(0.2, 0.8, 0.25, 1),
+    scale 0.32s cubic-bezier(0.2, 0.8, 0.25, 1),
+    rotate 0.32s cubic-bezier(0.2, 0.8, 0.25, 1);
 }
 
 /* the photo's average colour, until its pixels arrive */
@@ -503,9 +513,8 @@ body:has(.gallery) .main {
 
 @media (prefers-reduced-motion: reduce) {
   .gallery-emulsion img,
-  .gallery-frame,
+  .gallery-print,
   .gallery-frame .gallery-hi.is-in,
-  .gallery-viewer,
   .gallery-viewer::before,
   .gallery-viewer .gallery-bar,
   .gallery-info {
