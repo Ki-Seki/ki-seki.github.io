@@ -14,6 +14,9 @@ submodule). It is deployed via GitHub Pages.
 - `content/gallery/` — the photo gallery page (`layouts/gallery/`,
   `assets/js/gallery.js`); its photos and `photos.json` come from the Pages
   site of the gallery-data repo, set by `params.gallery.data`
+- `content/search.md` — the search page, which also lists the tags
+  (`layouts/_default/search.html`, `assets/js/fastsearch.js`): a tag filters
+  the results as `#tag`, and `/tags/` redirects there
 - `archetypes/` — Hugo content archetypes/templates
 - `assets/` — custom CSS (`assets/css/extended/`) and JS (`assets/js/`)
 - `layouts/` — Hugo layout overrides and custom partials

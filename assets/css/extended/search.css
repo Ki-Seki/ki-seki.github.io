@@ -1,0 +1,16 @@
+/* The tags under the search box (layouts/_default/search.html): PaperMod's
+   tag chips, flush with the box, and the one in the query filled in */
+
+.search-tags {
+  margin: 14px -10px 0;
+}
+
+/* a count must not make its chip taller than the ones without */
+.search-tags sup {
+  line-height: 0;
+}
+
+.search-tags a[aria-current] {
+  color: var(--theme);
+  background: var(--primary);
+}

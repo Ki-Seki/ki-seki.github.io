@@ -1,5 +1,5 @@
-/* The six menu items fit a phone's width: below 420px their size and the
-   gaps between them follow the screen, so the row never has to scroll */
+/* The menu's items fit a phone's width: below 420px their size and the gaps
+   between them follow the screen, so the row never has to scroll */
 
 @media (max-width: 420px) {
   #menu li + li {

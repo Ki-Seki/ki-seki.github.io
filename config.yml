@@ -17,6 +17,10 @@ pygmentsUseClasses: true
 mainsections:
   - posts
   - archives
+# No pages that only list a taxonomy's terms: the tags are on the search page,
+# which /tags/ now leads to (content/search.md). Each tag keeps its own page.
+disableKinds:
+  - taxonomy
 
 
 minify:
@@ -51,9 +55,6 @@ languages:
           weight: 5
         - name: Search
           url: search/
-          weight: 10
-        - name: Tags
-          url: tags/
           weight: 10
 outputFormats:
   llms:
@@ -175,7 +176,7 @@ params:
       distance: 1000
       threshold: 0.4
       minMatchCharLength: 0
-      keys: ["title", "permalink", "summary", "content", "translation"]
+      keys: ["title", "permalink", "summary", "content", "translation", "tags"]
 
 # Hugo's default content types without text/html: an .html file in a post
 # bundle, such as an interactive figure for the media shortcode, is then
