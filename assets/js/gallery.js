@@ -27,6 +27,7 @@
   const lo = $('.gallery-lo', viewer)
   const hi = $('.gallery-hi', viewer)
   const cursor = $('.gallery-cursor', viewer)
+  const coat = $('.gallery-finish', viewer) // the print's finish, worn by the photo near the pile
   // the page under the open viewer, kept out of reach of Tab, touches and screen readers
   const behind = [document.querySelector('.header'), table, $('.gallery-bar')].filter(Boolean)
 
@@ -209,6 +210,7 @@
   function next(dx = 1, dy = (Math.random() - 0.65) * 0.7, speed = 0) {
     const c = cards.get(pos)
     if (!c || busy) return
+    dismiss()
     toss(c, dx, dy, speed)
     pos++
     sync(fadeIn)
@@ -216,12 +218,14 @@
 
   function prev() {
     if (!deck.length || busy) return
+    dismiss()
     pos--
     sync(flyIn)
   }
 
   function shuffle() {
     if (!deck.length || busy) return
+    dismiss()
     busy = true
     let i = 0
     const leaving = [...cards.values()].sort((a, b) => a.k - b.k)
@@ -244,6 +248,7 @@
     const c = cards.get(pos)
     if (!c || c.el !== e.target.closest('.gallery-print') || busy || e.button > 0) return
     e.preventDefault()
+    dismiss()
     const el = c.el
     el.setPointerCapture(e.pointerId)
     for (const a of el.getAnimations()) a.finish()
@@ -365,6 +370,7 @@
       if (img.complete && img.naturalWidth) img.classList.add('is-in')
     }
     hi.alt = 'Photograph' + (p.taken ? ', ' + new Date(p.taken).toDateString() : '')
+    coat.dataset.stamp = stampOf(p)
     fillInfo(p)
     layout()
 
@@ -502,9 +508,10 @@
   // --- the photo in the viewer is the pile's top print, picked up: it rises
   // from the pile when the viewer opens and goes back onto it when it closes
 
-  const upright = { x: 0, y: 0, k: 1, r: 0 }
+  const upright = { x: 0, y: 0, k: 1, r: 0, f: 0 }
 
-  // where the frame lies on the top print: its centre's offset, scale and tilt
+  // where the frame lies on the top print: its centre's offset, scale and tilt,
+  // and the print's finish (grain, sheen, vignette) at full strength
   function perch() {
     const c = cards.get(pos)
     if (!c) return upright
@@ -518,6 +525,7 @@
       y: t.top + t.height / 2 + c.rest.y - Math.cos(a) * rise - o.y,
       k: (c.el.offsetWidth - 2 * b) / (frame.offsetWidth - 2 * rim),
       r: c.rest.r,
+      f: 1,
     }
   }
 
@@ -526,17 +534,32 @@
     frame.style.translate = `${to.x}px ${to.y}px`
     frame.style.scale = to.k
     frame.style.rotate = `${to.r}deg`
+    finish(to.f, to.f ? to.k : 0)
   }
 
-  // --- pulling the photo down: it follows the finger, shrinking towards the
-  // print's size, while the pile shows through
+  // how much of the print's finish the photo wears (0 in full view, 1 on the
+  // pile). It is drawn for a frame scaled by k, with the print's own borders,
+  // so that on the pile it matches the print: grain, vignette, the wide bottom
+  // border and the date on it.
+  function finish(f, k) {
+    frame.style.setProperty('--gallery-finish', f)
+    if (!k) return
+    frame.style.setProperty('--gallery-k', k)
+    frame.style.setProperty('--gallery-pb', box.b + 'px')
+    frame.style.setProperty('--gallery-pbb', box.bb + 'px')
+  }
+
+  // --- pulling the photo down: it follows the finger, turning back into the
+  // print (its size, its finish) on the way, while the pile shows through
 
   function pull(dy, k) {
     const y = Math.max(0, dy)
+    const near = Math.min(y / 320, 1)
     viewer.classList.add('is-pulling', 'is-loose')
     frame.classList.remove('is-easing')
     frame.style.translate = `0px ${y}px`
-    frame.style.scale = 1 + (k - 1) * Math.min(y / 320, 1)
+    frame.style.scale = 1 + (k - 1) * near
+    finish(near, k)
     viewer.style.setProperty('--gallery-pull', Math.min(y / 360, 0.85))
   }
 
@@ -545,6 +568,7 @@
     viewer.classList.remove('is-pulling')
     viewer.style.removeProperty('--gallery-pull')
     resetZoom()
+    finish(0)
     setTimeout(() => flight === mine && viewer.classList.remove('is-loose'), ms(340))
   }
 
@@ -701,7 +725,7 @@
     for (const el of behind) el.inert = true
     viewer.hidden = false
     viewer.style.removeProperty('--gallery-pull')
-    viewer.classList.remove('is-pulling')
+    viewer.classList.remove('is-pulling', 'is-landed')
     viewer.classList.toggle('is-loose', lifted)
     viewer.classList.toggle('can-hover', finePointer.matches)
     render()
@@ -729,10 +753,23 @@
     else if (viewer.contains(document.activeElement)) document.activeElement.blur()
     opener = null
     fly(perch(), true)
-    // the print is back on the pile just before the photo lands on it
-    setTimeout(() => flight === mine && root.classList.remove('is-viewing'), ms(200))
-    setTimeout(() => flight === mine && (viewer.hidden = true), ms(340))
+    // the print is back on the pile just before the photo lands on it; landed,
+    // the photo melts into the print, and then the viewer is done with
+    setTimeout(() => flight === mine && root.classList.remove('is-viewing'), ms(220))
+    setTimeout(() => flight === mine && viewer.classList.add('is-landed'), ms(340))
+    setTimeout(() => flight === mine && settle(), ms(540))
   }
+
+  // the closing viewer goes at once, wherever it has got to
+  function settle() {
+    flight++
+    viewer.hidden = true
+    viewer.classList.remove('is-landed')
+    root.classList.remove('is-viewing')
+  }
+
+  // touching the pile does not wait for a closing viewer to finish
+  const dismiss = () => !viewing && !viewer.hidden && settle()
 
   function open(viaKey = false) {
     if (!deck.length || busy) return
