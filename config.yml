@@ -43,6 +43,9 @@ languages:
         - name: Moments
           url: moments/
           weight: 3
+        - name: Gallery
+          url: gallery/
+          weight: 4
         - name: Archive
           url: archives/
           weight: 5
@@ -130,8 +133,6 @@ params:
       url: https://scholar.google.com/citations?user=6t4_yXMAAAAJ
     - name: github
       url: https://github.com/Ki-Seki
-    - name: gallery
-      url: https://ki-seki.github.io/gallery/
     - name: X
       url: https://x.com/songsc_
     - name: huggingface
@@ -152,6 +153,12 @@ params:
   # even when baseURL is overridden (previews, `hugo server`).
   siteHosts:
     - ki-seki.github.io
+
+  # Where the gallery page (content/gallery) gets its photos, thumbnails and
+  # photos.json: the Pages site of the gallery repo (Ki-Seki/gallery), which
+  # optimizes uploaded photos and builds the manifest.
+  gallery:
+    data: https://ki-seki.github.io/gallery/
 
   assets:
     disableHLJS: true

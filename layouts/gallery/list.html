@@ -1,0 +1,42 @@
+{{ define "main" }}
+{{- /* A pile of photo prints under the site header, and a full-screen viewer.
+  assets/js/gallery.js fills both from photos.json on the data site
+  (params.gallery.data), which the gallery repo builds and deploys. The bar
+  stands where the site footer would: the section hides that (hideFooter). */ -}}
+<section class="gallery" data-src="{{ site.Params.gallery.data }}">
+  <h1 class="gallery-heading">{{ .Title }}</h1>
+
+  <div class="gallery-table">
+    <div class="gallery-pile" aria-hidden="true"></div>
+    <p class="gallery-empty" hidden>The table is empty.</p>
+  </div>
+
+  {{- /* Both bars share four columns, so prev / next and the counter stay
+    where they are when the viewer opens */}}
+  <nav class="gallery-bar" aria-label="Gallery">
+    <span><button type="button" data-act="shuffle">shuffle</button></span>
+    <span><button type="button" data-act="prev">prev</button> &middot; <button type="button" data-act="next">next</button></span>
+    <span class="gallery-index"><span data-cur>0000</span> / <span data-total>0000</span></span>
+  </nav>
+
+  <div class="gallery-viewer" role="dialog" aria-modal="true" aria-label="Photo" tabindex="-1" hidden>
+    <figure class="gallery-stage">
+      <div class="gallery-frame">
+        <img class="gallery-lo" alt="" draggable="false">
+        <img class="gallery-hi" alt="" draggable="false">
+        <div class="gallery-finish" aria-hidden="true"></div>
+      </div>
+    </figure>
+    <aside class="gallery-info" aria-label="Photo details" hidden><dl></dl></aside>
+    <nav class="gallery-bar" aria-label="Photo">
+      <span><button type="button" data-act="close">close</button> &middot; <button type="button" data-act="info" aria-pressed="false">info</button></span>
+      <span><button type="button" data-act="vprev">prev</button> &middot; <button type="button" data-act="vnext">next</button></span>
+      <span class="gallery-zoom">zoom <button type="button" data-act="zoomout" aria-label="Zoom out">&#xFF0D;</button>
+        <span data-zoom>100%</span>
+        <button type="button" data-act="zoomin" aria-label="Zoom in">&#xFF0B;</button></span>
+      <span class="gallery-index"><span data-cur>0000</span> / <span data-total>0000</span></span>
+    </nav>
+    <div class="gallery-cursor" aria-hidden="true"></div>
+  </div>
+</section>
+{{ end }}

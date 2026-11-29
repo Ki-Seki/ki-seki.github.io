@@ -11,6 +11,9 @@ submodule). It is deployed via GitHub Pages.
 - `content/posts/` — long-form blog posts (Hugo page bundles)
 - `content/moments/` — short reflections with `location` and `mood` front
   matter
+- `content/gallery/` — the photo gallery page (`layouts/gallery/`,
+  `assets/js/gallery.js`); its photos and `photos.json` come from the Pages
+  site of the gallery repo, set by `params.gallery.data`
 - `archetypes/` — Hugo content archetypes/templates
 - `assets/` — custom CSS (`assets/css/extended/`) and JS (`assets/js/`)
 - `layouts/` — Hugo layout overrides and custom partials
