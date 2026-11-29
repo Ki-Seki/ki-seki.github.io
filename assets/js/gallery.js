@@ -1,7 +1,7 @@
 // The gallery page (layouts/gallery/list.html): a shuffled pile of photo
 // prints, and a viewer with zoom and EXIF details. Photos, thumbnails and
 // their manifest (photos.json) come from the data site named by the page's
-// data-src, which the gallery repo builds and deploys.
+// data-src, which the gallery-data repo builds and deploys.
 ;(() => {
   'use strict'
 
