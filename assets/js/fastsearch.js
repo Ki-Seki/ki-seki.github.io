@@ -173,15 +173,23 @@ function run() {
 
 sInput.addEventListener('input', run);
 
-// --- a tag under the box sets, or takes back, the query's tag
+// --- a tag under the box becomes the query's tag, in place of any other:
+// the count on a tag is the number of pages it gives by itself, and tags
+// picked together would mostly give none. A click on a tag that is in the
+// query takes that one back and leaves the rest of the query as it is.
 
 for (const chip of chips) {
     chip.addEventListener('click', (e) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; // a new tab gets the tag's own page
         e.preventDefault();
-        const tag = chip.dataset.tag;
-        const { tags, words } = parse(sInput.value);
-        sInput.value = [tags.includes(tag.toLowerCase()) ? '' : '#' + tag, ...words].filter(Boolean).join(' ');
+        const tag = '#' + chip.dataset.tag;
+        const tokens = sInput.value.trim().split(/\s+/).filter(Boolean);
+        const mine = (token) => token.toLowerCase() === tag.toLowerCase();
+        const aTag = (token) => token.length > 1 && token.startsWith('#');
+        const next = tokens.some(mine)
+            ? tokens.filter((token) => !mine(token))
+            : [tag, ...tokens.filter((token) => !aTag(token))];
+        sInput.value = next.join(' ');
         run();
         // the results come up under the box, which may be out of sight above
         if (sInput.getBoundingClientRect().top < 0) {
