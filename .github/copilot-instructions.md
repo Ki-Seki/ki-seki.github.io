@@ -69,6 +69,9 @@ Run `make pre_commit` to verify all files pass before committing.
 Created with `hugo new posts/<slug>/index.md`. Front matter includes `title`,
 `date`, `author`, `summary`, `tags`, and `math`.
 
+Tags are written in lower case, acronyms included (`ai`, `ivf-pq`): Hugo
+counts `AI` and `ai` as one tag but may show either spelling.
+
 ### Moments
 
 Created with `hugo new moments/<slug>/index.md`. Front matter includes
