@@ -21,6 +21,11 @@ mainsections:
 # which /tags/ now leads to (content/search.md). Each tag keeps its own page.
 disableKinds:
   - taxonomy
+# A tag reads as it is written, in lower case, wherever it is shown: on its own
+# page, at the foot of a post and on the search page. Without this Hugo
+# capitalizes the titles it makes up itself ("Ann", "Ivf-Pq"); the posts
+# section, the only other one, has its title in content/posts/_index.md.
+capitalizeListTitles: false
 
 
 minify:
