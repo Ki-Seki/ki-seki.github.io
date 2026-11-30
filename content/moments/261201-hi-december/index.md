@@ -2,7 +2,7 @@
 title: "Hi, December"
 date: 2026-12-01T00:11:21+08:00
 draft: false
-location: "Beijing"
+location: "Zhengzhou"
 mood: "Positive"
 ---
 
