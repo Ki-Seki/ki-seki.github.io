@@ -1,8 +1,46 @@
-/* The tags under the search box (layouts/_default/search.html): PaperMod's
-   tag chips, flush with the box, and the one in the query filled in */
+/* The search page (layouts/_default/search.html, assets/js/fastsearch.js) */
+
+/* A result: PaperMod's title row, then the text around the words found and
+   the page's date and kind, both in the look of an entry on the home page.
+   The words found are set in bold rather than on a colour. */
+
+#searchResults .entry-content {
+  margin: 2px 0 4px;
+  font-weight: 400;
+}
+
+#searchResults .entry-footer {
+  font-weight: 400;
+}
+
+#searchResults mark {
+  color: var(--primary);
+  font-weight: 700;
+  background: none;
+}
+
+#searchResults .search-none {
+  padding: 4px 2px;
+  color: var(--secondary);
+  font-weight: 400;
+}
+
+/* The tags under the box: PaperMod's tag chips, smaller and closer together,
+   flush with the box, and the one in the query filled in */
 
 .search-tags {
-  margin: 14px -10px 0;
+  margin: 10px -4px 0;
+  font-size: 14px;
+}
+
+.search-tags li {
+  margin: 4px;
+}
+
+.search-tags a,
+.search-tags button {
+  display: block;
+  padding: 2px 9px;
 }
 
 /* a count must not make its chip taller than the ones without */
@@ -13,4 +51,15 @@
 .search-tags a[aria-current] {
   color: var(--theme);
   background: var(--primary);
+}
+
+/* Folded, the tags used only once are out of sight, except one that is in
+   the query; the button that unfolds them is plain text */
+
+.search-tags.is-folded .search-tag-once:not(:has([aria-current])) {
+  display: none;
+}
+
+.search-tags button {
+  color: var(--secondary);
 }

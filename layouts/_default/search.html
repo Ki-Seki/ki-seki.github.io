@@ -30,10 +30,11 @@
     <ul id="searchResults" aria-label="search results"></ul>
 </div>
 
-{{- /* The most used tags first; a count is only shown when it says something */}}
+{{- /* The most used tags first, each with its count. The ones used only once
+  have no count to show, and the script folds them away behind a button. */}}
 <ul class="terms-tags search-tags" aria-label="tags">
     {{- range site.Taxonomies.tags.ByCount }}
-    <li>
+    <li{{ if eq .Count 1 }} class="search-tag-once"{{ end }}>
         <a href="{{ .Page.Permalink }}" data-tag="{{ .Page.Name }}">{{ .Page.Name }}
             {{- if gt .Count 1 }} <sup><strong><sup>{{ .Count }}</sup></strong></sup>{{ end -}}
         </a>

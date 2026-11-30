@@ -1,20 +1,38 @@
 import * as params from '@params';
 
 // The search page (layouts/_default/search.html). This file stands in for
-// PaperMod's own fastsearch.js: the same fuzzy search, plus tags. `#tag` in
-// the query keeps only the pages with that tag, a tag under the search box
-// puts it there, and the query is kept in the address (?q=), so coming back
-// from a result finds the search as it was left.
+// PaperMod's own fastsearch.js.
+//
+// Words are looked for as they are written, in each page's title, tags,
+// summary and text (and its translation), and a page ranks by where it has
+// them, the title counting most. Only when no page has them does fuse.js look
+// for close spellings. `#tag` in the query keeps only the pages with that
+// tag, and a tag under the search box puts it there. The query is kept in the
+// address (?q=), so coming back from a result finds the search as it was left.
 
 const sInput = document.getElementById('searchInput');
 const resList = document.getElementById('searchResults');
-const chips = [...document.querySelectorAll('.search-tags a[data-tag]')];
+const tagList = document.querySelector('.search-tags');
+const chips = [...tagList.querySelectorAll('a[data-tag]')];
 const known = new Set(chips.map((chip) => chip.dataset.tag.toLowerCase()));
 
-let pages = []; // the search index, newest page first
-let fuse;
+// where a word may be found, and what finding it there is worth
+const FIELDS = [
+    ['title', 8],
+    ['tagline', 6],
+    ['summary', 3],
+    ['content', 1],
+    ['translation', 1],
+];
 
-// --- the query: words to search for, and #tags to keep
+// how far from the words a close spelling may be, on fuse.js's scale from 0
+// (the same) to 1; real misspellings come out well under this, the rest above
+const CLOSE = 0.5;
+
+let pages = []; // the search index, newest page first
+let fuse; // for close spellings
+
+// --- the query: words to look for, and #tags to keep
 
 function parse(query) {
     const tags = [];
@@ -23,45 +41,128 @@ function parse(query) {
         if (token.length > 1 && token.startsWith('#')) tags.push(token.slice(1).toLowerCase());
         else if (token && token !== '#') words.push(token);
     }
-    return { tags, text: words.join(' ') };
+    return { tags, words };
 }
 
 // A tag that exists has to match exactly; anything else is a tag still being
 // typed, and matches the tags that start with it
 function tagged(page, tag) {
-    const own = (page.tags || []).map((name) => name.toLowerCase());
+    const own = page.tags.map((name) => name.toLowerCase());
     return known.has(tag) ? own.includes(tag) : own.some((name) => name.startsWith(tag));
 }
 
-function find(query) {
-    const { tags, text } = parse(query);
-    if (!fuse || (!tags.length && !text)) return [];
-    const found = text ? fuse.search(text, { limit: params.fuseOpts?.limit }).map((result) => result.item) : pages;
-    return found.filter((page) => tags.every((tag) => tagged(page, tag)));
+// A word in Latin letters or digits has to begin a word of the text ("agent"
+// finds "agents" but not "reagent"), and a very short one has to be the whole
+// word. Anything else, Chinese say, may stand anywhere.
+function finder(word, flags = 'i') {
+    const literal = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const latin = /^[a-z0-9]+$/i.test(word);
+    return new RegExp(latin ? `\\b${literal}${word.length < 3 ? '\\b' : ''}` : literal, flags);
 }
 
-// --- results, in PaperMod's markup
+// every word has to be somewhere in the page; each counts for the best place it is in
+function score(page, finders) {
+    let total = 0;
+    for (const find of finders) {
+        const hit = FIELDS.find(([field]) => find.test(page[field]));
+        if (!hit) return 0;
+        total += hit[1];
+    }
+    return total;
+}
 
-function show(results) {
-    resList.replaceChildren(
-        ...results.map((page) => {
-            const item = document.createElement('li');
-            item.className = 'post-entry';
-            const title = document.createElement('header');
-            title.className = 'entry-header';
-            title.textContent = page.title + ' »';
-            const link = document.createElement('a');
-            link.href = page.permalink;
-            link.setAttribute('aria-label', page.title);
-            item.append(title, link);
-            return item;
-        })
-    );
+// null when nothing is asked (or the index is not here yet)
+function search(query) {
+    const { tags, words } = parse(query);
+    if (!fuse || (!tags.length && !words.length)) return null;
+    const within = pages.filter((page) => tags.every((tag) => tagged(page, tag)));
+    if (!words.length) return { found: within, words };
+    const finders = words.map((word) => finder(word));
+    let found = within
+        .map((page) => ({ page, score: score(page, finders) }))
+        .filter((hit) => hit.score)
+        .sort((a, b) => b.score - a.score) // equal scores stay newest first
+        .map((hit) => hit.page);
+    // no page has the words as written: a few with the closest spellings
+    if (!found.length) {
+        found = fuse
+            .search(words.join(' '))
+            .filter((result) => result.score <= CLOSE)
+            .map((result) => result.item)
+            .filter((page) => within.includes(page))
+            .slice(0, 8);
+    }
+    return { found, words };
+}
+
+// --- a result: PaperMod's title row, then the text around the words found,
+// and the page's date and kind
+
+const escape = (text) => text.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+// some 140 characters of the page, from a little before the first word found
+// in it, with the words marked; its summary when the words are elsewhere
+function snippet(page, words) {
+    const finders = words.map((word) => finder(word));
+    let text = page.summary || page.content;
+    let at = 0;
+    for (const field of ['content', 'translation', 'summary']) {
+        const first = Math.min(...finders.map((find) => page[field].search(find)).filter((i) => i >= 0));
+        if (first !== Infinity) {
+            text = page[field];
+            at = first;
+            break;
+        }
+    }
+    let start = Math.max(0, at - 40);
+    if (start) {
+        const space = text.indexOf(' ', start); // begin at a word, where there are spaces
+        if (space >= 0 && space < at) start = space + 1;
+    }
+    const end = Math.min(text.length, start + 140);
+    let piece = (start ? '…' : '') + text.slice(start, end) + (end < text.length ? '…' : '');
+    if (words.length) {
+        const all = new RegExp(words.map((word) => finder(word).source).join('|'), 'gi');
+        piece = piece.replace(all, '\u0001$&\u0002');
+    }
+    return escape(piece).replaceAll('\u0001', '<mark>').replaceAll('\u0002', '</mark>');
+}
+
+function row(page, words) {
+    // a page without a title goes by its first words
+    const name = page.title || page.content.slice(0, 60) + (page.content.length > 60 ? '…' : '');
+    const item = document.createElement('li');
+    item.className = 'post-entry';
+    const title = document.createElement('header');
+    title.className = 'entry-header';
+    title.textContent = name + ' »';
+    const text = document.createElement('div');
+    text.className = 'entry-content';
+    text.innerHTML = snippet(page, words);
+    const meta = document.createElement('footer');
+    meta.className = 'entry-footer';
+    meta.textContent = [page.date, page.kind].filter(Boolean).join(' · ');
+    const link = document.createElement('a');
+    link.href = page.permalink;
+    link.setAttribute('aria-label', name);
+    item.append(title, text, meta, link);
+    return item;
+}
+
+function show(result) {
+    if (!result) return resList.replaceChildren();
+    if (!result.found.length) {
+        const none = document.createElement('li');
+        none.className = 'search-none';
+        none.textContent = 'No results';
+        return resList.replaceChildren(none);
+    }
+    resList.replaceChildren(...result.found.map((page) => row(page, result.words)));
 }
 
 function run() {
     const query = sInput.value.trim();
-    show(find(query));
+    show(search(query));
     const { tags } = parse(query);
     for (const chip of chips) {
         if (tags.includes(chip.dataset.tag.toLowerCase())) chip.setAttribute('aria-current', 'true');
@@ -79,8 +180,8 @@ for (const chip of chips) {
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; // a new tab gets the tag's own page
         e.preventDefault();
         const tag = chip.dataset.tag;
-        const { tags, text } = parse(sInput.value);
-        sInput.value = [tags.includes(tag.toLowerCase()) ? '' : '#' + tag, text].filter(Boolean).join(' ');
+        const { tags, words } = parse(sInput.value);
+        sInput.value = [tags.includes(tag.toLowerCase()) ? '' : '#' + tag, ...words].filter(Boolean).join(' ');
         run();
         // the results come up under the box, which may be out of sight above
         if (sInput.getBoundingClientRect().top < 0) {
@@ -88,6 +189,26 @@ for (const chip of chips) {
             scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
         }
     });
+}
+
+// --- the tags used only once are folded away behind a button; one of them
+// that is in the query stays in sight (search.css)
+
+const once = tagList.querySelectorAll('.search-tag-once').length;
+if (once && once < chips.length) {
+    const more = document.createElement('button');
+    more.type = 'button';
+    const fold = (folded) => {
+        tagList.classList.toggle('is-folded', folded);
+        more.textContent = folded ? `${once} more` : 'fewer';
+        more.setAttribute('aria-expanded', String(!folded));
+    };
+    more.addEventListener('click', () => fold(!tagList.classList.contains('is-folded')));
+    const slot = document.createElement('li');
+    slot.className = 'search-tags-more';
+    slot.append(more);
+    tagList.append(slot);
+    fold(true);
 }
 
 // --- keys, as in PaperMod: down and up walk the results, right opens one,
@@ -128,7 +249,17 @@ document.addEventListener('keydown', (e) => {
 fetch('../index.json')
     .then((response) => response.json())
     .then((data) => {
-        pages = data;
+        // one line of text per place a word may be found in
+        const flat = (text) => (text || '').replace(/\s+/g, ' ').trim();
+        pages = data.map((page) => ({
+            ...page,
+            tags: page.tags || [],
+            tagline: (page.tags || []).join(' '),
+            title: flat(page.title),
+            summary: flat(page.summary),
+            content: flat(page.content),
+            translation: flat(page.translation),
+        }));
         const opts = params.fuseOpts;
         // fuse.js options; check fuse.js website for details
         fuse = new Fuse(
@@ -136,7 +267,7 @@ fetch('../index.json')
             opts
                 ? {
                       isCaseSensitive: opts.iscasesensitive ?? false,
-                      includeScore: opts.includescore ?? false,
+                      includeScore: true,
                       includeMatches: opts.includematches ?? false,
                       minMatchCharLength: opts.minmatchcharlength ?? 1,
                       shouldSort: opts.shouldsort ?? true,
@@ -147,7 +278,7 @@ fetch('../index.json')
                       distance: opts.distance ?? 100,
                       ignoreLocation: opts.ignorelocation ?? true,
                   }
-                : { distance: 100, threshold: 0.4, ignoreLocation: true, keys: ['title', 'permalink', 'summary', 'content'] }
+                : { includeScore: true, distance: 100, threshold: 0.4, ignoreLocation: true, keys: ['title', 'permalink', 'summary', 'content'] }
         );
         const asked = new URLSearchParams(location.search).get('q');
         if (asked) sInput.value = asked;
