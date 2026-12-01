@@ -237,5 +237,5 @@
 <text x="884.0" y="446.5" text-anchor="middle" font-size="13" font-weight="700" fill="#1a4e37" text-decoration="underline">78.1</text>
 <rect x="932" y="426" width="84" height="32" rx="4" fill="#d7eee1" stroke="#4f9977" stroke-width="1"/>
 <text x="974.0" y="446.5" text-anchor="middle" font-size="12.8" font-weight="700" fill="#1a4e37" text-decoration="underline">4.2%</text>
-<text x="20" y="489" font-size="11.5" fill="#62788a">注：下划线为该列单模型最高分；专用模型在主场表现优异，但离开训练域后大面积掉分或漏词，GlyphPeel 全行保持高位且漏词率最低。</text>
+<text x="20" y="489" font-size="11.5" fill="#62788a">注：下划线为该列最高分；专用模型在主场表现优异，但离开训练域后大面积掉分或漏词，GlyphPeel 全行保持高位且漏词率最低。</text>
 </g></svg>
