@@ -1,10 +1,19 @@
 /* The CV as a sheet of A4, the same on every screen and on paper. */
 
+/* The Latin letters come with the page, so that every device breaks the lines in the
+   same places: Pagella CV, a free Palatino (see fonts/NOTICE.txt). It is asked for
+   everything that is not East Asian writing; Chinese is left to each device's own fonts. */
+@font-face { font-family: "Pagella CV"; src: url("fonts/pagella-cv-regular.woff2") format("woff2"); font-display: swap; unicode-range: U+0-2E7F, U+FB00-FB04; }
+@font-face { font-family: "Pagella CV"; src: url("fonts/pagella-cv-bold.woff2") format("woff2"); font-weight: bold; font-display: swap; unicode-range: U+0-2E7F, U+FB00-FB04; }
+@font-face { font-family: "Pagella CV"; src: url("fonts/pagella-cv-italic.woff2") format("woff2"); font-style: italic; font-display: swap; unicode-range: U+0-2E7F, U+FB00-FB04; }
+@font-face { font-family: "Pagella CV"; src: url("fonts/pagella-cv-bolditalic.woff2") format("woff2"); font-weight: bold; font-style: italic; font-display: swap; unicode-range: U+0-2E7F, U+FB00-FB04; }
+
 :root {
   color-scheme: light;
   --ink: #000;
   --link: #00008b;
-  --latin: Palatino, "Palatino Linotype", "Book Antiqua", "URW Palladio L", "TeX Gyre Pagella", Georgia;
+  /* after Pagella CV, what stands in for it while it loads or where it cannot be had */
+  --latin: "Pagella CV", Palatino, "Palatino Linotype", "Book Antiqua", "URW Palladio L", "TeX Gyre Pagella", Georgia;
   --text: var(--latin), serif;
   --kai: var(--latin), serif;
 
@@ -60,8 +69,10 @@ h1 { margin: 0; font-size: 24.9pt; line-height: 30pt; }
   justify-content: space-between;
   align-items: baseline;
   gap: 1em;
-  margin-top: var(--section-gap);
-  padding-bottom: 1.5pt;
+  /* 2pt of the blank above are the heading's own: at the top of a page, where the blank
+     itself is dropped, the tops of tall Chinese letters are then not left on the page before */
+  margin-top: calc(var(--section-gap) - 2pt);
+  padding: 2pt 0 1.5pt;
 }
 .heading::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 0.4pt; background: var(--ink); }
 h2 { margin: 0; font-size: 12pt; line-height: 15pt; }
@@ -128,6 +139,8 @@ h3 { margin: 0; font-size: inherit; line-height: var(--line); }
 
 sup { font-size: 0.7em; line-height: 0; }
 .nb { white-space: nowrap; }
+/* the bar between two things: the room the Palatino of macOS gives it, whatever the font */
+.bar { display: inline-block; width: 0.606em; text-align: center; }
 
 /* Chinese punctuation: a closing mark takes half a square plus a blank that
    disappears at the end of a line; an opening mark loses some of its blank on the left */

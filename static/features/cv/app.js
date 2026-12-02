@@ -11,7 +11,8 @@ const asked = params.get("lang");
 const lang = asked === "zh" || asked === "en" ? asked : (navigator.language || "").toLowerCase().startsWith("zh") ? "zh" : "en";
 const withContact = params.has("contact");
 const W = WORDS[lang];
-const BAR = " | ";
+// The bar between two things on one line; the style sheet gives it a width of its own.
+const BAR = ' <span class="bar">|</span> ';
 
 // Where cv.yaml is kept on GitHub. The footer's "last updated" is the day of the
 // last commit that changed it there.

@@ -1,0 +1,56 @@
+Pagella CV: the Latin letters of this page
+==========================================
+
+pagella-cv-regular.woff2, pagella-cv-bold.woff2, pagella-cv-italic.woff2 and
+pagella-cv-bolditalic.woff2 are changed copies of the TeX Gyre Pagella fonts, version 2.501
+(texgyrepagella-regular.otf, -bold.otf, -italic.otf and -bolditalic.otf). The originals,
+whole and unchanged, are at https://ctan.org/pkg/tex-gyre .
+
+    Copyright 2006-2018 for TeX Gyre extensions by B. Jackowski, J.M. Nowacki, et al.
+    (on behalf of TeX USERS GROUPS). Vietnamese characters were added by Han The Thanh.
+
+What was changed, with fontTools 4.69.1:
+
+  - Only the characters of running text were kept: the Latin letters with their marks,
+    Greek, digits, punctuation, currency signs, and a few arrows and mathematical signs.
+    Of the layout features, kerning, ligatures and the placing of marks were kept.
+  - The outlines were redrawn with TrueType curves, to within a thousandth of the letter
+    size, so that a browser saving the page as a PDF puts the letters into it as a font.
+  - Ascent and descent were set to 823 and -277 units, those of the Palatino that comes
+    with macOS, so that text sits at the same height in its line with either font.
+  - The fonts were renamed from "TeX Gyre Pagella" to "Pagella CV", as the license asks.
+
+These files are not the original fonts, and the authors of TeX Gyre Pagella give no
+support for them.
+
+The originals, and these copies with them, are under the GUST Font License, which reads:
+
+    % This is a preliminary version (2006-09-30), barring acceptance from
+    % the LaTeX Project Team and other feedback, of the GUST Font License.
+    % (GUST is the Polish TeX Users Group, http://www.gust.org.pl)
+    %
+    % For the most recent version of this license see
+    % http://www.gust.org.pl/fonts/licenses/GUST-FONT-LICENSE.txt
+    % or
+    % http://tug.org/fonts/licenses/GUST-FONT-LICENSE.txt
+    %
+    % This work may be distributed and/or modified under the conditions
+    % of the LaTeX Project Public License, either version 1.3c of this
+    % license or (at your option) any later version.
+    %
+    % Please also observe the following clause:
+    % 1) it is requested, but not legally required, that derived works be
+    %    distributed only after changing the names of the fonts comprising this
+    %    work and given in an accompanying "manifest", and that the
+    %    files comprising the Work, as listed in the manifest, also be given
+    %    new names. Any exceptions to this request are also given in the
+    %    manifest.
+    %
+    %    We recommend the manifest be given in a separate file named
+    %    MANIFEST-<fontid>.txt, where <fontid> is some unique identification
+    %    of the font family. If a separate "readme" file accompanies the Work,
+    %    we recommend a name of the form README-<fontid>.txt.
+    %
+    % The latest version of the LaTeX Project Public License is in
+    % http://www.latex-project.org/lppl.txt and version 1.3c or later
+    % is part of all distributions of LaTeX version 2006/05/20 or later.

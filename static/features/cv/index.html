@@ -18,6 +18,10 @@ if (screen.width < 794) document.querySelector('meta[name="viewport"]').content 
 <meta property="og:description" content="Curriculum vitae of Elliot Shichao Song.">
 <meta property="og:url" content="https://ki-seki.github.io/features/cv/">
 <link rel="icon" href="/favicons/icons8-capybara-32.png">
+<!-- The three fonts every view of the page uses are fetched at once, not when the text first needs them. -->
+<link rel="preload" href="fonts/pagella-cv-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/pagella-cv-bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/pagella-cv-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <script type="module" src="app.js"></script>
 </head>
