@@ -243,8 +243,6 @@ papers:
         paper: "https://doi.org/10.1109/ICASSP55912.2026.11464244"
         code: "https://github.com/mazzzystar/TurtleBench"
         dataset: "https://huggingface.co/datasets/Duguce/TurtleBench1.5k"
-        game: "https://tanghenre.com/"
-        blog: "https://mazzzystar.github.io/2024/08/09/turtle-benchmark-zh/"
 
     - title: "Internal Consistency and Self-Feedback in Large Language Models: A Survey"
       venue: "Neural Networks"
@@ -287,8 +285,6 @@ papers:
         paper: "https://aclanthology.org/2024.acl-long.288/"
         code: "https://github.com/IAAR-Shanghai/UHGEval"
         dataset: "https://huggingface.co/datasets/Ki-Seki/UHGEvalDataset"
-        dataset_creation: "https://github.com/IAAR-Shanghai/UHGEval-dataset"
-        package: "https://pypi.org/project/eval-suite/"
 
 open_source:
   title: {en: "Open-Source Contributions", zh: "开源贡献"}
