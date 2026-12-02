@@ -1,0 +1,174 @@
+/* The CV as a sheet of A4, the same on every screen and on paper. */
+
+/* The Latin letters come with the page, so that every device breaks the lines in the
+   same places: Pagella CV, a free Palatino (see fonts/NOTICE.txt). It is asked for
+   everything that is not East Asian writing; Chinese is left to each device's own fonts. */
+@font-face { font-family: "Pagella CV"; src: url("fonts/pagella-cv-regular.woff2") format("woff2"); font-display: swap; unicode-range: U+0-2E7F, U+FB00-FB04; }
+@font-face { font-family: "Pagella CV"; src: url("fonts/pagella-cv-bold.woff2") format("woff2"); font-weight: bold; font-display: swap; unicode-range: U+0-2E7F, U+FB00-FB04; }
+@font-face { font-family: "Pagella CV"; src: url("fonts/pagella-cv-italic.woff2") format("woff2"); font-style: italic; font-display: swap; unicode-range: U+0-2E7F, U+FB00-FB04; }
+@font-face { font-family: "Pagella CV"; src: url("fonts/pagella-cv-bolditalic.woff2") format("woff2"); font-weight: bold; font-style: italic; font-display: swap; unicode-range: U+0-2E7F, U+FB00-FB04; }
+
+:root {
+  color-scheme: light;
+  --ink: #000;
+  --link: #00008b;
+  /* after Pagella CV, what stands in for it while it loads or where it cannot be had */
+  --latin: "Pagella CV", Palatino, "Palatino Linotype", "Book Antiqua", "URW Palladio L", "TeX Gyre Pagella", Georgia;
+  --text: var(--latin), serif;
+  --kai: var(--latin), serif;
+
+  /* The measures the page is built from. The blank between two things grows with
+     their rank: points of one entry, entries of one section, sections. */
+  --line: 13.9pt; /* from one line of text to the next */
+  --item-gap: 4pt;
+  --entry-gap: 10pt;
+  --section-gap: 16pt;
+}
+
+/* Chinese: the same Latin face, a Song face for the text, a Kai face where the
+   English page is italic; the lines are taller, and the blanks grow with them */
+:root:lang(zh) {
+  --text: var(--latin), "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", SimSun, serif;
+  --kai: var(--latin), "Kaiti SC", STKaiti, KaiTi, "Songti SC", serif;
+  --line: 16.8pt;
+  --item-gap: 4pt;
+  --entry-gap: 10pt;
+  --section-gap: 16pt;
+  font-synthesis: weight; /* Chinese has no italic: never slant it artificially */
+}
+
+* { box-sizing: border-box; }
+
+html { background: #fff; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+body {
+  width: 210mm;
+  margin: 0 auto;
+  padding: 11mm 15mm;
+  color: var(--ink);
+  font: 10.9pt/var(--line) var(--text);
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover, a:focus-visible { text-decoration: underline; }
+
+/* An icon is drawn right up to the edge of its box: let its edge show, never clip it. */
+.icon { height: 1em; width: auto; vertical-align: -0.125em; fill: currentColor; overflow: visible; }
+
+/* ---- the header: the name, then two lines of where to find me */
+
+header { text-align: center; }
+h1 { margin: 0; font-size: 24.9pt; line-height: 30pt; }
+.contact { margin: 4pt 0 0; font-size: 10pt; line-height: 13pt; }
+
+/* ---- a section: its title in small capitals over a rule */
+
+.heading {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1em;
+  /* 2pt of the blank above are the heading's own: at the top of a page, where the blank
+     itself is dropped, the tops of tall Chinese letters are then not left on the page before */
+  margin-top: calc(var(--section-gap) - 2pt);
+  padding: 2pt 0 1.5pt;
+}
+.heading::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 0.4pt; background: var(--ink); }
+h2 { margin: 0; font-size: 12pt; line-height: 15pt; }
+h2 .sc { font-size: 0.8em; text-transform: uppercase; letter-spacing: 0.066em; }
+
+/* beside the title of the papers: what the marks after the authors' names mean */
+.legend { margin: 0; font-size: 9pt; font-style: italic; font-family: var(--kai); }
+.legend span + span { margin-left: 1.2em; }
+
+ul { margin: 0; padding: 0; list-style: none; }
+
+/* ---- entries: a bullet, two heading rows, then a list of points */
+
+.entry { position: relative; margin-top: var(--entry-gap); padding-left: 7pt; }
+.heading + .entries > .entry:first-child { margin-top: calc(var(--entry-gap) / 2); }
+.entry::before, .lines > li::before {
+  content: "";
+  position: absolute;
+  left: 0.6pt;
+  top: calc((var(--line) - 2.6pt) / 2);
+  width: 2.6pt;
+  height: 2.6pt;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.row { display: flex; justify-content: space-between; align-items: baseline; gap: 1em; }
+h3 { margin: 0; font-size: inherit; line-height: var(--line); }
+.logo { height: 1em; width: auto; margin-right: 0.25em; vertical-align: -0.2em; }
+.when, .about { font-size: 9pt; }
+.when, .about > span:first-child { font-style: italic; font-family: var(--kai); }
+.when { flex: none; }
+.about { margin-top: 1pt; line-height: 12pt; }
+.about > span:first-child { flex: 1; }
+.about > span:last-child { flex: none; }
+
+/* the links of a paper or a project: icons at the right end of its second row */
+.links { font-size: 11pt; }
+.links a + a { margin-left: 0.5em; }
+
+.entry > ul { margin-top: 4pt; }
+.entry li { position: relative; padding-left: 9pt; }
+.entry li + li { margin-top: var(--item-gap); }
+.entry li::before {
+  content: "";
+  position: absolute;
+  left: 1pt;
+  top: calc((var(--line) - 2.8pt) / 2);
+  width: 2.8pt;
+  height: 2.8pt;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Ccircle cx='5' cy='5' r='4.1' fill='none' stroke='%23000' stroke-width='1.1'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* the bullets and the rule are painted, so ask for them to be printed too */
+.heading::after, .entry::before, .lines > li::before, .entry li::before { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+/* ---- sections of one-line entries (products, skills) */
+
+.lines { margin-top: calc(var(--entry-gap) / 2); }
+.lines > li { position: relative; padding-left: 7pt; }
+.lines > li + li { margin-top: var(--item-gap); }
+
+/* ---- inside the text: raised marks, compounds kept on one line, Chinese punctuation */
+
+sup { font-size: 0.7em; line-height: 0; }
+.nb { white-space: nowrap; }
+/* the bar between two things: the room the Palatino of macOS gives it, whatever the font */
+.bar { display: inline-block; width: 0.606em; text-align: center; }
+
+/* Chinese punctuation: a closing mark takes half a square plus a blank that
+   disappears at the end of a line; an opening mark loses some of its blank on the left */
+.pc { letter-spacing: -0.5em; }
+.pc::after { content: " "; letter-spacing: 0; word-spacing: 0.11em; }
+.po { margin-left: -0.14em; }
+
+/* ---- the foot of the page: when the content last changed, under the dates on the right */
+
+footer { margin-top: var(--section-gap); text-align: right; font-size: 9pt; line-height: 12pt; font-style: italic; font-family: var(--kai); }
+footer:empty { display: none; }
+footer p { margin: 0; }
+
+.notice { margin: 30mm 0; text-align: center; }
+
+/* ---- Chinese: lines that are italic in English keep their Latin letters and
+   digits upright, so that no line mixes slanted and upright text */
+:lang(zh) .when, :lang(zh) .about > span:first-child, :lang(zh) .legend, :lang(zh) footer { font-style: normal; }
+:lang(zh) em { font-family: var(--kai); }
+
+/* ---- on paper, and when saved as a PDF: the margins belong to the paper, and
+   a heading is never parted from what it introduces */
+@media print {
+  @page { size: A4; margin: 11mm 15mm; }
+  body { width: auto; padding: 0; }
+  a:hover { text-decoration: none; }
+  .heading { break-inside: avoid; }
+  .heading, .row { break-after: avoid; }
+  footer { break-before: avoid; break-inside: avoid; }
+  li { orphans: 2; widows: 2; }
+}
