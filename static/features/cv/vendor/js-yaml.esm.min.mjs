@@ -1637,7 +1637,7 @@ function In(e, t) {
 	}), i = e.indexOf("\0");
 	for (i !== -1 && S.throwAt(e, i, "null byte is not allowed in input", r.filename); r.position < r.length && (vn(r), W(r, !0), !(r.position >= r.length));) {
 		let e = r.position;
-		Fn(r), r.position === e && 
+		Fn(r), r.position === e &&
 		/* c8 ignore next */
 		R(r, "can not read a document");
 	}
