@@ -185,7 +185,8 @@ function footer(changed) {
   return `<p>${fill(W.updated, { date: fill(W.day, { year, month: esc(W.months[Number(month) - 1]), day: Number(day) }) })}</p>`;
 }
 
-// What this browser remembers of GitHub's answer: {day: "2026-12-02", asked: a time}.
+// What this browser remembers of asking GitHub: {day: "2026-12-02", asked: a time},
+// with an empty day while GitHub has not been able to say.
 function remembered() {
   try {
     return JSON.parse(localStorage.getItem("cv-last-changed")) || {};
@@ -195,10 +196,12 @@ function remembered() {
 }
 
 // The day, in Beijing, of the last commit on GitHub that changed cv.yaml. GitHub is
-// asked at most once an hour; "" when it cannot say and nothing is remembered.
+// asked at most once an hour, whether or not it answered; "" while no day is known.
 async function lastChanged() {
   const memo = remembered();
-  if (memo.day && Date.now() - memo.asked < 3600e3) return memo.day;
+  const since = Date.now() - memo.asked;
+  if (since >= 0 && since < 3600e3) return memo.day || "";
+  let day = memo.day || "";
   try {
     const api = `https://api.github.com/repos/${SOURCE.repo}/commits?per_page=1&path=${encodeURIComponent(SOURCE.path)}`;
     const response = await fetch(api, { signal: AbortSignal.timeout(8000) });
@@ -208,16 +211,16 @@ async function lastChanged() {
       new Date(last.commit.committer.date),
     );
     const part = (type) => parts.find((p) => p.type === type).value;
-    const day = `${part("year")}-${part("month")}-${part("day")}`;
-    try {
-      localStorage.setItem("cv-last-changed", JSON.stringify({ day, asked: Date.now() }));
-    } catch {
-      // a browser that will not remember asks again next time
-    }
-    return day;
+    day = `${part("year")}-${part("month")}-${part("day")}`;
   } catch {
-    return memo.day || "";
+    // no answer this time: the day known before, if any, stands
   }
+  try {
+    localStorage.setItem("cv-last-changed", JSON.stringify({ day, asked: Date.now() }));
+  } catch {
+    // a browser that will not remember asks again next time
+  }
+  return day;
 }
 
 // ---------------------------------------------------------------- Chinese punctuation
