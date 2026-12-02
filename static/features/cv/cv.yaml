@@ -1,5 +1,6 @@
 person:
-  name: {en: "Shichao Song", zh: "宋世超"}
+  name: {en: "Elliot Shichao Song", zh: "宋世超"}
+  author_name: "Shichao Song"
   phone: "+86-152-8682-8533"
   email: "song.shichao@outlook.com"
   website: "https://ki-seki.github.io/"
@@ -11,7 +12,7 @@ education:
   entries:
     - school: {en: "Renmin University of China", zh: "中国人民大学"}
       url: "https://en.ruc.edu.cn/"
-      logo: "imgs/ruc.png"
+      logo: "logos/ruc.png"
       place: {en: "Beijing, China", zh: "北京，中国"}
       degree: {en: "Ph.D. in Computer Application Technology", zh: "计算机应用技术博士"}
       start: "2023-09"
@@ -27,7 +28,7 @@ education:
 
     - school: {en: "Henan University of Economics and Law", zh: "河南财经政法大学"}
       url: "https://www.huel.edu.cn/index.htm"
-      logo: "imgs/huel.png"
+      logo: "logos/huel.png"
       place: {en: "Zhengzhou, China", zh: "郑州，中国"}
       degree: {en: "Bachelor of Management in E-commerce", zh: "电子商务管理学学士"}
       start: "2019-09"
@@ -49,7 +50,7 @@ experience:
   entries:
     - org: {en: "Canva", zh: "可画"}
       url: "https://www.canva.com/"
-      logo: "imgs/canva.png"
+      logo: "logos/canva.png"
       place: {en: "Beijing, China", zh: "北京，中国"}
       role: {en: "Research Intern", zh: "研究实习生"}
       team:
@@ -82,7 +83,7 @@ experience:
 
     - org: {en: "Ant Group", zh: "蚂蚁集团"}
       url: "https://www.antgroup.com/en"
-      logo: "imgs/ant.png"
+      logo: "logos/ant.png"
       place: {en: "Beijing, China", zh: "北京，中国"}
       role: {en: "Product & Operations Intern", zh: "产品/运营实习生"}
       team:
@@ -113,7 +114,7 @@ experience:
 
     - org: {en: "MemTensor", zh: "记忆张量"}
       url: "https://www.memtensor.com.cn/"
-      logo: "imgs/memtensor.png"
+      logo: "logos/memtensor.png"
       place: {en: "Shanghai, China", zh: "上海，中国"}
       role: {en: "Research Intern", zh: "研究实习生"}
       mentors:
@@ -130,7 +131,7 @@ experience:
 
     - org: {en: "Institute for Advanced Algorithms Research, Shanghai", zh: "上海算法创新研究院"}
       url: "https://www.iaar.ac.cn/"
-      logo: "imgs/iaar.png"
+      logo: "logos/iaar.png"
       place: {en: "Shanghai, China", zh: "上海，中国"}
       role: {en: "Research Intern", zh: "研究实习生"}
       team:

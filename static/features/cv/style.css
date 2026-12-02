@@ -1,0 +1,156 @@
+/* The CV as a sheet of A4, the same on every screen and on paper. The sizes are
+   those of the PDF this page replaces: an 11pt Palatino article with margins of
+   14mm (left), 12mm (right), 8mm (top) and 10mm (bottom). */
+
+:root {
+  color-scheme: light;
+  --ink: #000;
+  --link: #00008b;
+  --latin: Palatino, "Palatino Linotype", "Book Antiqua", "URW Palladio L", "TeX Gyre Pagella", Georgia;
+  --text: var(--latin), serif;
+  --kai: var(--latin), serif;
+  --line: 13.55pt;
+}
+
+/* Chinese: the same Latin face, a Song face for the text, a Kai face where the
+   English page is italic, and wider lines */
+:root:lang(zh) {
+  --text: var(--latin), "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", SimSun, serif;
+  --kai: var(--latin), "Kaiti SC", STKaiti, KaiTi, "Songti SC", serif;
+  --line: 17.6pt;
+  font-synthesis: weight; /* Chinese has no italic: never slant it artificially */
+}
+
+* { box-sizing: border-box; }
+
+html { background: #fff; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+body {
+  width: 210mm;
+  margin: 0 auto;
+  padding: 8.4mm 12mm 10mm 14mm;
+  color: var(--ink);
+  font: 10.88pt/var(--line) var(--text);
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover, a:focus-visible { text-decoration: underline; }
+
+/* ---- the header: the name, then two lines of where to find me */
+
+header { text-align: center; }
+h1 { margin: -4.5pt 0 0; font-size: 24.88pt; line-height: 30pt; }
+.contact { margin: 3.5pt 0 0; font-size: 10pt; line-height: 12pt; }
+.contact + .contact { margin-top: 7.6pt; }
+.icon { height: 1em; width: auto; vertical-align: -0.12em; fill: currentColor; }
+
+/* ---- a section: its title in small capitals over a rule */
+
+h2 { margin: 10.8pt 0 0; font-size: 12pt; line-height: 14pt; }
+h2 .sc { font-size: 0.8em; text-transform: uppercase; letter-spacing: 0.066em; }
+h2::after { content: ""; display: block; height: 0.4pt; margin-top: 0.2pt; background: var(--ink); }
+
+section:first-child > h2 { margin-top: 13.4pt; }
+
+ul { margin: 0; padding: 0; list-style: none; }
+
+/* ---- entries: a bullet, two heading rows, then a list of points */
+
+.entry { position: relative; margin-top: 8.9pt; padding-left: 6.6pt; }
+h2 + .entries > .entry:first-child { margin-top: 4.4pt; }
+.entry::before, .lines > li::before {
+  content: "";
+  position: absolute;
+  left: 0.6pt;
+  top: 5.6pt;
+  width: 2.6pt;
+  height: 2.6pt;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.row { display: flex; justify-content: space-between; align-items: baseline; gap: 1em; margin-right: 3.8pt; }
+h3 { margin: 0; font-size: inherit; line-height: var(--line); }
+.logo { height: 1em; width: auto; margin-right: 0.25em; vertical-align: -0.2em; }
+.when, .about { font-size: 9pt; }
+.when, .about > span:first-child { flex: none; font-style: italic; font-family: var(--kai); }
+.about { margin-top: 0.9pt; line-height: 11pt; }
+.about > span:first-child { flex: 1; }
+.about > span:last-child { flex: none; }
+.about .icon { vertical-align: -0.1em; }
+
+.entry > ul { margin-top: 2.5pt; }
+.entry li { position: relative; padding-left: 6.7pt; }
+.entry li + li { margin-top: 3.4pt; }
+.entry li:has(.dagger) { padding-top: 1.7pt; } /* a line with a dagger stands a little taller, as in the PDF */
+.entry li::before {
+  content: "";
+  position: absolute;
+  left: 0.6pt;
+  top: 5.5pt;
+  width: 2.8pt;
+  height: 2.8pt;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Ccircle cx='5' cy='5' r='4.1' fill='none' stroke='%23000' stroke-width='1.1'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+/* the bullets and the rule are painted, so ask for them to be printed too */
+h2::after, .entry::before, .lines > li::before, .entry li::before { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+/* ---- inside the text: raised marks, compounds kept on one line, Chinese punctuation */
+
+sup { font-size: 0.7em; line-height: 0; }
+.nb { white-space: nowrap; }
+
+/* Chinese punctuation, as the PDF sets it: a closing mark takes half a square plus
+   a blank that disappears at the end of a line; an opening mark loses some of its
+   blank on the left */
+.pc { letter-spacing: -0.5em; }
+.pc::after { content: " "; letter-spacing: 0; word-spacing: 0.11em; }
+.po { margin-left: -0.14em; }
+
+/* ---- sections of one-line entries (products, skills) */
+
+.lines { margin-top: 1.5pt; margin-bottom: -3.6pt; padding-right: 9.9pt; }
+.lines > li { position: relative; padding-left: 9.3pt; }
+.lines > li + li { margin-top: 3.9pt; }
+
+/* ---- the foot of the page: what the authors' marks mean, and when the content last changed */
+
+footer { margin-top: 20pt; text-align: center; font-size: 9pt; line-height: 11pt; font-style: italic; font-family: var(--kai); }
+footer p { margin: 0; }
+footer p + p { margin-top: 3pt; }
+.legend span + span { margin-left: 1.2em; }
+
+.notice { margin: 30mm 0; text-align: center; }
+
+/* ---- Chinese: the PDF sets it with wider lines, so the spacing differs throughout */
+:lang(zh) h1 { margin-top: -3.7pt; }
+:lang(zh) .contact { margin-top: 5.7pt; }
+:lang(zh) .contact + .contact { margin-top: 9.9pt; }
+:lang(zh) h2 { margin-top: 14.1pt; }
+:lang(zh) section:first-child > h2 { margin-top: 18.9pt; }
+:lang(zh) .entry { margin-top: 9pt; }
+:lang(zh) .lines { margin-top: 0.5pt; }
+:lang(zh) h2 + .entries > .entry:first-child { margin-top: 6.1pt; }
+:lang(zh) .about { margin-top: 3.2pt; }
+:lang(zh) .entry > ul { margin-top: 2.7pt; }
+:lang(zh) .entry::before, :lang(zh) .lines > li::before { top: 7.6pt; }
+:lang(zh) .entry li::before { top: 7.5pt; }
+
+/* ---- Chinese: lines that are italic in English keep their Latin letters and
+   digits upright, so that no line mixes slanted and upright text */
+:lang(zh) .when, :lang(zh) .about > span:first-child, :lang(zh) footer { font-style: normal; }
+:lang(zh) em { font-family: var(--kai); }
+
+/* ---- on paper, and when saved as a PDF: the margins belong to the paper, and
+   a heading is never parted from what it introduces */
+@media print {
+  @page { size: A4; margin: 8.4mm 12mm 6.2mm 14mm; }
+  body { width: auto; padding: 0; }
+  a:hover { text-decoration: none; }
+  li { break-inside: avoid; }
+  .entry { break-inside: auto; }
+  h2 { break-inside: avoid; }
+  h2, .row { break-after: avoid; }
+  footer { break-before: avoid; break-inside: avoid; }
+  p, li { orphans: 3; widows: 3; }
+}
