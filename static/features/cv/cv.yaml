@@ -87,7 +87,7 @@ experience:
       place: {en: "Beijing, China", zh: "北京，中国"}
       role: {en: "Product & Operations Intern", zh: "产品/运营实习生"}
       team:
-        name: {en: "AntResearch", zh: "蚂蚁技术研究院"}
+        name: {en: "Ant Research", zh: "蚂蚁技术研究院"}
         url: "https://www.antresearch.com/"
       mentors:
         - name: {en: "Qing Shao", zh: "邵青"}
