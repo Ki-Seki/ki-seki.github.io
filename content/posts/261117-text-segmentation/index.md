@@ -1,0 +1,157 @@
+---
+date: '2026-11-17T14:00:00+08:00'
+title: '文字笔画分割模型'
+author:
+  - Elliot Shichao Song
+summary: ''
+tags:
+  - text-segmentation
+  - benchmark
+  - evaluation
+math: true
+---
+
+## 引言
+
+近年来，以 Ideogram 4 [^ideogram_4]、MOSS-Image [^mosi_moss]、Reve 2.1 [^reve_2] 与 Canva Craft [^canva_craft] 为代表的文生图模型在图像内文字渲染上取得了显著进展。但从生成机理来看，把高度结构化、遵循严格几何与字形规律的文字，与非结构化的光影、材质和背景强行揉进同一个“从纯噪声出发”的扩散过程里，既低效又难以精确编辑。一条更自然的演进路径是解耦可结构化生成的部分与扩散生成的部分——先把文字图层从图像中干净地剥离出来，让文字交由结构化渲染或参数化排版控制，而让扩散模型的起点从纯噪声改为从文字图层出发，或专注补全非文字画面  [^yang_glyphcontrol] [^chen_textdiffuser] [^qu_igd]。
+
+要让这一范式真正跑通，第一步卡在数据上：我们需要为海量真实图像与平面设计图构建大规模、逐像素精准的文字图层监督。这项底层任务正是文字笔画分割（Text Stroke Segmentation）——输入任意图像，逐像素分出属于文字笔画的前景，同时严格排除字与字之间、笔画空隙里的背景。与只画粗略外接框的文字检测不同，图层解耦与设计编辑场景对笔画分割的要求近乎苛刻：边缘必须逐像素对齐（偏移或涂出背景都会破坏图层贴合），召回必须完整（哪怕漏掉一个小词，剥离后的背景图层里就会残留显眼的脏字），且必须原生支持跨语言与复杂排版（同时覆盖自然场景、艺术字与中、日、韩、阿、天城文等非拉丁设计图）。
+
+然而，当我们在 8 个跨领域全量测试集（共 5,897 张图）上系统摸底现有视觉工具时，发现三类主流路线无一能担此重任：
+
+- **专用文字分割模型困在单一英文场景域里。** 主流模型（如 Hi-SAM [^ye_hisam]、ST-SAM [^wei_stsam]、UPOCR [^peng_upocr]、ConTextV [^zhang_context]）大多在单一英文场景文字集上监督训练，离开主场便断崖式滑坡：在 HierText [^long_hiertext] 上高达 89.0 fgIoU 的 Hi-SAM-L 滑窗版，换到多语言场景集 MLT-S [^bonechi_mlts] 便跌至 44.5；在艺术字集 WAS-R [^xie_was] 上拿到 84.6 的 Hi-SAM-H（TextSeg 版），到了 HierText 跌至 52.1、漏词率飙升至 73.6%，在多语言设计图集 MLD-TS 上更漏掉 70.2% 的词——平均每十个词丢七个。
+- **通用视觉分割与抠图模型难以兼顾语义找字与笔画精度。** 以文字概念提示 SAM 3 [^carion_sam3]，8 集平均 fgIoU 仅 44.4、漏词率 39.0%，在密集文档上漏词率高达 81.5%，即便命中也常把整片词框糊在一起。而专攻精细边缘的图像抠图模型（如 SDMatte [^huang_sdmatte]、DiffMatte [^hu_diffmatte]、RenderMatte [^ren_rendermatte]）本身缺乏文字笔画先验，无框时只认显著物体，即便给定文字框或拿来给已有掩码修边，仍大量漏掉小字并抹去细笔画。
+- **前沿生成式图像模型在“重画”而非“描摹”。** 这类模型并非针对像素对齐的掩码输出训练；我们在 200 张跨领域固定测试子集上实测 GPT-Image 2.6 与 Gemini Nano Banana 2.1 等前沿图像编辑旗舰，最强仅得 65.3 fgIoU（同期 GlyphPeel 为 80.3），输出普遍存在字形移位、局部重排乃至误拒，无法直接充当像素级图层监督。
+
+上述路线各有局限，症结指向同一处：大规模、跨领域、多语言笔画级监督的结构性缺失。逐像素手工描摹笔画成本高昂，导致公开训练集规模小、高度偏向英文，部分传统基准（如 TextSeg [^xu_textseg]、Total-Text [^chng_totaltext]）甚至因许可壁垒或维护失联而难以获取；直觉上看似可行的“用渲染器合成多语言数据”，在我们的受控消融中也被证实受困于域鸿沟——纯合成训练的模型在真实图上只有 44.2 fgIoU，混入真实伪标签后同样毫无增益。
+
+转机恰好来自触发这项研究的源头——现代文生图的数据基础设施本身。为了训练精准的文字渲染与布局控制能力，Ideogram 4 [^ideogram_4]、MOSS-Image [^mosi_moss]、Reve 2.1 [^reve_2]、Canva Craft [^canva_craft] 等新一代图像生成管线早已在海量多语言网页图与设计图上沉淀了丰富的区域级文字框标注。也就是说，逐像素笔画真值虽贵如黄金，文字框在今天的多模态训练数据中却是现成的廉价副产品。更关键的是，我们发现一旦被文字框限定了空间范围，框内天然存在一对高度互补的廉价先验：无监督的局部色彩先验完全不挑语种、字体与领域，在框内几乎不会整词漏字，只是容易混入复杂背景纹理；而预训练的分割专家先验笔画边缘锐利，却受限于训练域、跨语言大面积漏字，且在框外极易把色块、箭头等平面装饰误当成文字。
+
+顺着这一思路，我们提出了 GlyphPeel：先通过视觉语言模型定位文字框，再在框内结合颜色聚类和预训练分割模型提取笔画，并用「忽略」类隔离漏框与冲突噪声，最后用这批伪标签在 BiRefNet [^zheng_birefnet] 上训练出推理时只看原图的通用分割模型。
+
+本文的核心贡献如下：
+
+1. **弱监督笔画伪标签生成流程。** 无需新增人工笔画标注，先定位文字框，再在框内结合颜色聚类与预训练分割模型互补提取笔画，并通过「忽略」类隔离漏框与冲突噪声，将普通图片批量转化为高召回、低噪声的像素级训练标签。受控消融验证了文字框约束与忽略机制的必要性：跳过它们直接拿多版本 Hi-SAM 概率图取最大当伪标签，学生会把平面图形学成文字；同时我们也证实了纯合成数据存在明显域鸿沟，混入真实伪标签并无增益。
+2. **跨领域通用文字笔画分割模型 GlyphPeel。** 仅凭 8 万张图片的弱监督信号训练，在 8 个全量测试集（5,897 张图）上单次前向（0.19 秒/张）即取得 77.0 fgIoU、84.6 F-score 与 5.7% 漏词率，全面领先所有已开源模型；叠加可选的无框小字放大后进一步升至 78.1 fgIoU、85.9 F-score 与 4.2% 漏词率（比最强已开源模型 fgIoU 高 +5.2，漏词率不到其一半），在（fgIoU × 漏词率）帕累托前沿上严格支配全部现成基线。它同时也是更优的下游预训练起点：单域微调后在 WAS-R 冲至 85.5 fgIoU（较同架构起点涨 +5.1，刷新该基准新高）、在 HierText 冲至 81.4 fgIoU（涨 +4.4，超过 Hi-SAM-H HierText），而微调后域外（如 MLD-TS 漏词率从 4.8% 飙至 34.2%）的急剧退化也印证了单域监督对泛化的破坏。模型权重与推理代码将开源。
+3. **开源多语言基准、统一评测套件与全量标注审计。** 我们统一了 8 个测试集与对应验证集（共 7,421 张图）的数据格式与计分协议，构建了覆盖中、日、韩、阿拉伯、天城五种文字体系的多语言设计图精标基准 MLD-TS（我们在此领先最强已开源模型超过 10 fgIoU）与逐像素对齐补标的 Crello [^yamaguchi_canvasvae] 模板集，并将开源统一评测代码及可公开分发的数据与标注。同时，我们对全部 5,897 张测试图进行了系统审计，揭示了文献 F-score 口径分裂、模板渲染 1 像素错位、公开基准中的损坏真值与规约自相矛盾（如 WAS-R 对同类空心霓虹字内部是否填实前后不一、ICDAR 2013 FST [^karatzas_icdar13] 大面积 logo 整块填充），以及公开集普遍存在的真值漏标对高召回模型的系统性惩罚。
+3. **跨范式摸底与蒸馏关键机理的系统消融。** 除与主流专用文字分割模型全面对比外，我们也定量核验了开放词表分割与前沿生成式图像模型的边界，并通过受控消融揭示了合成数据无效、缺乏文字框门控直接蒸馏强基线集成（Hi-SAM max2）会将平面图形学成文字等核心规律。
+
+## 方法
+
+（待写）
+
+## 评测
+
+文字笔画分割的任务是：输入一张图，输出一张二值 mask，标出属于文字笔画的像素，字与字之间、笔画之间的背景都不算。
+
+### 测试集
+
+领域里最常用的 TextSeg [^xu_textseg] 和 Total-Text [^chng_totaltext] 需要向作者申请使用许可，我们没有拿到，所以没有用。最后选了六个公开测试集，加上我们自己标注的 Crello 和自建的 MLD-TS：
+
+| 测试集 | 图片数 | 图片 | 文字 | 标注 |
+|---|---:|---|---|---|
+| HierText [^long_hiertext] | 1,634 | 自然场景和文档照片，字小而密 | 以英文为主 | 笔画级，由 Hi-SAM 作者补标 [^ye_hisam] |
+| WAS-R [^xie_was] | 3,000 | 海报、卡片、封面、logo、商品、招牌上的艺术字 | 以英文为主 | 笔画级 |
+| TextLogo3K [^wang_textlogo3k] | 300 | 中文电影海报 | 中文 | 只标了中文标题 |
+| ICDAR 2013 FST [^karatzas_icdar13] | 233 | 对焦拍摄的场景文字 | 以英文为主，少量德文 | 笔画级 |
+| COCO-TS [^bonechi_cocots] | 100 | COCO 日常照片里的文字 | 以英文为主 | 笔画级，EAFormer 作者重标 [^yu_eaformer] |
+| MLT-S [^bonechi_mlts] | 100 | ICDAR 2017 MLT [^nayef_mlt17] 场景照片 | 拉丁字母为主，另有少量韩文、阿拉伯文、日文、中文、孟加拉文 | 笔画级，EAFormer 作者重标 |
+| Crello [^yamaguchi_canvasvae] | 300 | 模板设计图 | 几乎全是英文 | 由设计图层渲染，再经 AI 标两轮、人工标一轮校正和补标 |
+| MLD-TS | 230 | 海报为主，另有广告、封面、传单等设计图 | 中文 110 张，日文、韩文、阿拉伯文、天城文各 30 张 | 笔画级，标全部文字；模型预标后，AI 标两轮，人工标三轮 |
+
+- **HierText、WAS-R：** 用官方测试集的全部图片。
+- **TextLogo3K：** 每张海报只标了中文标题，副标题、英文译名和日期都没标。所以只在标题框各边外扩 10% 的范围内计分。这个范围里如果有没标的英文或日期，模型把它们分出来会被算作错误，这是这个测试集的已知偏差。
+- **ICDAR 2013 FST：** 来自 ICDAR 2013 Robust Reading Competition 的文字分割任务。分割标注里每个字符一种颜色，我们把所有非白色像素当作字；词框取自同一挑战的文字检测标注。它有两处标注习惯和别的测试集不同：个别图里整块 logo 被标成了字，空心涂鸦字的内部也被填满。这几张图像素恰好很多，对 fgIoU 的影响很大，所以 FST 上要结合每张图权重相同的 F-score 一起看（见下文指标）。
+- **COCO-TS、MLT-S：** 原始标注是用弱监督自动生成的，比较粗。EAFormer 的作者人工重标了测试集，各公开了其中 100 张，我们只用这一部分。MLT-S 公开的部分缺 7 张原图，词框也没有放出；我们从 ICDAR 2017 MLT 官方补齐原图，并用它的词级标注作为词框（不计无法辨认的词）。
+- **Crello：** CyberAgent 公开的模板设计数据集，每个设计都带完整的图层。我们按图层顺序重画每个设计，文字图层的字形作为初始真值，被上层元素挡住的部分扣掉；重画结果和官方预览图对不上的设计跳过。从 Crello 测试集随机抽了 300 张。渲染出来的真值有两个问题：做成图片或矢量图形的字（比如 logo）不在文字图层里；约三分之一的文字元素和预览图错开一个像素。所以我们在渲染结果上再标注一遍，两个 AI 各标一轮、人工标一轮，补上漏掉的字，并把笔画对齐到预览图。这个测试集几乎全是英文。另外，我们的模型初始化自 LayerD [^suzuki_layerd]，而 LayerD 在 Crello 训练集上训练过，所以在这个测试集上可能有主场优势。
+- **MLD-TS：** 我们自建的多语言设计图测试集，涵盖中文、日文、韩文、阿拉伯文和天城文。每张图都按笔画级标注，先由 GPT 6.1 Sol 和 GPT 6.2 Astra 各标一轮，再由三个人各标一轮，确保标注质量。
+
+### 指标
+
+- **fgIoU（主指标）：** 文字像素的交并比。每个测试集把所有图片的交集像素和并集像素分别加总再相除，和领域里通行的算法一致。我们用 ST-SAM [^wei_stsam] 作者放出的权重在 FST 上跑出 72.6，和它论文里的 72.62 一致。这种算法下大图的权重大。
+- **F-score：** 领域里通行的第二个指标，是文字像素的精确率（precision）和召回率（recall）的调和平均。我们按 TexRNet [^xu_textseg] 官方代码的算法：每张图各算精确率和召回率，对所有图取平均，再合成 F-score。每张图的权重相同，和 fgIoU 互补。不同论文的 F-score 算法并不一致，这里统一用这一种，所有方法都由我们重新计算。
+- **精确率、召回率：** F-score 的两个分量。精确率低，说明把背景和装饰抠了进来；召回率低，说明有字没抠出来。
+- **漏词率：** 上面几个像素指标对整个词漏掉都不敏感。一张图里漏掉一个小词，丢的像素很少，几乎不扣分，但对用户来说就是一个词没抠出来。所以我们按词框统计：框内真值文字像素不少于 20 个的词才计入，模型分出的文字像素不到真值的 20%，就算漏掉。
+- **不计分区域：** 有两类像素不参与计分：MLD-TS 和 Crello 里放大到原尺寸仍看不清、或拿不准是不是字的笔画（MLD-TS 230 张里 82 张有，平均占画面 0.18%；Crello 300 张里 10 张有），和 TextLogo3K 标题范围以外的区域。这些像素从真值和预测里都去掉，再算上面几个指标。
+- **置信区间：** 按图片做 1,000 次配对自助抽样（paired bootstrap），所有方法用同一批抽样，报 95% 区间；两个方法之差的区间也用同一批抽样算。
+- **速度：** 每张图的平均秒数。所有方法在同一张 RTX PRO 6000 Blackwell 上逐个单独跑；需要先找字的方法，时间里包括找字。
+
+### 对比方法
+
+我们只和放出了权重的方法比，在同样的测试集和规则下自己重跑：
+
+- **Hi-SAM [^ye_hisam]：** 放出的四个权重，即 SAM-TS-H 分别在 TextSeg、HierText、Total-Text 上训练的三个版本，和在 HierText 上训练、按滑窗推理的 SAM-TS-L。另加一个组合：SAM-TS-H TextSeg 版和 SAM-TS-L 滑窗版的概率图逐像素取最大，它在验证集上比任何单个版本都好。
+- **ST-SAM [^wei_stsam]：** 作者只放出了 ViT-B 的权重，我们用 TextSeg 版。FST 上另加作者在 FST 训练集上训练的版本，作为见过这个领域的参照。
+- **ConTextV [^zhang_context]：** 基于视觉上下文学习，把文字去除和文字分割放在一个模型里做。
+- **UPOCR [^peng_upocr]：** 统一的像素级 OCR 模型，用它的文字分割任务，按滑窗推理。
+- **SAM 3 [^carion_sam3]：** 用文字概念作提示词，提示词和置信度阈值都在验证集上选。
+
+没有放出权重的方法，比如 WASNet [^xie_was]、EAFormer [^yu_eaformer] 和 TexRNet [^xu_textseg]（权重链接已失效），只在测试集划分和我们一致时，引用它们论文里的 fgIoU；F-score 各家算法不一致，不引用。
+
+## 结果
+
+（待写）
+
+## 结论
+
+（待写）
+
+## References
+
+[^bonechi_cocots]: **Bonechi, Simone, et al.** *COCO_TS Dataset: Pixel-level Annotations Based on Weak Supervision for Scene Text Segmentation*. 2019. *ICANN*, https://arxiv.org/abs/1904.00818.
+
+[^bonechi_mlts]: **Bonechi, Simone, et al.** *Weak Supervision for Generating Pixel-Level Annotations in Scene Text Segmentation*. 2020. *Pattern Recognition Letters*, https://arxiv.org/abs/1911.09026.
+
+[^canva_craft]: **Canva Research.** *Introducing Canva Craft*. 2026, https://www.canva.com/newsroom/news/canva-craft/.
+
+[^carion_sam3]: **Carion, Nicolas, et al.** *SAM 3: Segment Anything with Concepts*. 2025. *arXiv*, https://arxiv.org/abs/2511.16719.
+
+[^chen_textdiffuser]: **Chen, Jingye, et al.** *TextDiffuser: Diffusion Models as Text Painters*. 2023. *NeurIPS*, https://arxiv.org/abs/2305.10855.
+
+[^chng_totaltext]: **Ch'ng, Chee Kheng, and Chee Seng Chan.** *Total-Text: A Comprehensive Dataset for Scene Text Detection and Recognition*. 2017. *ICDAR*, https://arxiv.org/abs/1710.10400.
+
+[^hu_diffmatte]: **Hu, Yihan, et al.** *Diffusion for Natural Image Matting*. 2024. *ECCV*, https://arxiv.org/abs/2312.05915.
+
+[^huang_sdmatte]: **Huang, Longfei, et al.** *SDMatte: Grafting Diffusion Models for Interactive Matting*. 2025. *ICCV*, https://arxiv.org/abs/2508.00443.
+
+[^ideogram_4]: **Ideogram.** *Ideogram 4.0*. 2026, https://ideogram.ai/models/4.0/.
+
+[^karatzas_icdar13]: **Karatzas, Dimosthenis, et al.** *ICDAR 2013 Robust Reading Competition*. 2013. *ICDAR*, https://rrc.cvc.uab.es/?ch=2.
+
+[^long_hiertext]: **Long, Shangbang, et al.** *Towards End-to-End Unified Scene Text Detection and Layout Analysis*. 2022. *CVPR*, https://arxiv.org/abs/2203.15143.
+
+[^mosi_moss]: **MOSI.AI.** *MOSS-Image Technical Report*. 2026. *arXiv*, https://arxiv.org/abs/2610.23374.
+
+[^nayef_mlt17]: **Nayef, Nibal, et al.** *ICDAR2017 Robust Reading Challenge on Multi-Lingual Scene Text Detection and Script Identification – RRC-MLT*. 2017. *ICDAR*, https://rrc.cvc.uab.es/?ch=8.
+
+[^peng_upocr]: **Peng, Dezhi, et al.** *UPOCR: Towards Unified Pixel-Level OCR Interface*. 2024. *ICML*, https://arxiv.org/abs/2312.02694.
+
+[^qu_igd]: **Qu, Yadong, et al.** *IGD: Instructional Graphic Design with Multimodal Layer Generation*. 2025. *arXiv*, https://arxiv.org/abs/2507.09910.
+
+[^qwen_3_5]: **Qwen Team.** *Qwen3.5: Towards Native Multimodal Agents*. 2026, https://qwen.ai/blog?id=qwen3.5.
+
+[^ren_rendermatte]: **Ren, Zecheng, et al.** *RenderMatte: Exact-Alpha Rendering and Group-Relative Alignment for Image Matting*. 2026. *arXiv*, https://arxiv.org/abs/2608.08487.
+
+[^reve_2]: **Reve.** *Reve 2.1*. 2026, https://app.reve.com/model.
+
+[^suzuki_layerd]: **Suzuki, Tomoyuki, et al.** *LayerD: Decomposing Raster Graphic Designs into Layers*. 2025. *ICCV*, https://arxiv.org/abs/2509.25134.
+
+[^wang_textlogo3k]: **Wang, Yizhi, et al.** *Aesthetic Text Logo Synthesis via Content-aware Layout Inferring*. 2022. *CVPR*, https://arxiv.org/abs/2204.02701.
+
+[^wei_stsam]: **Wei, Jin, et al.** *ST-SAM: Multimodal Scene Text Segmentation with Dense Visual and Sparse Textual Prompts via SAM*. 2026. *AAAI*, https://ojs.aaai.org/index.php/AAAI/article/view/38025.
+
+[^xie_was]: **Xie, Xudong, et al.** *WAS: Dataset and Methods for Artistic Text Segmentation*. 2024. *ECCV*, https://arxiv.org/abs/2408.00106.
+
+[^xu_textseg]: **Xu, Xingqian, et al.** *Rethinking Text Segmentation: A Novel Dataset and A Text-Specific Refinement Approach*. 2021. *CVPR*, https://arxiv.org/abs/2011.14021.
+
+[^yamaguchi_canvasvae]: **Yamaguchi, Kota.** *CanvasVAE: Learning to Generate Vector Graphic Documents*. 2021. *ICCV*, https://arxiv.org/abs/2108.01249.
+
+[^yang_glyphcontrol]: **Yang, Yukang, et al.** *GlyphControl: Glyph Conditional Control for Visual Text Generation*. 2023. *NeurIPS*, https://arxiv.org/abs/2305.18259.
+
+[^ye_hisam]: **Ye, Maoyuan, et al.** *Hi-SAM: Marrying Segment Anything Model for Hierarchical Text Segmentation*. 2025. *IEEE TPAMI*, https://arxiv.org/abs/2401.17904.
+
+[^yu_eaformer]: **Yu, Haiyang, et al.** *EAFormer: Scene Text Segmentation with Edge-Aware Transformers*. 2024. *ECCV*, https://arxiv.org/abs/2407.17020.
+
+[^zhang_context]: **Zhang, Fei, et al.** *ConText: Driving In-context Learning for Text Removal and Segmentation*. 2025. *ICML*, https://arxiv.org/abs/2506.03799.
+
+[^zheng_birefnet]: **Zheng, Peng, et al.** *Bilateral Reference for High-Resolution Dichotomous Image Segmentation*. 2024. *CAAI Artificial Intelligence Research*, https://arxiv.org/abs/2401.03407.
