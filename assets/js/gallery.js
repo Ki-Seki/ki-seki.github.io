@@ -369,7 +369,7 @@
       img.src = src
       if (img.complete && img.naturalWidth) img.classList.add('is-in')
     }
-    hi.alt = 'Photograph' + (p.taken ? ', ' + new Date(p.taken).toDateString() : '')
+    hi.alt = (p.made?.ai ? 'AI-generated picture' : 'Photograph') + (p.taken ? ', ' + new Date(p.taken).toDateString() : '')
     coat.dataset.stamp = stampOf(p)
     fillInfo(p)
     layout()
@@ -404,28 +404,62 @@
     return t >= 0.3 ? fmt(t) + ' s' : '1/' + Math.round(1 / t) + ' s'
   }
 
+  // 2026-08-13T18:51:52 and +08:00 as "13 August 2026, 18:51 (UTC+8)": the time on the camera's
+  // clock, in the zone it was set to
+  function when(taken, tz) {
+    const day = new Date(taken).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
+    const zone = tz && 'UTC' + (tz === '+00:00' ? '' : tz[0] + +tz.slice(1, 3) + (tz.slice(4) === '00' ? '' : tz.slice(3)))
+    return day + ', ' + taken.slice(11, 16) + (zone ? ` (${zone})` : '')
+  }
+
+  const weight = (bytes) => (bytes >= 1e6 ? fmt(bytes / 1e6) + ' MB' : Math.round(bytes / 1024) + ' KB')
+
+  const PROGRAMS = {
+    manual: 'Manual',
+    program: 'Program auto',
+    aperture: 'Aperture priority',
+    shutter: 'Shutter priority',
+    creative: 'Creative program',
+    action: 'Action program',
+    portrait: 'Portrait mode',
+    landscape: 'Landscape mode',
+  }
+
   function fillInfo(p) {
     const e = p.exif || {}
+    const made = p.made || {}
     const rows = []
-    if (p.taken) {
-      const d = new Date(p.taken)
+    if (p.taken) rows.push([made.ai ? 'Generated' : 'Taken', when(p.taken, p.tz)])
+    if (made.tools) {
+      // what wrote the file, in order, as its Content Credentials tell it
       rows.push([
-        'Taken',
-        d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) +
-          ', ' +
-          p.taken.slice(11, 16),
+        'Made with',
+        made.tools.join(' → ') +
+          (made.edits ? ` (${made.edits.join(', ')})` : '') +
+          (made.ai ? ' · AI-generated' : ''),
       ])
     }
-    if (e.camera) rows.push(['Camera', e.camera])
-    if (e.lens) rows.push(['Lens', e.lens])
+    const serial = (n) => (n ? ' · serial ' + n : '')
+    if (e.camera) rows.push(['Camera', e.camera + (e.front ? ' · front camera' : '') + serial(e.serial)])
+    if (e.lens) rows.push(['Lens', e.lens + serial(e.lens_serial)])
     const exposure = [
       e.focal && fmt(e.focal) + ' mm' + (e.focal35 && e.focal35 !== Math.round(e.focal) ? ` (${e.focal35} mm eq.)` : ''),
+      e.zoom && fmt(e.zoom) + '× zoom',
       e.fnumber && 'ƒ/' + fmt(e.fnumber),
       e.exposure && shutter(e.exposure),
       e.iso && 'ISO ' + e.iso,
       e.bias && (e.bias > 0 ? '+' : '') + fmt(e.bias) + ' EV',
     ].filter(Boolean)
     if (exposure.length) rows.push(['Exposure', exposure.join(' · ')])
+    const settings = [
+      PROGRAMS[e.program],
+      e.metering && e.metering + (e.metering === 'center' ? '-weighted' : '') + ' metering',
+      e.wb && e.wb + ' white balance',
+      e.flash != null && (e.flash ? 'flash fired' : 'no flash'),
+    ].filter(Boolean)
+    if (settings.length) rows.push(['Settings', settings.join(' · ')])
+    const mode = [e.hdr && 'HDR', e.live && 'live photo', e.style && e.style + ' style'].filter(Boolean)
+    if (mode.length) rows.push(['Mode', mode.join(' · ')])
     if (e.gps) {
       const [lat, lon] = e.gps
       const a = document.createElement('a')
@@ -434,14 +468,30 @@
       a.rel = 'noopener noreferrer'
       a.textContent =
         `${Math.abs(lat).toFixed(4)}° ${lat < 0 ? 'S' : 'N'}, ` + `${Math.abs(lon).toFixed(4)}° ${lon < 0 ? 'W' : 'E'} ↗`
-      rows.push(['Location', a])
+      rows.push(['Location', e.alt ? [a, ` · ${e.alt} m`] : a])
+    }
+    if (e.software) rows.push(['Software', e.software])
+    if (made.author || made.copyright) {
+      rows.push(['Credit', [made.author, made.copyright && '© ' + made.copyright].filter(Boolean).join(' · ')])
+    }
+    // the credentials themselves could not come along: re-encoding a file voids its signature
+    if (made.signer) rows.push(['Credentials', 'Original signed by ' + made.signer])
+    const o = p.orig
+    if (o) {
+      const original = [
+        o.w && `${o.w} × ${o.h}`,
+        o.w && fmt((o.w * o.h) / 1e6) + ' MP',
+        o.format,
+        o.bytes && weight(o.bytes),
+      ].filter(Boolean)
+      rows.push(['Original', original.join(' · ')])
     }
     const file = document.createElement('a')
     file.href = href(p.src, p.v)
     file.target = '_blank'
     file.textContent = p.src.split('/').pop()
     rows.push(['File', file])
-    rows.push(['Size', `${p.w} × ${p.h}` + (p.bytes ? ` · ${Math.round(p.bytes / 1024)} KB` : '')])
+    rows.push(['Size', [`${p.w} × ${p.h}`, p.bytes && weight(p.bytes), p.profile].filter(Boolean).join(' · ')])
 
     const dl = $('dl', info)
     dl.replaceChildren(
@@ -449,7 +499,7 @@
         const dt = document.createElement('dt')
         const dd = document.createElement('dd')
         dt.textContent = k
-        dd.append(v)
+        dd.append(...[v].flat())
         return [dt, dd]
       })
     )
