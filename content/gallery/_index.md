@@ -1,6 +1,6 @@
 ---
 title: Gallery
-description: "A shuffled pile of photographs by Shichao Song"
+description: "A pile of photographs by Shichao Song, the newest on top"
 hideFooter: true
 outputs:
   - HTML

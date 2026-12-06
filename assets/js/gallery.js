@@ -1,5 +1,5 @@
-// The gallery page (layouts/gallery/list.html): a shuffled pile of photo
-// prints, and a viewer with zoom and EXIF details. Photos, thumbnails and
+// The gallery page (layouts/gallery/list.html): a pile of photo prints, the
+// newest on top until it is shuffled, and a viewer with zoom and EXIF details. Photos, thumbnails and
 // their manifest (photos.json) come from the data site named by the page's
 // data-src, which the gallery-data repo builds and deploys.
 ;(() => {
@@ -32,7 +32,7 @@
   const behind = [document.querySelector('.header'), table, $('.gallery-bar')].filter(Boolean)
 
   let photos = []
-  let deck = [] // shuffled indices into photos
+  let deck = [] // indices into photos, in the order the pile is in
   let pos = 0 // absolute position of the top print; deck wraps around
   let busy = false
   let viewing = false
@@ -53,6 +53,12 @@
       h = Math.imul(h ^ (h >>> 13), 3266489909)
       return ((h ^= h >>> 16) >>> 0) / 4294967296
     }
+  }
+
+  // the order the pile starts in: the newest photo on top, undated ones at the bottom
+  function newestFirst() {
+    const a = photos.map((_, i) => i)
+    return a.sort((i, j) => (photos[j].taken || '').localeCompare(photos[i].taken || ''))
   }
 
   function shuffled(n) {
@@ -909,12 +915,9 @@
         updateIndex()
         return
       }
-      deck = shuffled(photos.length)
+      deck = newestFirst()
       const at = wanted()
-      if (at >= 0) {
-        const j = deck.indexOf(at)
-        ;[deck[0], deck[j]] = [deck[j], deck[0]]
-      }
+      if (at >= 0) pos = deck.indexOf(at) // the pile opens at the photo the address names
       measure()
       if (at >= 0) {
         sync()
