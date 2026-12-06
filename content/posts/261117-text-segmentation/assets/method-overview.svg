@@ -25,7 +25,7 @@
   <rect x="18" y="16" width="1124" height="346" rx="10" fill="#f7f9fb" stroke="#dde5ec" stroke-width="1.2"/>
   <rect x="34" y="30" width="6" height="18" rx="3" fill="#1f639b"/>
   <text x="48" y="44" font-size="15.5" font-weight="600" fill="#1e3244">离线训练：三阶段自动造数与模型训练</text>
-  <text x="1124" y="44" text-anchor="end" font-size="13" fill="#62788a">8 万张多语言网页图与设计图</text>
+  <text x="1124" y="44" text-anchor="end" font-size="13" fill="#62788a">8 万张私有通用领域训练图像</text>
 
   <!-- Node 0: Input Image -->
   <g transform="translate(36, 86)">
@@ -51,7 +51,7 @@
   <!-- Small amber callout pointing to highlighted box #25 on Stage 1 -->
   <path d="M 358,246 L 378,246 L 378,342 L 408,342" fill="none" stroke="#c47218" stroke-width="1.2" stroke-dasharray="3 2.5"/>
   <rect x="408" y="331" width="166" height="22" rx="11" fill="#f9eedd" stroke="#e4c394" stroke-width="1"/>
-  <text x="491" y="346" text-anchor="middle" font-size="11.5" font-weight="600" fill="#9c5810">琥珀框「滿$173」详见图 2</text>
+  <text x="491" y="346" text-anchor="middle" font-size="11.5" font-weight="600" fill="#9c5810">琥珀框「滿$173」详见图 3</text>
 
   <!-- Arrow 1 -> 2 -->
   <line x1="378" y1="187" x2="412" y2="187" stroke="#62788a" stroke-width="1.6" marker-end="url(#arr)"/>
