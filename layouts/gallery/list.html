@@ -24,12 +24,13 @@
       <div class="gallery-frame">
         <img class="gallery-lo" alt="" draggable="false">
         <img class="gallery-hi" alt="" draggable="false">
+        <video class="gallery-live" playsinline preload="metadata" tabindex="-1" aria-hidden="true"></video>
         <div class="gallery-finish" aria-hidden="true"></div>
       </div>
     </figure>
     <aside class="gallery-info" aria-label="Photo details" hidden><dl></dl></aside>
     <nav class="gallery-bar" aria-label="Photo">
-      <span><button type="button" data-act="close">close</button> &middot; <button type="button" data-act="info" aria-pressed="false">info</button></span>
+      <span><button type="button" data-act="close">close</button> &middot; <button type="button" data-act="info" aria-pressed="false">info</button><span data-live hidden> &middot; <button type="button" data-act="live" aria-pressed="false">live</button></span></span>
       <span><button type="button" data-act="vprev">prev</button> &middot; <button type="button" data-act="vnext">next</button></span>
       <span class="gallery-zoom">zoom <button type="button" data-act="zoomout" aria-label="Zoom out">&#xFF0D;</button>
         <span data-zoom>100%</span>

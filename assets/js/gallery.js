@@ -1,5 +1,7 @@
 // The gallery page (layouts/gallery/list.html): a pile of photo prints, the
-// newest on top until it is shuffled, and a viewer with zoom and EXIF details. Photos, thumbnails and
+// newest on top until it is shuffled, and a viewer with zoom, EXIF details and
+// the video of a live photo. An HDR photo needs nothing here: its file carries
+// a gain map, and a browser that knows them shows it brighter by itself. Photos, thumbnails and
 // their manifest (photos.json) come from the data site named by the page's
 // data-src, which the gallery-data repo builds and deploys.
 ;(() => {
@@ -28,6 +30,8 @@
   const hi = $('.gallery-hi', viewer)
   const cursor = $('.gallery-cursor', viewer)
   const coat = $('.gallery-finish', viewer) // the print's finish, worn by the photo near the pile
+  const live = $('.gallery-live', viewer) // a live photo's video, over the photo
+  const liveCtl = $('[data-live]', viewer)
   // the page under the open viewer, kept out of reach of Tab, touches and screen readers
   const behind = [document.querySelector('.header'), table, $('.gallery-bar')].filter(Boolean)
 
@@ -377,6 +381,7 @@
     }
     hi.alt = (p.made?.ai ? 'AI-generated picture' : 'Photograph') + (p.taken ? ', ' + new Date(p.taken).toDateString() : '')
     coat.dataset.stamp = stampOf(p)
+    setLive(p)
     fillInfo(p)
     layout()
 
@@ -401,6 +406,47 @@
     frame.style.height = Math.round(p.h * s) + 2 * b + 'px'
     setZoom({ z: 1, x: 0, y: 0 })
   }
+
+  // --- a live photo's video: `live` plays it over the photo, once, with its sound
+
+  function setLive(p) {
+    stopLive()
+    liveCtl.hidden = true
+    live.dataset.id = p.id
+    if (!p.live) {
+      if (live.hasAttribute('src')) {
+        live.removeAttribute('src')
+        live.load() // lets go of the video it had
+      }
+      return
+    }
+    // the control appears once the browser has found it can play the video; not all can (it is HEVC)
+    live.onloadedmetadata = () => live.dataset.id === p.id && (liveCtl.hidden = false)
+    live.src = href(p.live.src, p.v)
+  }
+
+  function stopLive() {
+    live.classList.remove('is-on')
+    $('[data-act="live"]', viewer).setAttribute('aria-pressed', false)
+    if (!live.paused) live.pause()
+  }
+
+  function toggleLive() {
+    if (liveCtl.hidden) return
+    if (!live.paused) return stopLive()
+    const id = live.dataset.id
+    live.currentTime = 0
+    live.play().then(
+      () => {
+        if (live.dataset.id !== id || live.paused) return
+        live.classList.add('is-on')
+        $('[data-act="live"]', viewer).setAttribute('aria-pressed', true)
+      },
+      () => {}
+    )
+  }
+
+  live.addEventListener('ended', stopLive)
 
   // --- info panel
 
@@ -466,6 +512,14 @@
     if (settings.length) rows.push(['Settings', settings.join(' · ')])
     const mode = [e.hdr && 'HDR', e.live && 'live photo', e.style && e.style + ' style'].filter(Boolean)
     if (mode.length) rows.push(['Mode', mode.join(' · ')])
+    if (p.live) {
+      const clip = document.createElement('a')
+      clip.href = href(p.live.src, p.v)
+      clip.target = '_blank'
+      clip.textContent = p.live.src.split('/').pop()
+      const about = [p.live.secs && fmt(p.live.secs) + ' s', p.live.bytes && weight(p.live.bytes)].filter(Boolean)
+      rows.push(['Video', [clip, about.map((s) => ' · ' + s).join('')]])
+    }
     if (e.gps) {
       const [lat, lon] = e.gps
       const a = document.createElement('a')
@@ -800,6 +854,7 @@
     const mine = ++flight
     viewing = false
     clearTimeout(tapTimer)
+    stopLive()
     viewer.classList.remove('is-open', 'is-pulling', 'is-panning')
     viewer.classList.add('is-loose')
     cursor.classList.remove('is-on')
@@ -859,6 +914,7 @@
     shuffle,
     close,
     info: toggleInfo,
+    live: toggleLive,
     vnext: () => step(1),
     vprev: () => step(-1),
     zoomin: () => zoomBy(1.5),
@@ -882,6 +938,7 @@
       else if (k === '-' || k === '_') zoomBy(1 / 1.5)
       else if (k === '0') resetZoom()
       else if (k === 'i') toggleInfo()
+      else if (k === 'l') toggleLive()
       else return
       e.preventDefault()
       return

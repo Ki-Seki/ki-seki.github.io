@@ -538,6 +538,22 @@ body:has(.gallery) .main {
   transition: opacity 0.35s ease;
 }
 
+/* a live photo's video lies over the photo, and shows while it plays */
+.gallery-frame .gallery-live {
+  position: absolute;
+  inset: var(--b, 12px);
+  width: calc(100% - 2 * var(--b, 12px));
+  height: calc(100% - 2 * var(--b, 12px));
+  object-fit: cover;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.gallery-frame .gallery-live.is-on {
+  opacity: 1;
+}
+
 .gallery-viewer.can-hover .gallery-stage {
   cursor: none;
 }
