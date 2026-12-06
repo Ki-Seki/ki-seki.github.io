@@ -59,12 +59,6 @@
     }
   }
 
-  // the order the pile starts in: the newest photo on top, undated ones at the bottom
-  function newestFirst() {
-    const a = photos.map((_, i) => i)
-    return a.sort((i, j) => (photos[j].taken || '').localeCompare(photos[i].taken || ''))
-  }
-
   function shuffled(n) {
     const a = Array.from({ length: n }, (_, i) => i)
     for (let i = n - 1; i > 0; i--) {
@@ -972,7 +966,9 @@
         updateIndex()
         return
       }
-      deck = newestFirst()
+      // The manifest lists the photos newest first, by the moment each was taken: the data site
+      // has already set the cameras' clocks against their time zones. The pile starts in that order.
+      deck = photos.map((_, i) => i)
       const at = wanted()
       if (at >= 0) pos = deck.indexOf(at) // the pile opens at the photo the address names
       measure()
