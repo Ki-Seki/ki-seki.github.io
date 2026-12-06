@@ -414,9 +414,16 @@
       }
       return
     }
-    // the control appears once the browser has found it can play the video; not all can (it is HEVC)
-    live.onloadedmetadata = () => live.dataset.id === p.id && (liveCtl.hidden = false)
+    // The control appears once the browser has found a picture in the video it can show. Not all
+    // can: the video is HEVC, and a browser without it reads the file, plays its sound and shows nothing.
+    live.onloadedmetadata = () => live.dataset.id === p.id && live.videoWidth > 0 && (liveCtl.hidden = false)
     live.src = href(p.live.src, p.v)
+  }
+
+  // the video turned out not to play after all: the control goes, the photo stays
+  function dropLive() {
+    stopLive()
+    liveCtl.hidden = true
   }
 
   function stopLive() {
@@ -436,11 +443,13 @@
         live.classList.add('is-on')
         $('[data-act="live"]', viewer).setAttribute('aria-pressed', true)
       },
-      () => {}
+      // stopped before it began (the viewer moved on) is no failure; a video the browser cannot play is
+      (e) => e.name === 'NotSupportedError' && live.dataset.id === id && dropLive()
     )
   }
 
   live.addEventListener('ended', stopLive)
+  live.addEventListener('error', () => live.hasAttribute('src') && dropLive())
 
   // --- info panel
 
@@ -522,7 +531,7 @@
       a.rel = 'noopener noreferrer'
       a.textContent =
         `${Math.abs(lat).toFixed(4)}° ${lat < 0 ? 'S' : 'N'}, ` + `${Math.abs(lon).toFixed(4)}° ${lon < 0 ? 'W' : 'E'} ↗`
-      rows.push(['Location', e.alt ? [a, ` · ${e.alt} m`] : a])
+      rows.push(['Location', e.alt != null ? [a, ` · ${e.alt} m`] : a])
     }
     if (e.software) rows.push(['Software', e.software])
     if (made.author || made.copyright) {
