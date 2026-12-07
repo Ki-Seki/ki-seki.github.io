@@ -1,0 +1,21 @@
+{{- /* A moment's note for the feed: pictures that follow one another go into
+  one grid. A picture is a media figure with a lightbox link. $inside is
+  anything but the end of a figure, so that a match stays inside the figure
+  it began in.
+
+  The grid is told its shape (--ratio, its width over its height), so that it
+  is fitted to the screen like a single picture. The styles lay the squares
+  out three to a row, and where that leaves one or two over, the first rows
+  take two each: a row of two is three sixths of the width tall, a row of
+  three two sixths. */ -}}
+{{- $inside := `(?:[^<]|<[^/]|</[^f]|</f[^i]|</fi[^g]|</fig[^u])*` -}}
+{{- $picture := printf `<figure class="media-figure">%sclass="media-lightbox-trigger%s</figure>\s*` $inside $inside -}}
+{{- $note := . -}}
+{{- range findRE (printf `(?:%s){2,}` $picture) . | uniq -}}
+  {{- $count := len (findRE $picture .) -}}
+  {{- $twos := index (slice 0 2 1) (mod $count 3) -}}
+  {{- $threes := div (sub $count (mul 2 $twos)) 3 -}}
+  {{- $sixths := add (mul 3 $twos) (mul 2 $threes) -}}
+  {{- $note = replace $note . (printf `<div class="moment-grid" style="--ratio: 6 / %d">%s</div>` $sixths .) -}}
+{{- end -}}
+{{- return ($note | safeHTML) -}}

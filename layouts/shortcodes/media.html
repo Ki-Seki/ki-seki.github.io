@@ -103,7 +103,8 @@
     {{- with $caption -}}
       {{- $captionText = (strings.TrimSpace (. | markdownify | plainify)) -}}
     {{- end -}}
-    <a href="{{ $imageURL }}" class="media-lightbox-trigger glightbox" data-gallery="{{ $galleryID }}"{{ if $captionText }} data-title="{{ $captionText }}"{{ end }}>
+    {{- /* Its width over its height: the moments feed scales a tall picture by it */ -}}
+    <a href="{{ $imageURL }}" class="media-lightbox-trigger glightbox" data-gallery="{{ $galleryID }}"{{ if $captionText }} data-title="{{ $captionText }}"{{ end }}{{ with $w }} style="{{ printf "--ratio: %s / %s" . $h | safeCSS }}"{{ end }}>
   <img src="{{ $thumbURL }}" alt="{{ $caption }}"{{ with $w }} width="{{ . }}" height="{{ $h }}"{{ end }} loading="lazy" style="max-width: 100%; height: auto;"{{ if $res }} data-fullsrc="{{ $imageURL }}"{{ end }}>
     </a>
 {{- end -}}
