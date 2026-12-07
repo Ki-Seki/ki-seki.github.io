@@ -18,7 +18,7 @@
   <text x="34" y="71" font-size="13" font-weight="600" fill="#1e3244">① 输入：原图与两份二值掩码</text>
 
   <text x="38" y="93" font-size="10.5" font-weight="600" fill="#2c4154">框内原图（深蓝底 · 白字 · 异色黄星）</text>
-  
+
   <g transform="translate(38, 99)">
     <rect x="0" y="0" width="210" height="60" rx="4" fill="#1c2f5c" stroke="#1e3244" stroke-width="1.2"/>
     <text x="23" y="33" text-anchor="middle" font-size="20" font-weight="800" fill="#f4f8ff">特</text>
@@ -33,7 +33,7 @@
   </g>
 
   <text x="38" y="180" font-size="10.5" font-weight="600" fill="#9c5810">二值掩码 <tspan font-family="Georgia, 'Times New Roman', serif" font-style="italic">M</tspan><tspan dy="2" font-size="8" font-family="Georgia, 'Times New Roman', serif" font-style="italic">c</tspan><tspan dy="-2">（全，但含星标与毛边）</tspan></text>
-  
+
   <g transform="translate(38, 186)">
     <rect x="0" y="0" width="210" height="60" rx="4" fill="#f5f7fa" stroke="#d5c0a3" stroke-width="1.2"/>
     <text x="23" y="33" text-anchor="middle" font-size="20" font-weight="800" fill="#8f9fae" stroke="#8f9fae" stroke-width="2.8" stroke-linejoin="round">特</text>
@@ -56,7 +56,7 @@
   <text x="38" y="261" font-size="9.5" fill="#7c8e9e">步骤 1 只看是否贴边，故框内黄星也被划成前景</text>
 
   <text x="38" y="286" font-size="10.5" font-weight="600" fill="#1f639b">参考前景 <tspan font-family="Georgia, 'Times New Roman', serif" font-style="italic">Q</tspan><tspan dy="-2.5" font-size="8.2">*</tspan><tspan dy="2.5">（来自 </tspan><tspan font-family="Georgia, 'Times New Roman', serif" font-style="italic">P</tspan><tspan dy="-2.5" font-size="8.2">*</tspan><tspan dy="2.5">，边准但漏中文）</tspan></text>
-  
+
   <g transform="translate(38, 292)">
     <rect x="0" y="0" width="210" height="60" rx="4" fill="#f4f8fc" stroke="#b9d0e4" stroke-width="1.2"/>
     <rect x="11" y="13" width="50" height="26" rx="3" fill="none" stroke="#c45d54" stroke-width="1.1" stroke-dasharray="3 2.5"/>
@@ -104,7 +104,7 @@
 
   <rect x="300" y="269" width="250" height="145" rx="7" fill="#ffffff" stroke="#d5dfe8" stroke-width="1.2"/>
   <text x="310" y="287" font-size="11.2" font-weight="600" fill="#1e3244">同色掩码 <tspan font-family="Georgia, 'Times New Roman', serif" font-style="italic">V</tspan> → 拆成 8-连通块</text>
-  
+
   <g transform="translate(320, 296)">
     <rect x="0" y="0" width="210" height="60" rx="4" fill="#f8fafc" stroke="#cfdbe5" stroke-width="1.2"/>
     <text x="23" y="33" text-anchor="middle" font-size="20" font-weight="800" fill="#9aaaba" stroke="#9aaaba" stroke-width="2.4" stroke-linejoin="round">特</text>
@@ -185,7 +185,7 @@
   <text x="772" y="303" text-anchor="middle" font-size="11.4" font-weight="600" fill="#1d5b3f">
     教师掩码 <tspan font-family="Georgia, 'Times New Roman', serif" font-style="italic">M</tspan><tspan dy="2" font-size="8.5" font-family="Georgia, 'Times New Roman', serif" font-style="italic">T</tspan><tspan dy="-2"> = 修边块 ∪ 兜底漏字 ∪ 参考前景 </tspan><tspan font-family="Georgia, 'Times New Roman', serif" font-style="italic">Q</tspan><tspan dy="-3" font-size="8.5">*</tspan>
   </text>
-  
+
   <g transform="translate(649, 314)">
     <rect x="0" y="0" width="246" height="60" rx="4" fill="#f7fbf9" stroke="#a6d6be" stroke-width="1.3"/>
     <text x="28" y="38" text-anchor="middle" font-size="22" font-weight="800" fill="#c47218">特</text>
