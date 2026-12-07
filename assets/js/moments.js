@@ -76,8 +76,9 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     // Measured again whenever a part of the note changes size (the window's
-    // width, the fonts once loaded, an embed that arrives late), and when the
-    // note itself changes with its translation
+    // width, the fonts once loaded, an embed that arrives late), and whenever
+    // anything is put into the note or taken out of it: its translation, or a
+    // player that arrives late in a frame of the size kept for it
     const sizes = new ResizeObserver(() => fold(note));
     const watch = () => {
       sizes.disconnect();
@@ -86,7 +87,7 @@ document.addEventListener("DOMContentLoaded", () => {
     new MutationObserver(() => {
       watch();
       fold(note);
-    }).observe(content, { childList: true });
+    }).observe(content, { childList: true, subtree: true });
     watch();
   }
 

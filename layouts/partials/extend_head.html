@@ -57,8 +57,10 @@
 {{ if eq .Section "moments" }}
   {{- $momentsJS := resources.Get "js/moments.js" | minify | fingerprint -}}
   <script defer src="{{ $momentsJS.RelPermalink }}"></script>
-  {{- /* Without the script nothing can unfold a note: show them whole */ -}}
-  <noscript><style>.moment-content:not(.is-whole) { max-height: none; }</style></noscript>
+  {{- /* Without the script nothing can unfold a note, and no lightbox shows
+    what a picture in a grid is called: show the notes whole, and the
+    captions under the pictures */ -}}
+  <noscript><style>.moment-content:not(.is-whole) { max-height: none; } .moment-grid figcaption { display: block; }</style></noscript>
 {{ end }}
 
 {{ if eq .Section "gallery" }}
