@@ -16,12 +16,6 @@
 
   <div class="moments-feed">
     {{ $currentYear := "" }}
-    {{ if gt $paginator.PageNumber 1 }}
-      {{ $prevLastIndex := sub (mul (sub $paginator.PageNumber 1) $paginator.PagerSize) 1 }}
-      {{ if lt $prevLastIndex (len $allPages) }}
-        {{ $currentYear = (index $allPages $prevLastIndex).Date.Format "2006" }}
-      {{ end }}
-    {{ end }}
     {{ range $index, $page := $paginator.Pages }}
       {{ $year := $page.Date.Format "2006" }}
       {{ if ne $year $currentYear }}
@@ -31,37 +25,33 @@
         </div>
       {{ end }}
       {{ $contentID := printf "moment-content-%d" (add $index 1) }}
-      {{ $imageCount := len (findRE "{{< media" .RawContent) }}
-      {{ $isLong := or (gt $page.WordCount 150) (gt $imageCount 3) }}
+      {{ $content := $page.Content }}
+      {{ if not ($page.Param "disableAnchoredHeadings") }}
+        {{ $content = partial "anchored_headings.html" $content }}
+      {{ end }}
       <article class="moment-card">
         <div class="moment-marker" aria-hidden="true"></div>
         <div class="moment-body">
           {{ with $page.Title }}
-            <h2 class="moment-title">
-              {{ . }}
-            </h2>
+            <h2 class="moment-title"><a href="{{ $page.RelPermalink }}">{{ . }}</a></h2>
           {{ end }}
 
-          <div id="{{ $contentID }}" class="moment-content{{ if $isLong }} is-collapsed{{ end }}"{{ if $isLong }} data-collapsed="true"{{ end }}>
-            {{ if not ($page.Param "disableAnchoredHeadings") }}
-              {{ partial "anchored_headings.html" $page.Content }}
-            {{ else }}
-              {{ $page.Content }}
-            {{ end }}
+          <div id="{{ $contentID }}" class="moment-content">
+            {{ partial "moment/grid.html" $content }}
           </div>
 
-          {{ if $isLong }}
-            <button class="moment-toggle" type="button" data-moment-toggle aria-expanded="false" aria-controls="{{ $contentID }}" data-expand-label="Read full note" data-collapse-label="Hide note">
-              Read full note
-            </button>
-          {{ end }}
+          <button class="moment-toggle" type="button" data-moment-toggle aria-expanded="false" aria-controls="{{ $contentID }}" data-expand-label="Read full note" data-collapse-label="Hide note" hidden>
+            Read full note
+          </button>
 
           <footer class="moment-footer">
-            <div class="moment-meta">
-              <time datetime="{{ $page.Date | time.Format "2006-01-02T15:04:05Z07:00" }}">{{ $page.Date | time.Format "Jan 2, 2006" }}</time>
-              {{ partial "moment/chips.html" (dict "page" $page) }}
-            </div>
-            <a class="moment-open" href="{{ $page.RelPermalink }}" aria-label="Open this moment">Open note →</a>
+            <time datetime="{{ $page.Date | time.Format "2006-01-02T15:04:05Z07:00" }}">{{ $page.Date | time.Format "Jan 2, 2006" }}</time>
+            {{ if or $page.Params.location $page.Params.mood }}
+              <div class="moment-chips">
+                {{ partial "moment/chips.html" (dict "page" $page) }}
+              </div>
+            {{ end }}
+            <a class="moment-open" href="{{ $page.RelPermalink }}" aria-label="Open this moment{{ with $page.Title }}: {{ . }}{{ else }} of {{ $page.Date | time.Format "Jan 2, 2006" }}{{ end }}">Open note →</a>
           </footer>
         </div>
       </article>

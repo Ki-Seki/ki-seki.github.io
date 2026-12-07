@@ -1,8 +1,3 @@
-.moments-page {
-  margin: 0 auto;
-  max-width: min(720px, calc(100% - var(--gap) * 2));
-}
-
 .moments-header {
   margin-bottom: 2.5rem;
 }
@@ -27,6 +22,9 @@
 }
 
 .moments-feed {
+  /* The tallest a picture stands in the feed: most of the window's height,
+     though never less than a phone is wide */
+  --moment-media: max(70vh, 22rem);
   position: relative;
   display: flex;
   flex-direction: column;
@@ -37,6 +35,7 @@
 
 .moment-card {
   position: relative;
+  scroll-margin-top: 1rem;
 }
 
 .moment-marker {
@@ -50,7 +49,7 @@
   box-shadow: 0 0 0 6px var(--theme), 0 8px 16px rgba(17, 17, 26, 0.08);
 }
 
-.dark .moment-marker {
+[data-theme="dark"] .moment-marker {
   box-shadow: 0 0 0 6px var(--theme), 0 8px 16px rgba(0, 0, 0, 0.4);
 }
 
@@ -60,15 +59,9 @@
   border-radius: var(--radius);
   padding: 1.5rem;
   box-shadow: 0 16px 30px rgba(17, 17, 26, 0.05);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
-}
-
-.moment-card:hover .moment-body {
-  transform: translateY(-2px);
-  box-shadow: 0 18px 36px rgba(17, 17, 26, 0.08);
 }
 
 .moment-meta {
@@ -81,11 +74,6 @@
   margin-bottom: 0;
 }
 
-.moment-meta time {
-  font-weight: 600;
-  letter-spacing: 0.02em;
-}
-
 .moment-open {
   display: inline-flex;
   align-items: center;
@@ -95,8 +83,11 @@
   text-transform: uppercase;
   color: var(--secondary);
   padding: 0.35rem 0.85rem;
+  /* Its text ends where the line above the footer does */
+  margin-inline-end: -0.85rem;
   border-radius: 999px;
   border: 1px solid transparent;
+  white-space: nowrap;
   transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
 }
 
@@ -108,28 +99,45 @@
   text-decoration: none;
 }
 
+/* A chip never takes a second line: one too long for the line is cut short,
+   the mood before the place */
 .moment-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
+  flex: none;
+  max-width: 100%;
   padding: 0.1rem 0.65rem;
   border-radius: 999px;
   background: rgba(0, 0, 0, 0.05);
   color: inherit;
   line-height: 1.6;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.dark .moment-chip {
+.moment-chip.mood {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+[data-theme="dark"] .moment-chip {
   background: rgba(255, 255, 255, 0.06);
 }
 
+[data-theme="dark"] .moment-open:hover,
+[data-theme="dark"] .moment-open:focus {
+  border-color: rgba(255, 255, 255, 0.12);
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
 .moment-chip__dot {
-  display: block;
+  display: inline-block;
   width: 6px;
   height: 6px;
+  margin-inline-end: 0.35rem;
   border-radius: 999px;
   background: currentColor;
   opacity: 0.65;
+  vertical-align: middle;
 }
 
 .moment-title {
@@ -137,6 +145,13 @@
   letter-spacing: -0.005em;
   line-height: 1.2;
   margin-bottom: 0;
+}
+
+.moment-title a:hover,
+.moment-title a:focus-visible {
+  text-decoration: underline;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.18em;
 }
 
 .moment-content {
@@ -203,19 +218,106 @@
   font-size: 0.9rem;
 }
 
-.moments-feed .moment-content figure:first-of-type {
-  margin-bottom: calc(var(--content-gap) * 0.75);
+/* A frame (a music player) is a block of the note like any other */
+.moment-content > iframe {
+  display: block;
 }
 
-.moments-feed .moment-content figure:first-of-type img {
-  width: 100% !important;
-  height: auto !important;
+.moment-content > iframe:not(:last-child) {
+  margin-bottom: var(--content-gap) !important;
+}
+
+/* A picture in the feed fits on the screen: a tall one is scaled down, in its
+   own shape (--ratio, its width over its height, from the media shortcode),
+   and opens in full on a click. One that would come within 15% of the note's
+   width takes the whole width instead: it never stands a few pixels short. */
+.moments-feed .moment-content .media-lightbox-trigger,
+.moment-grid {
+  --fit: calc(var(--moment-media) * var(--ratio, 100));
+  max-width: min(100%, calc(var(--fit) + max(0px, var(--fit) - 85%) * 1000));
+  margin-inline: auto;
+}
+
+.moments-feed .moment-content video {
   display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: var(--moment-media);
+  margin-inline: auto;
   border-radius: var(--radius);
 }
 
-.moments-feed .moment-content figure:first-of-type .media-lightbox-trigger {
-  display: block;
+.moments-feed .moment-content .media-lightbox-trigger img {
+  width: 100% !important;
+  height: auto !important;
+}
+
+/* Pictures that follow one another stand side by side, as squares, three to a
+   row. When that leaves one or two over, the first rows take two each, so the
+   block is always full: 2, 2+2, 2+3, 3+3, 2+2+3, 2+3+3. The feed's template
+   (moment/grid.html) gives the block's --ratio by the same rule. A click opens
+   the whole picture, with its caption. */
+.moment-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+  margin-bottom: var(--content-gap);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.moment-grid > * {
+  grid-column: span 2;
+}
+
+.moment-grid > :first-child:nth-last-child(3n + 2),
+.moment-grid > :first-child:nth-last-child(3n + 2) + *,
+.moment-grid > :first-child:nth-last-child(3n + 1),
+.moment-grid > :first-child:nth-last-child(3n + 1) ~ :nth-child(-n + 4) {
+  grid-column: span 3;
+}
+
+.moments-feed .moment-grid figure.media-figure {
+  margin: 0;
+}
+
+.moment-grid .media-figure > div {
+  max-width: none !important;
+}
+
+.moment-grid figcaption {
+  display: none;
+}
+
+.moments-feed .moment-grid .media-lightbox-trigger {
+  max-width: none;
+  aspect-ratio: 1;
+  border-radius: 0;
+}
+
+.moment-grid .media-lightbox-trigger:hover,
+.moment-grid .media-lightbox-trigger:focus-visible {
+  transform: none;
+  box-shadow: none;
+}
+
+/* The focus ring in two tones, to show on a dark picture and on a light one */
+.moment-grid .media-lightbox-trigger:focus-visible {
+  outline: none;
+}
+
+.moment-grid .media-lightbox-trigger:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--primary);
+  outline: 2px solid var(--theme);
+  outline-offset: -4px;
+}
+
+.moments-feed .moment-grid .media-lightbox-trigger img {
+  height: 100% !important;
+  object-fit: cover;
 }
 
 .moments-feed .moment-content p > img:first-child,
@@ -244,7 +346,9 @@
   margin-bottom: 0;
 }
 
-.moment-content.is-collapsed {
+/* A note in the feed is cut at this height until the script has measured it.
+   A long one stays folded (is-collapsed), the others are let go (is-whole). */
+.moment-content:not(.is-whole) {
   position: relative;
   max-height: 25rem;
   overflow: hidden;
@@ -257,18 +361,11 @@
   right: 0;
   bottom: 0;
   height: 4.5rem;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, var(--entry) 90%);
+  background: linear-gradient(180deg, transparent 0%, var(--entry) 90%);
 }
 
-.dark .moment-content.is-collapsed::after {
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, var(--entry) 90%);
-}
-
-.moment-content.is-expanded {
-  max-height: none;
-}
-
-.moment-content.is-expanded::after {
+/* Folded right under a picture: there is no text to fade out */
+.moment-content.is-cut-clean::after {
   display: none;
 }
 
@@ -294,24 +391,46 @@
   transform: translateY(-1px);
 }
 
-.dark .moment-toggle:hover,
-.dark .moment-toggle:focus {
+[data-theme="dark"] .moment-toggle:hover,
+[data-theme="dark"] .moment-toggle:focus {
   background-color: rgba(255, 255, 255, 0.05);
 }
 
-.moment-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-  flex-wrap: wrap;
-  padding-top: 1.1rem;
-  border-top: 1px solid var(--border);
+/* The theme's dark border is all but the card's own colour */
+[data-theme="dark"] .moment-toggle,
+[data-theme="dark"] .moment-footer {
+  border-color: rgba(255, 255, 255, 0.12);
 }
 
-.moment-footer .moment-meta {
-  gap: 0.75rem;
+/* The time, the chips and the link on one line. On a narrow screen (below)
+   the chips get the second line to themselves, whatever their length. */
+.moment-footer {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.6rem 0.75rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--border);
   font-size: 0.82rem;
+  color: var(--secondary);
+}
+
+.moment-footer time {
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.moment-chips {
+  display: flex;
+  gap: 0.5rem;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.moment-footer .moment-open {
+  grid-column: -2;
+  justify-self: end;
 }
 
 .moments-empty {
@@ -335,7 +454,7 @@
   font-weight: 800;
   letter-spacing: -0.01em;
   color: var(--primary);
-  opacity: 0.15;
+  opacity: 0.3;
 }
 
 .moments-feed .moment-year-separator:first-child {
@@ -354,7 +473,7 @@
   border: 1px solid var(--border);
 }
 
-.dark .moment-meta--single .moment-chip {
+[data-theme="dark"] .moment-meta--single .moment-chip {
   background: var(--entry);
   border-color: rgba(255, 255, 255, 0.12);
 }
@@ -374,6 +493,19 @@
 
   .moment-year-label {
     margin-inline-start: 1.25rem;
+  }
+
+  .moment-footer {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .moment-footer .moment-open {
+    grid-row: 1;
+  }
+
+  .moment-chips {
+    grid-row: 2;
+    grid-column: 1 / -1;
   }
 }
 
@@ -395,13 +527,7 @@
     margin-inline-start: 0;
   }
 
-  .moment-open {
-    padding-inline: 0;
-    margin-top: 0.5rem;
-  }
-
-  .moment-footer {
-    flex-direction: column;
-    align-items: flex-start;
+  .moment-body {
+    padding: 1rem;
   }
 }

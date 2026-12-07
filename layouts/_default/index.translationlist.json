@@ -6,7 +6,7 @@
   {{- with partialCached "translation.html" $page $page.RelPermalink -}}
     {{- $item := dict "lang" .lang "title" .title -}}
     {{- if eq $page.Section "moments" -}}
-      {{- $item = merge $item (dict "content" .content) -}}
+      {{- $item = merge $item (dict "content" (partial "moment/grid.html" .content)) -}}
     {{- else -}}
       {{- $summary := .summary | default (.content | plainify | htmlUnescape | strings.TrimSpace | truncate (cond (eq .lang "zh") 120 400)) -}}
       {{- $item = merge $item (dict "summary" $summary) -}}
