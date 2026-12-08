@@ -77,7 +77,21 @@ html.embedded main{padding:4px 0 8px}
 </div>
 </main>
 <script>
-const DATA = [{"n": "GlyphPeel + 小字放大", "fam": "ours", "fg": 78.1, "f": 85.9, "miss": 4.2, "sec": 0.64, "ci": "[76.5, 79.7]", "mld": 83.7, "ours": true, "ref": false, "group": "GlyphPeel（本文）"}, {"n": "GlyphPeel", "fam": "ours", "fg": 77.0, "f": 84.6, "miss": 5.7, "sec": 0.19, "ci": "[75.2, 78.6]", "mld": 81.4, "ours": true, "ref": false, "group": "GlyphPeel（本文）"}, {"n": "Hi-SAM-H (HierText)", "fam": "hisam", "fg": 72.9, "f": 82.5, "miss": 10.4, "sec": 0.17, "ci": "[70.9, 75.0]", "mld": 71.3, "ours": false, "ref": false, "group": "Hi-SAM"}, {"n": "UPOCR", "fam": "spec", "fg": 72.0, "f": 82.8, "miss": 13.3, "sec": 0.46, "ci": "[69.7, 74.2]", "mld": 73.0, "ours": false, "ref": false, "group": "其他专用模型"}, {"n": "ConTextV", "fam": "spec", "fg": 71.0, "f": 78.5, "miss": 15.1, "sec": 2.34, "ci": "[68.8, 73.4]", "mld": 72.9, "ours": false, "ref": false, "group": "其他专用模型"}, {"n": "Hi-SAM-H (TextSeg)", "fam": "hisam", "fg": 70.7, "f": 79.6, "miss": 36.2, "sec": 0.17, "ci": "[68.6, 72.7]", "mld": 62.6, "ours": false, "ref": false, "group": "Hi-SAM"}, {"n": "Hi-SAM-H (Total-Text)", "fam": "hisam", "fg": 66.7, "f": 75.2, "miss": 31.6, "sec": 0.17, "ci": "[64.8, 68.7]", "mld": 49.6, "ours": false, "ref": false, "group": "Hi-SAM"}, {"n": "ST-SAM-B (TextSeg)", "fam": "spec", "fg": 65.8, "f": 74.1, "miss": 37.8, "sec": 0.09, "ci": "[63.9, 67.8]", "mld": 59.5, "ours": false, "ref": false, "group": "其他专用模型"}, {"n": "Hi-SAM-L 滑窗", "fam": "hisam", "fg": 65.1, "f": 81.8, "miss": 9.1, "sec": 1.12, "ci": "[62.6, 67.6]", "mld": 64.6, "ours": false, "ref": false, "group": "Hi-SAM"}, {"n": "SAM 3", "fam": "gen", "fg": 44.4, "f": 58.6, "miss": 39.0, "sec": 0.32, "ci": "[42.6, 46.3]", "mld": 40.2, "ours": false, "ref": false, "group": "开放词表分割"}, {"n": "流水线（仅 2B-Box）", "fam": "ref", "fg": 79.3, "f": 87.2, "miss": 9.1, "sec": 1.85, "ci": "[77.5, 81.2]", "mld": 83.5, "ours": false, "ref": true, "group": "多模型集成 / 流水线参照"}, {"n": "教师流水线（合并框）", "fam": "ref", "fg": 78.1, "f": 87.4, "miss": 3.6, "sec": 1.9, "ci": "[76.1, 80.2]", "mld": 78.7, "ours": false, "ref": true, "group": "多模型集成 / 流水线参照"}, {"n": "Hi-SAM 两版取最大", "fam": "ref", "fg": 77.3, "f": 86.5, "miss": 4.8, "sec": 1.29, "ci": "[75.3, 79.2]", "mld": 74.1, "ours": false, "ref": true, "group": "多模型集成 / 流水线参照"}];
+const DATA = [
+  {"n": "GlyphPeel", "fam": "ours", "fg": 82.0, "f": 88.4, "miss": 5.0, "sec": 0.15, "ci": "[80.4, 83.7]", "mld": 88.5, "ours": true, "ref": false, "group": "GlyphPeel（本文）"},
+  {"n": "GlyphPeel-Lite", "fam": "ours", "fg": 78.9, "f": 86.4, "miss": 6.3, "sec": 0.10, "ci": "[77.2, 80.7]", "mld": 83.9, "ours": true, "ref": false, "group": "GlyphPeel（本文 · 35M 轻量版）"},
+  {"n": "Hi-SAM-H (HierText)", "fam": "hisam", "fg": 72.9, "f": 82.5, "miss": 10.4, "sec": 0.17, "ci": "[70.9, 75.0]", "mld": 71.3, "ours": false, "ref": false, "group": "Hi-SAM"},
+  {"n": "UPOCR", "fam": "spec", "fg": 72.0, "f": 82.8, "miss": 13.3, "sec": 0.46, "ci": "[69.7, 74.2]", "mld": 73.0, "ours": false, "ref": false, "group": "其他专用模型"},
+  {"n": "ConTextV", "fam": "spec", "fg": 71.0, "f": 78.5, "miss": 15.1, "sec": 2.34, "ci": "[68.8, 73.4]", "mld": 72.9, "ours": false, "ref": false, "group": "其他专用模型"},
+  {"n": "Hi-SAM-H (TextSeg)", "fam": "hisam", "fg": 70.7, "f": 79.6, "miss": 36.2, "sec": 0.17, "ci": "[68.6, 72.7]", "mld": 62.6, "ours": false, "ref": false, "group": "Hi-SAM"},
+  {"n": "Hi-SAM-H (Total-Text)", "fam": "hisam", "fg": 66.7, "f": 75.2, "miss": 31.6, "sec": 0.17, "ci": "[64.8, 68.7]", "mld": 49.6, "ours": false, "ref": false, "group": "Hi-SAM"},
+  {"n": "ST-SAM-B (TextSeg)", "fam": "spec", "fg": 65.8, "f": 74.1, "miss": 37.8, "sec": 0.09, "ci": "[63.9, 67.8]", "mld": 59.5, "ours": false, "ref": false, "group": "其他专用模型"},
+  {"n": "Hi-SAM-L 滑窗", "fam": "hisam", "fg": 65.1, "f": 81.8, "miss": 9.1, "sec": 1.12, "ci": "[62.6, 67.6]", "mld": 64.6, "ours": false, "ref": false, "group": "Hi-SAM"},
+  {"n": "SAM 3", "fam": "gen", "fg": 44.4, "f": 58.6, "miss": 39.0, "sec": 0.32, "ci": "[42.6, 46.3]", "mld": 40.2, "ours": false, "ref": false, "group": "开放词表分割"},
+  {"n": "流水线（仅 2B-Box）", "fam": "ref", "fg": 79.3, "f": 87.2, "miss": 9.1, "sec": 1.85, "ci": "[77.5, 81.2]", "mld": 83.5, "ours": false, "ref": true, "group": "多模型集成 / 流水线参照"},
+  {"n": "教师流水线（合并框）", "fam": "ref", "fg": 78.1, "f": 87.4, "miss": 3.6, "sec": 1.9, "ci": "[76.1, 80.2]", "mld": 78.7, "ours": false, "ref": true, "group": "多模型集成 / 流水线参照"},
+  {"n": "Hi-SAM 两版取最大", "fam": "ref", "fg": 77.3, "f": 86.5, "miss": 4.8, "sec": 1.29, "ci": "[75.3, 79.2]", "mld": 74.1, "ours": false, "ref": true, "group": "多模型集成 / 流水线参照"}
+];
 const svg = document.getElementById('svg');
 const tip = document.getElementById('tip');
 const plot = document.getElementById('plot');
@@ -93,8 +107,8 @@ const colorOf = d => d.ours ? 'var(--ours)' : d.ref ? 'var(--ref)' : d.fam === '
 
 // Custom clean label offsets (dx, dy, anchor) per mode so zero overlaps!
 const OFF_MISS = {
-  "GlyphPeel + 小字放大": [12, -8, "start"],
-  "GlyphPeel": [12, 16, "start"],
+  "GlyphPeel": [12, -8, "start"],
+  "GlyphPeel-Lite": [12, 8, "start"],
   "Hi-SAM-H (HierText)": [11, -5, "start"],
   "UPOCR": [11, 2, "start"],
   "ConTextV": [11, 15, "start"],
@@ -103,13 +117,13 @@ const OFF_MISS = {
   "ST-SAM-B (TextSeg)": [-11, 13, "end"],
   "Hi-SAM-L 滑窗": [11, 4, "start"],
   "SAM 3": [-11, -4, "end"],
-  "流水线（仅 2B-Box）": [11, -4, "start"],
-  "教师流水线（合并框）": [11, -18, "start"],
-  "Hi-SAM 两版取最大": [-11, 16, "end"],
+  "流水线（仅 2B-Box）": [11, -6, "start"],
+  "教师流水线（合并框）": [11, 18, "start"],
+  "Hi-SAM 两版取最大": [11, 24, "start"],
 };
 const OFF_SPEED = {
-  "GlyphPeel + 小字放大": [-12, -10, "end"],
-  "GlyphPeel": [10, -10, "start"],
+  "GlyphPeel": [12, -4, "start"],
+  "GlyphPeel-Lite": [12, 8, "start"],
   "Hi-SAM-H (HierText)": [11, -4, "start"],
   "UPOCR": [11, 4, "start"],
   "ConTextV": [-11, -8, "end"],
@@ -118,9 +132,9 @@ const OFF_SPEED = {
   "ST-SAM-B (TextSeg)": [4, 18, "start"],
   "Hi-SAM-L 滑窗": [-11, 13, "end"],
   "SAM 3": [11, 4, "start"],
-  "流水线（仅 2B-Box）": [10, -4, "start"],
-  "教师流水线（合并框）": [10, 12, "start"],
-  "Hi-SAM 两版取最大": [-10, 16, "end"],
+  "流水线（仅 2B-Box）": [-10, -8, "end"],
+  "教师流水线（合并框）": [-10, 12, "end"],
+  "Hi-SAM 两版取最大": [-10, 14, "end"],
 };
 
 function el(tag, attrs, text) {
@@ -136,7 +150,7 @@ function render() {
   refLeg.style.display = withRef ? 'inline-flex' : 'none';
   const pts = DATA.filter(d => withRef || !d.ref);
 
-  const yMin = 40, yMax = 85;
+  const yMin = 40, yMax = 88;
   const yOf = v => PAD.t + (yMax - v) / (yMax - yMin) * PH;
 
   let xOf, xTicks, xFmt, xLabel;
@@ -162,7 +176,7 @@ function render() {
     mode === 'miss' ? '高精低漏区（左上最优）' : '高速高精区（左上最优）'));
 
   // Grid Y
-  for (const yv of [45, 50, 55, 60, 65, 70, 75, 80]) {
+  for (const yv of [45, 50, 55, 60, 65, 70, 75, 80, 85]) {
     const py = yOf(yv);
     svg.appendChild(el('line', { class: 'gp-grid', x1: PAD.l, y1: py, x2: W - PAD.r, y2: py }));
     svg.appendChild(el('text', { class: 'gp-tick', x: PAD.l - 8, y: py + 4, 'text-anchor': 'end' }, yv));

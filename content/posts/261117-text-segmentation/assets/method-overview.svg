@@ -98,14 +98,14 @@
     <rect x="0" y="0" width="310" height="202" rx="8" fill="#ffffff" stroke="#8fb4d4" stroke-width="1.4" filter="url(#sh)"/>
     <rect x="0" y="0" width="310" height="36" rx="8" fill="#e3eff8"/>
     <rect x="0" y="24" width="310" height="12" fill="#e3eff8"/>
-    <text x="155" y="23.5" text-anchor="middle" font-size="14" font-weight="600" fill="#1f5a88">训练分割模型（BiRefNet）</text>
+    <text x="155" y="23.5" text-anchor="middle" font-size="14" font-weight="600" fill="#1f5a88">训练分割模型（BiRefNet-V2）</text>
 
-    <text x="18" y="62" font-size="13" fill="#1e3244">• 骨干：Swin-L（约 2.2 亿参数），LayerD 初始化</text>
+    <text x="18" y="62" font-size="13" fill="#1e3244">• 骨干：DINOv3-L / S+（DIS5K 初始化）</text>
     <text x="18" y="86" font-size="13" fill="#1e3244">• 增强：原分辨率附近随机缩放裁块，不做翻转</text>
-    <text x="18" y="110" font-size="13" fill="#1e3244">• 损失：仅对非忽略像素 Ω（Y ≠ 255）计算</text>
+    <text x="18" y="110" font-size="13" fill="#1e3244">• 损失：仅对非忽略像素 S（Y ≠ 255）计算</text>
 
     <rect x="18" y="124" width="274" height="40" rx="6" fill="#f7f9fb" stroke="#dde5ec"/>
-    <text x="155" y="149" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="14.5" fill="#1e3244">L = Σ w<tspan dy="3" font-size="10.5">l</tspan><tspan dy="-3"> ( L</tspan><tspan dy="3" font-size="10">BCE</tspan><tspan dy="-3"> + L</tspan><tspan dy="3" font-size="10">SoftIoU</tspan><tspan dy="-3"> )  over Ω</tspan></text>
+    <text x="155" y="149" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="14.5" fill="#1e3244">L = Σ w<tspan dy="3" font-size="10.5">l</tspan><tspan dy="-3"> ( L</tspan><tspan dy="3" font-size="10">BCE</tspan><tspan dy="-3"> + L</tspan><tspan dy="3" font-size="10">SoftIoU</tspan><tspan dy="-3"> )  over S</tspan></text>
 
     <text x="155" y="187" text-anchor="middle" font-size="12" fill="#586d7e">用训练好的模型取代前三阶段离线流水线</text>
   </g>
@@ -134,7 +134,7 @@
   <g transform="translate(184, 456)">
     <rect x="0" y="0" width="208" height="112" rx="8" fill="#e4f2eb" stroke="#4f9977" stroke-width="1.6" filter="url(#sh)"/>
     <text x="104" y="38" text-anchor="middle" font-size="18" font-weight="700" fill="#1d5b3f">GlyphPeel</text>
-    <text x="104" y="61" text-anchor="middle" font-size="13" fill="#2d634a">BiRefNet（Swin-L）</text>
+    <text x="104" y="61" text-anchor="middle" font-size="13" fill="#2d634a">BiRefNet-V2（DINOv3）</text>
     <line x1="24" y1="74" x2="184" y2="74" stroke="#b9d9c8" stroke-width="1"/>
     <text x="104" y="95" text-anchor="middle" font-size="12" fill="#3c6e56">原分辨率滑窗 · 平均重叠 logits</text>
   </g>
@@ -154,31 +154,22 @@
     <text x="0" y="16" font-size="13" font-weight="600" fill="#1e3244">标准单次前向</text>
     <text x="0" y="40" font-size="12.5" fill="#3c5568">✓ 泛化找回被忽略的字</text>
     <text x="0" y="62" font-size="12.5" fill="#3c5568">✓ 框外纸袋与插画零误报</text>
-    <text x="0" y="84" font-size="12.5" fill="#3c5568">✓ 8 集平均 77.0 fgIoU</text>
+    <text x="0" y="84" font-size="12.5" fill="#3c5568">✓ 8 集平均 82.0 fgIoU（0.15s）</text>
   </g>
 
-  <!-- Optional Test-Time Self-Zoom Dashed Box -->
-  <line x1="704" y1="512" x2="736" y2="512" stroke="#62788a" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arr)"/>
-  <g transform="translate(742, 428)">
-    <rect x="0" y="0" width="382" height="164" rx="8" fill="#ffffff" stroke="#b5c6d3" stroke-width="1.3" stroke-dasharray="5 3.5"/>
-    <text x="16" y="24" font-size="13" font-weight="600" fill="#1e3244">可选测试期扩展：不依赖框的小字放大</text>
-    <text x="16" y="44" font-size="12" fill="#586d7e">初筛连通域长边定小字 → 同一模型局部放大再预测 → 两遍取最大值</text>
+  <!-- Dual-Tier Single-Pass Summary Card -->
+  <line x1="726" y1="512" x2="758" y2="512" stroke="#4f9977" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr-g)"/>
+  <g transform="translate(764, 434)">
+    <rect x="0" y="0" width="356" height="152" rx="8" fill="#ffffff" stroke="#b9d9c8" stroke-width="1.3" filter="url(#sh)"/>
+    <text x="18" y="26" font-size="13.5" font-weight="600" fill="#1e3244">双档位纯单次前向交付（8 集 5,897 图）</text>
 
-    <!-- Bottom fine-print real inset comparison -->
-    <g transform="translate(16, 62)">
-      <rect x="-1" y="-1" width="154" height="51" rx="4" fill="#ffffff" stroke="#d0dce5"/>
-      <image href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKgAAAA2AQMAAABp6UDEAAAABlBMVEX///8mdlR8YaKxAAABTElEQVR42u2SsUoDQRCGv907zamrObSJoHEbrRSCjSkEr7Uyj5IHEFnxdSxCqhSCK1pYiLVg4SUICkIIIibKeWtxAZMogp2CUw3f/PwwMz/813cVfMEkQhEsjIwl0hIC0GPlg/rrpaz12TaBjzEBkHeusZQDFM4U/bnms0IClCnHFBKAqUMmqhk1Lob7zKec+VJ5q6Q6hHEgnYnoGSQvx0SCDghRi5C2r00VD2canKvbTvvI1ZLBhRQCwGB+9S9EEOF9+sXk3bK5sP7j1QD18UOpw3lvWg+p864b3/RyLhlyoA3R+esIfbpe07e4+nAChAEPSn8jrBIMUQFv30ZKISzsAngnp64YbDVbdrMoDuLFnYQsZzAGaQhUSWyWX0p7zAIdwNDpykx76TSNWIQIadgQgA/O9MZBs9oSEKLT/s2CQl4bi1J4Bgo/W+sd0QtfhVFpL1MAAAAASUVORK5CYII=" width="152" height="49" clip-path="url(#clip-zc)"/>
-      <text x="76" y="67" text-anchor="middle" font-size="11.5" fill="#586d7e">第一遍原图预测（底部极小字）</text>
-    </g>
+    <rect x="16" y="40" width="324" height="46" rx="6" fill="#eef8f2" stroke="#b8dccb"/>
+    <text x="28" y="60" font-size="13" font-weight="700" fill="#1d5b3f">GlyphPeel（DINOv3-L · 0.3B）</text>
+    <text x="28" y="78" font-size="11.8" fill="#2d634a">82.0 fgIoU · 88.4 F · 5.0% 漏词率 · 0.15 s/图</text>
 
-    <line x1="176" y1="86" x2="202" y2="86" stroke="#62788a" stroke-width="1.5" marker-end="url(#arr)"/>
-
-    <g transform="translate(210, 62)">
-      <rect x="-1" y="-1" width="154" height="51" rx="4" fill="#ffffff" stroke="#4f9977"/>
-      <image href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKgAAAA2AgMAAAAuSToUAAAACVBMVEX///8mdlQfY5ujLlQJAAACdUlEQVR42u2VMWgTURjHf+/1Uq8R6hXTGlQkokLMpIPiIHoWugmmtkixSyYtTo6CrTmLFXUUFXE6EaEEtLeIUodeBUFwMNBFsEOE6mAjnKDhIMc9h5fUVhutrvY/Pf78+O7j/973HaxrXX+lwtowCXQk88BIx9CSOwKZVdEoDwh91mYvXL3l/oQaQED7w/p1IFlruAEEsxtJFnq2nin5bqHnxkG/UUl5Tw6H1DO3SwDEPnIGUFXJ/XpVLabctK6qC72Gd74AxFG/k1i7zoAVCJi1w2X92SB260/4S+3FENgAmA30JSSeVzAilEaqjRLtRSMPYPuNqpsDAV4GRQOVAtVFADiRtyKsMI4GOkFs+pA/pV1REvsGLQRFI7AQXZDWqBs+HvKp1O7WhjVqGvBpyIas7B9OpGrTn7sP/ch3Rd45AOmsclu/KP7fpmBv6dzNcbckJyZJSjeXdFfH2oD+N992JV7tMT7OzyVS4VmxUG45MIECwygoIps6U9FvZguYIdgBKtucgZaoMADKJHy+IrBao3mja3/i+IX3+fgtwhp8ZLdGRzvdKKASVvLUQvuSWfnjOviPJcEB28ySJYN0uQZIE8hN6h3jNFMybXLyXnZnLzAxsmFaWpROmyedkqs8OV6S493l5ibclu7wHnhQTdpjniK68sK9eEBFFLdEMWoqPYe5lL0MqQA4XwAYVQVicOgGsILljzCm7tgGcTHSoy0c3aENKDLHiJbdaNt2VAR4tgFKAShGfcB62tx5GhW9xcDS5wiIyoZ+344CZ16bGEDKMs/fGTuy0Cc40Z4S7ZezNflMJOREPNZnWkSLgzNr/AH9g74DDi7SIvw3bhYAAAAASUVORK5CYII=" width="152" height="49" clip-path="url(#clip-zc)"/>
-      <text x="76" y="67" text-anchor="middle" font-size="11.5" fill="#1f639b">取并后（蓝：放大补回的细笔画）</text>
-    </g>
-    <text x="191" y="150" text-anchor="middle" font-size="11.5" fill="#2d7a58">8 集平均 77.0 → 78.1 fgIoU，漏词率 5.7% → 4.2%</text>
+    <rect x="16" y="95" width="324" height="46" rx="6" fill="#f5faf7" stroke="#d2e6db"/>
+    <text x="28" y="115" font-size="13" font-weight="600" fill="#266b4c">GlyphPeel-Lite（DINOv3-S+ · 35M）</text>
+    <text x="28" y="133" font-size="11.8" fill="#4f6d5e">78.9 fgIoU · 86.4 F · 6.3% 漏词率 · 0.10 s/图</text>
   </g>
 
 </g>
