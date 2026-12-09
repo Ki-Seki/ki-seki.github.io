@@ -7,8 +7,8 @@ person:
   github: "https://github.com/Ki-Seki"
   scholar: "https://scholar.google.com/citations?user=6t4_yXMAAAAJ"
   bio:
-    en: "I am a Ph.D. candidate in computer science at Renmin University of China and a research intern at Canva Research. Before that, I interned at Ant Research, MemTensor, and IAAR. My research covers image generation, structured generation, and representation learning, as well as hallucination and reasoning in large language models. I am first or co-first author of papers accepted to ACL, ICLR, AAAI, and ICASSP, and a core contributor to the open-source projects MemOS and Outlines."
-    zh: "我是中国人民大学计算机专业 28 届博士，目前在 Canva Research 做研究实习，此前曾在蚂蚁技术研究院、记忆张量和上海算法创新研究院实习。研究方向包括图像生成、结构化生成和表征学习，以及大语言模型的幻觉与推理。有论文以第一作者或共同第一作者身份被 ACL、ICLR、AAAI 和 ICASSP 录用，同时是开源项目 MemOS 和 Outlines 的核心贡献者。"
+    en: "I am a Ph.D. candidate in computer science at Renmin University of China and a research intern at Canva Research. Before that, I interned at Ant Research, MemTensor, and IAAR. My research covers hallucination and reasoning in large language models, as well as image generation, structured generation, and representation learning. I am first or co-first author of papers accepted to ACL, ICLR, AAAI, and ICASSP, and a core contributor to the open-source projects MemOS and Outlines."
+    zh: "我是中国人民大学计算机专业 28 届博士，目前在 Canva Research 做研究实习，此前曾在蚂蚁技术研究院、记忆张量和上海算法创新研究院实习。研究方向包括大语言模型的幻觉与推理，以及图像生成、结构化生成和表征学习。有论文以第一作者或共同第一作者身份被 ACL、ICLR、AAAI 和 ICASSP 录用，同时是开源项目 MemOS 和 Outlines 的核心贡献者。"
 
 education:
   title: {en: "Education", zh: "教育背景"}
