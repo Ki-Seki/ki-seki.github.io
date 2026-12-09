@@ -299,18 +299,15 @@ Output: 框内教师笔画掩码 M_T ⊆ B
 
 ### 单域微调与跨领域泛化
 
-（文字分析待写）
+（文字分析待写；以下全部使用相同 BiRefNet-V2 DINOv3-L 架构，四组单域从头训与微调正在评测中）
 
-| 模型（相同 BiRefNet 架构） | 初始化起点 | HierText | WAS-R | MLD-TS（漏词率） | 8 集平均 fgIoU | 8 集平均 F | 8 集平均漏词率 |
+| 模型（相同 BiRefNet-V2 架构） | 初始化起点 | HierText | WAS-R | MLD-TS（漏词率） | 8 集平均 fgIoU | 8 集平均 F | 8 集平均漏词率 |
 |---|---|---:|---:|---:|---:|---:|---:|
-| GlyphPeel | 8 万张伪标签 | 77.9 | 81.8 | 81.4（9.4%） | 77.0 | 84.6 | 5.7% |
-| GlyphPeel + 小字放大 | 8 万张伪标签 | 80.3 | 81.7 | **83.7（4.8%）** | **78.1** | **85.9** | 4.2% |
-| 单域从头训（HierText） | LayerD | 77.0 | 76.7 | 66.8（11.1%） | 68.9 | 78.1 | 9.9% |
-| GlyphPeel 微调（HierText） | GlyphPeel | 78.9 | 81.9 | 80.1（9.4%） | 75.9 | 83.6 | 5.3% |
-| GlyphPeel 微调（HierText）+ 小字放大 | GlyphPeel | **81.4** | 81.8 | 82.8（5.5%） | 77.3 | 85.3 | **3.8%** |
-| 单域从头训（WAS-R） | LayerD | 64.7 | 80.4 | 68.4（28.2%） | 64.8 | 72.7 | 25.8% |
-| GlyphPeel 微调（WAS-R） | GlyphPeel | 73.1 | 85.4 | 70.5（42.5%） | 74.0 | 81.3 | 18.3% |
-| GlyphPeel 微调（WAS-R）+ 小字放大 | GlyphPeel | 78.0 | **85.5** | 73.5（34.2%） | 76.1 | 83.6 | 15.2% |
+| **GlyphPeel**（8 万张伪标签） | DIS5K | 85.8 | 85.5 | 88.5（5.8%） | 82.0 | 88.4 | 5.0% |
+| 单域从头训（HierText） | DIS5K | *待填* | *待填* | *待填* | *待填* | *待填* | *待填* |
+| GlyphPeel 微调（HierText） | GlyphPeel | *待填* | *待填* | *待填* | *待填* | *待填* | *待填* |
+| 单域从头训（WAS-R） | DIS5K | *待填* | *待填* | *待填* | *待填* | *待填* | *待填* |
+| GlyphPeel 微调（WAS-R） | GlyphPeel | *待填* | *待填* | *待填* | *待填* | *待填* | *待填* |
 
 ### 消融实验
 
@@ -321,19 +318,14 @@ caption="图 9：跳过文字框与「忽略」类、直接拿两版 Hi-SAM 概�
 
 （文字分析待写）
 
-| 训练设置 | 8 集平均 fgIoU | 8 集平均 F | 8 集平均漏词率 | HierText | Crello | MLD-TS |
+| 训练设置（统一 BiRefNet-V2，24k 步） | 8 集平均 fgIoU | 8 集平均 F | 8 集平均漏词率 | HierText | Crello | MLD-TS |
 |---|---:|---:|---:|---:|---:|---:|
-| 只用合成图（8k 步） | 44.2 | 63.4 | 25.2% | 49.8 | 58.2 | 58.3 |
-| 合成图 + 伪标签（8k 步） | 71.0 | 81.4 | 7.2% | 73.2 | 81.9 | 72.6 |
-| 合成图 + 伪标签 + HierText 训练集（8k 步） | 71.9 | 81.8 | 6.6% | 75.3 | 82.6 | 73.2 |
-| 伪标签 2 万张（8k 步） | 73.7 | 82.6 | 7.0% | 74.8 | 83.1 | 77.4 |
-| 合成图 + 伪标签（16k 步） | 73.1 | 82.6 | 6.8% | 74.8 | 82.9 | 75.6 |
-| 伪标签 2 万张（16k 步） | 75.5 | 83.5 | 6.4% | 76.1 | 83.7 | 79.7 |
-| 伪标签 8 万张（24k 步） | 76.0 | 84.1 | 6.1% | 77.1 | 84.7 | 79.9 |
-| 同上，标签换成两版 Hi-SAM 取最大（无框、无忽略） | 73.3 | 81.7 | 5.8% | 72.6 | 78.7 | 76.7 |
-| 伪标签 8 万张，续训至 48k 步（**GlyphPeel**） | 77.0 | 84.6 | 5.7% | 77.9 | 85.4 | 81.4 |
-| 再续训至 72k 步 | 76.9 | 84.7 | 5.6% | 77.9 | 85.0 | 81.4 |
-| **GlyphPeel + 小字放大** | **78.1** | **85.9** | **4.2%** | **80.3** | **86.9** | **83.7** |
+| 2 万张 · 三阶段伪标签 | *待填* | *待填* | *待填* | *待填* | *待填* | *待填* |
+| 8 万张 · Hi-SAM 两版取最大（无框、无忽略） | 79.8 | 87.0 | 6.0% | 83.3 | 90.8 | 82.3 |
+| 8 万张 · 三阶段伪标签（**GlyphPeel-Lite**，35M） | 78.9 | 86.4 | 6.3% | 82.7 | 90.4 | 83.9 |
+| 8 万张 · 三阶段伪标签（**GlyphPeel**，0.3B） | **82.0** | **88.4** | **5.0%** | **85.8** | **93.9** | **88.5** |
+
+> 注：在相同 8 万张图与 24k 步配方下，三阶段伪标签相比直接蒸馏两版 Hi-SAM 概率图取最大（无框、无忽略）显著提升 $+2.15\,[+1.85, +2.49]$ fgIoU（paired bootstrap 95% CI）、漏词率降低 1.0 个百分点，且增益全部来自像素查准率（$+2.73$，查全率持平）。BiRefNet-V2 初始化权重按全部 8 个完整验证集选定 `DIS5K`（验证集 81.4，同配方下 `HRSOD` 为 81.0、`COD` 为 80.8）；三者在 8 个全量测试集上均落在 81.2–82.0 之间（`HRSOD` 81.4、`COD` 81.2，差值不超过 0.8 fgIoU），表明结果对初始化权重不敏感且不依赖任何设计图预训练。
 
 ### 前沿生成式图像模型（200 张固定测试子集，8 集各 25 张）
 
@@ -405,8 +397,6 @@ caption="图 9：跳过文字框与「忽略」类、直接拿两版 Hi-SAM 概�
 
 [^reve_2]: **Reve.** *Reve 2.1*. 2026, https://app.reve.com/model.
 
-[^suzuki_layerd]: **Suzuki, Tomoyuki, et al.** *LayerD: Decomposing Raster Graphic Designs into Layers*. 2025. *ICCV*, https://arxiv.org/abs/2509.25134.
-
 [^wang_textlogo3k]: **Wang, Yizhi, et al.** *Aesthetic Text Logo Synthesis via Content-aware Layout Inferring*. 2022. *CVPR*, https://arxiv.org/abs/2204.02701.
 
 [^wei_stsam]: **Wei, Jin, et al.** *ST-SAM: Multimodal Scene Text Segmentation with Dense Visual and Sparse Textual Prompts via SAM*. 2026. *AAAI*, https://ojs.aaai.org/index.php/AAAI/article/view/38025.
@@ -424,7 +414,5 @@ caption="图 9：跳过文字框与「忽略」类、直接拿两版 Hi-SAM 概�
 [^yu_eaformer]: **Yu, Haiyang, et al.** *EAFormer: Scene Text Segmentation with Edge-Aware Transformers*. 2024. *ECCV*, https://arxiv.org/abs/2407.17020.
 
 [^zhang_context]: **Zhang, Fei, et al.** *ConText: Driving In-context Learning for Text Removal and Segmentation*. 2025. *ICML*, https://arxiv.org/abs/2506.03799.
-
-[^zheng_birefnet]: **Zheng, Peng, et al.** *Bilateral Reference for High-Resolution Dichotomous Image Segmentation*. 2024. *CAAI Artificial Intelligence Research*, https://arxiv.org/abs/2401.03407.
 
 [^zheng_birefnet_v2]: **Zheng, Peng, et al.** *BiRefNet-V2: Rethinking Bilateral Reference for High-Resolution Dichotomous Image Segmentation*. 2026. *arXiv*, https://arxiv.org/abs/2611.11272.
