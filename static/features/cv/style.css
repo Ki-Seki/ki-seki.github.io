@@ -55,11 +55,12 @@ a:hover, a:focus-visible { text-decoration: underline; }
 /* An icon is drawn right up to the edge of its box: let its edge show, never clip it. */
 .icon { height: 1em; width: auto; vertical-align: -0.125em; fill: currentColor; overflow: visible; }
 
-/* ---- the header: the name, then two lines of where to find me */
+/* ---- the header: the name, two lines of where to find me, then a few sentences about me */
 
 header { text-align: center; }
 h1 { margin: 0; font-size: 24.9pt; line-height: 30pt; }
 .contact { margin: 4pt 0 0; font-size: 10pt; line-height: 13pt; }
+.bio { margin: var(--section-gap) 0 0; text-align: left; }
 
 /* ---- a section: its title in small capitals over a rule */
 

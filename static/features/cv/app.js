@@ -101,7 +101,8 @@ function masthead(p) {
   return (
     `<h1>${esc(t(p.name))}</h1>` +
     `<p class="contact">${first.join(BAR)}</p>` +
-    `<p class="contact">${second.join(BAR)}</p>`
+    `<p class="contact">${second.join(BAR)}</p>` +
+    (p.bio ? `<p class="bio">${inline(t(p.bio))}</p>` : "")
   );
 }
 
