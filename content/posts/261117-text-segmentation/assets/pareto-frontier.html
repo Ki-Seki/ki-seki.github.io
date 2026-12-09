@@ -88,8 +88,7 @@ const DATA = [
   {"n": "ST-SAM-B (TextSeg)", "fam": "spec", "fg": 65.8, "f": 74.1, "miss": 37.8, "sec": 0.09, "ci": "[63.9, 67.8]", "mld": 59.5, "ours": false, "ref": false, "group": "其他专用模型"},
   {"n": "Hi-SAM-L 滑窗", "fam": "hisam", "fg": 65.1, "f": 81.8, "miss": 9.1, "sec": 1.12, "ci": "[62.6, 67.6]", "mld": 64.6, "ours": false, "ref": false, "group": "Hi-SAM"},
   {"n": "SAM 3", "fam": "gen", "fg": 44.4, "f": 58.6, "miss": 39.0, "sec": 0.32, "ci": "[42.6, 46.3]", "mld": 40.2, "ours": false, "ref": false, "group": "开放词表分割"},
-  {"n": "流水线（仅 2B-Box）", "fam": "ref", "fg": 79.3, "f": 87.2, "miss": 9.1, "sec": 1.85, "ci": "[77.5, 81.2]", "mld": 83.5, "ours": false, "ref": true, "group": "多模型集成 / 流水线参照"},
-  {"n": "教师流水线（合并框）", "fam": "ref", "fg": 78.1, "f": 87.4, "miss": 3.6, "sec": 1.9, "ci": "[76.1, 80.2]", "mld": 78.7, "ours": false, "ref": true, "group": "多模型集成 / 流水线参照"},
+  {"n": "教师流水线", "fam": "ref", "fg": 79.3, "f": 87.2, "miss": 9.1, "sec": 1.85, "ci": "[77.5, 81.2]", "mld": 83.5, "ours": false, "ref": true, "group": "多模型集成 / 流水线参照"},
   {"n": "Hi-SAM 两版取最大", "fam": "ref", "fg": 77.3, "f": 86.5, "miss": 4.8, "sec": 1.29, "ci": "[75.3, 79.2]", "mld": 74.1, "ours": false, "ref": true, "group": "多模型集成 / 流水线参照"}
 ];
 const svg = document.getElementById('svg');
@@ -108,7 +107,7 @@ const colorOf = d => d.ours ? 'var(--ours)' : d.ref ? 'var(--ref)' : d.fam === '
 // Custom clean label offsets (dx, dy, anchor) per mode so zero overlaps!
 const OFF_MISS = {
   "GlyphPeel": [12, -8, "start"],
-  "GlyphPeel-Lite": [12, 8, "start"],
+  "GlyphPeel-Lite": [12, 11, "start"],
   "Hi-SAM-H (HierText)": [11, -5, "start"],
   "UPOCR": [11, 2, "start"],
   "ConTextV": [11, 15, "start"],
@@ -117,9 +116,8 @@ const OFF_MISS = {
   "ST-SAM-B (TextSeg)": [-11, 13, "end"],
   "Hi-SAM-L 滑窗": [11, 4, "start"],
   "SAM 3": [-11, -4, "end"],
-  "流水线（仅 2B-Box）": [11, -6, "start"],
-  "教师流水线（合并框）": [11, 18, "start"],
-  "Hi-SAM 两版取最大": [11, 24, "start"],
+  "教师流水线": [11, -8, "start"],
+  "Hi-SAM 两版取最大": [11, 18, "start"],
 };
 const OFF_SPEED = {
   "GlyphPeel": [12, -4, "start"],
@@ -132,8 +130,7 @@ const OFF_SPEED = {
   "ST-SAM-B (TextSeg)": [4, 18, "start"],
   "Hi-SAM-L 滑窗": [-11, 13, "end"],
   "SAM 3": [11, 4, "start"],
-  "流水线（仅 2B-Box）": [-10, -8, "end"],
-  "教师流水线（合并框）": [-10, 12, "end"],
+  "教师流水线": [-10, -8, "end"],
   "Hi-SAM 两版取最大": [-10, 14, "end"],
 };
 
