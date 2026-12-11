@@ -1,0 +1,208 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="444" viewBox="0 0 980 444" role="img" aria-label="步骤三按字色筛噪与连通块逐块合并原理示意图">
+<defs>
+  <marker id="ar3" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+    <path d="M1,1.3 L8.6,5 L1,8.7" fill="none" stroke="#6c8294" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </marker>
+</defs>
+
+<rect x="0" y="0" width="980" height="444" fill="#ffffff"/>
+
+<g font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', 'Segoe UI', Arial, sans-serif">
+  <!-- Header -->
+  <rect x="20" y="16" width="5" height="18" rx="2.5" fill="#c47218"/>
+  <text x="33" y="30" font-size="15.5" font-weight="600" fill="#1e3244">步骤 3 合并机理示意：先按字色去异色干扰，再拆连通块分流修边与兜底</text>
+  <text x="960" y="30" text-anchor="end" font-size="11.3" fill="#6b7e8e">概念示意框（含毛边、漏字、异色星标、大白斑与贴边条）</text>
+
+  <!-- ==================== PANEL 1: INPUTS (ORIG + BINARY M_c + Q*) ==================== -->
+  <rect x="20" y="48" width="246" height="378" rx="9" fill="#fbfcfd" stroke="#dce4ec" stroke-width="1.2"/>
+  <text x="34" y="71" font-size="13" font-weight="600" fill="#1e3244">① 输入：原图与两份二值掩码</text>
+
+  <text x="38" y="93" font-size="10.5" font-weight="600" fill="#2c4154">框内原图（深蓝底 · 白字 · 异色黄星）</text>
+
+  <g transform="translate(38, 99)">
+    <rect x="0" y="0" width="210" height="60" rx="4" fill="#1c2f5c" stroke="#1e3244" stroke-width="1.2"/>
+    <text x="23" y="33" text-anchor="middle" font-size="20" font-weight="800" fill="#f4f8ff">特</text>
+    <text x="48" y="33" text-anchor="middle" font-size="20" font-weight="800" fill="#f4f8ff">惠</text>
+    <text x="80" y="34" text-anchor="middle" font-size="23" font-weight="800" fill="#f4f8ff">S</text>
+    <text x="100" y="34" text-anchor="middle" font-size="23" font-weight="800" fill="#f4f8ff">A</text>
+    <text x="119" y="34" text-anchor="middle" font-size="23" font-weight="800" fill="#f4f8ff">L</text>
+    <text x="138" y="34" text-anchor="middle" font-size="23" font-weight="800" fill="#f4f8ff">E</text>
+    <polygon points="190.0,7.8 191.8,12.5 196.8,12.8 192.9,16.0 194.2,20.8 190.0,18.1 185.8,20.8 187.1,16.0 183.2,12.8 188.2,12.5" fill="#f5b82e" stroke="#fde68a" stroke-width="0.8"/>
+    <rect x="13" y="45" width="86" height="10" rx="3" fill="#edf3fc"/>
+    <path d="M 187,44 H 210 V 54 H 187 Q 182,49 187,44 Z" fill="#edf3fc"/>
+  </g>
+
+  <text x="38" y="180" font-size="10.5" font-weight="600" fill="#9c5810">二值掩码 <tspan font-family="Georgia, 'Times New Roman', serif" font-style="italic">M</tspan><tspan dy="2" font-size="8" font-family="Georgia, 'Times New Roman', serif" font-style="italic">c</tspan><tspan dy="-2">（全，但含星标与毛边）</tspan></text>
+
+  <g transform="translate(38, 186)">
+    <rect x="0" y="0" width="210" height="60" rx="4" fill="#f5f7fa" stroke="#d5c0a3" stroke-width="1.2"/>
+    <text x="23" y="33" text-anchor="middle" font-size="20" font-weight="800" fill="#8f9fae" stroke="#8f9fae" stroke-width="2.8" stroke-linejoin="round">特</text>
+    <text x="48" y="33" text-anchor="middle" font-size="20" font-weight="800" fill="#8f9fae" stroke="#8f9fae" stroke-width="2.8" stroke-linejoin="round">惠</text>
+    <text x="80" y="34" text-anchor="middle" font-size="23" font-weight="800" fill="#8f9fae" stroke="#8f9fae" stroke-width="3.2" stroke-linejoin="round">S</text>
+    <text x="100" y="34" text-anchor="middle" font-size="23" font-weight="800" fill="#8f9fae" stroke="#8f9fae" stroke-width="3.2" stroke-linejoin="round">A</text>
+    <text x="119" y="34" text-anchor="middle" font-size="23" font-weight="800" fill="#8f9fae" stroke="#8f9fae" stroke-width="3.2" stroke-linejoin="round">L</text>
+    <text x="138" y="34" text-anchor="middle" font-size="23" font-weight="800" fill="#8f9fae" stroke="#8f9fae" stroke-width="3.2" stroke-linejoin="round">E</text>
+    <text x="23" y="33" text-anchor="middle" font-size="20" font-weight="800" fill="#2b3e50">特</text>
+    <text x="48" y="33" text-anchor="middle" font-size="20" font-weight="800" fill="#2b3e50">惠</text>
+    <text x="80" y="34" text-anchor="middle" font-size="23" font-weight="800" fill="#2b3e50">S</text>
+    <text x="100" y="34" text-anchor="middle" font-size="23" font-weight="800" fill="#2b3e50">A</text>
+    <text x="119" y="34" text-anchor="middle" font-size="23" font-weight="800" fill="#2b3e50">L</text>
+    <text x="138" y="34" text-anchor="middle" font-size="23" font-weight="800" fill="#2b3e50">E</text>
+    <polygon points="190.0,7.8 191.8,12.5 196.8,12.8 192.9,16.0 194.2,20.8 190.0,18.1 185.8,20.8 187.1,16.0 183.2,12.8 188.2,12.5" fill="#2b3e50"/>
+    <circle cx="190" cy="15" r="10" fill="none" stroke="#d4822a" stroke-width="1.1" stroke-dasharray="2.5 2"/>
+    <rect x="13" y="45" width="86" height="10" rx="3" fill="#2b3e50"/>
+    <path d="M 187,44 H 210 V 54 H 187 Q 182,49 187,44 Z" fill="#2b3e50"/>
+  </g>
+  <text x="38" y="261" font-size="9.5" fill="#7c8e9e">步骤 1 只看是否贴边，故框内黄星也被划成前景</text>
+
+  <text x="38" y="286" font-size="10.5" font-weight="600" fill="#1f639b">参考前景 <tspan font-family="Georgia, 'Times New Roman', serif" font-style="italic">Q</tspan><tspan dy="-2.5" font-size="8.2">*</tspan><tspan dy="2.5">（来自 </tspan><tspan font-family="Georgia, 'Times New Roman', serif" font-style="italic">P</tspan><tspan dy="-2.5" font-size="8.2">*</tspan><tspan dy="2.5">，边准但漏中文）</tspan></text>
+
+  <g transform="translate(38, 292)">
+    <rect x="0" y="0" width="210" height="60" rx="4" fill="#f4f8fc" stroke="#b9d0e4" stroke-width="1.2"/>
+    <rect x="11" y="13" width="50" height="26" rx="3" fill="none" stroke="#c45d54" stroke-width="1.1" stroke-dasharray="3 2.5"/>
+    <text x="36" y="30" text-anchor="middle" font-size="9.5" font-weight="600" fill="#b3453f">漏检中文</text>
+    <text x="80" y="34" text-anchor="middle" font-size="23" font-weight="800" fill="#1f639b">S</text>
+    <text x="100" y="34" text-anchor="middle" font-size="23" font-weight="800" fill="#1f639b">A</text>
+    <text x="119" y="34" text-anchor="middle" font-size="23" font-weight="800" fill="#1f639b">L</text>
+    <text x="138" y="34" text-anchor="middle" font-size="23" font-weight="800" fill="#1f639b">E</text>
+  </g>
+  <text x="38" y="368" font-size="9.6" fill="#526778">• 英文「SALE」锐利干净，可用来定位真字色</text>
+  <text x="38" y="383" font-size="9.6" fill="#9c3d38">• 中文「特惠」完全漏检</text>
+  <text x="38" y="408" font-size="9.6" fill="#6b7e8e">目标：留住「特惠」，修净「SALE」，清掉 3 类干扰</text>
+
+  <line x1="268" y1="236" x2="285" y2="236" stroke="#6c8294" stroke-width="1.6" marker-end="url(#ar3)"/>
+
+  <!-- ==================== PANEL 2: FIRST STEP (M_c -> V & SPLIT CCs) ==================== -->
+  <rect x="288" y="48" width="274" height="378" rx="9" fill="#ffffff" stroke="#dce4ec" stroke-width="1.2"/>
+  <text x="302" y="71" font-size="13" font-weight="600" fill="#1e3244">② 第一步：按字色去异色（<tspan font-family="Georgia, 'Times New Roman', serif" font-style="italic">M</tspan><tspan dy="2" font-size="9" font-family="Georgia, 'Times New Roman', serif" font-style="italic">c</tspan><tspan dy="-2"> → </tspan><tspan font-family="Georgia, 'Times New Roman', serif" font-style="italic">V</tspan>）</text>
+
+  <rect x="300" y="84" width="250" height="168" rx="7" fill="#f9fbfd" stroke="#e1e9f0" stroke-width="1.1"/>
+  <text x="310" y="102" font-size="10.2" font-weight="600" fill="#2c4154">用 <tspan font-family="Georgia, 'Times New Roman', serif" font-style="italic">P</tspan><tspan dy="-2" font-size="8">*</tspan><tspan dy="2"> 在原图采样：高置信→字色，框外→底色</tspan></text>
+
+  <rect x="310" y="111" width="230" height="96" rx="5" fill="#ffffff" stroke="#e6edf3" stroke-width="1"/>
+  <line x1="436" y1="113" x2="418" y2="205" stroke="#9aaaba" stroke-width="1.1" stroke-dasharray="3.5 2.5"/>
+  <text x="368" y="125" text-anchor="middle" font-size="9.5" font-weight="600" fill="#1d5b3f">近字色区（保留）</text>
+  <text x="488" y="125" text-anchor="middle" font-size="9.5" font-weight="600" fill="#9c3d38">远字色区（踢除）</text>
+
+  <circle cx="364" cy="162" r="18" fill="#247252" fill-opacity="0.10" stroke="#247252" stroke-width="1" stroke-dasharray="2.5 2"/>
+  <circle cx="364" cy="162" r="5.5" fill="#f4f8ff" stroke="#247252" stroke-width="2"/>
+  <text x="364" y="140" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1d5b3f">字色中心（白）</text>
+  <circle cx="352" cy="168" r="2.8" fill="#247252"/>
+  <circle cx="376" cy="166" r="2.8" fill="#247252"/>
+  <text x="364" y="196" text-anchor="middle" font-size="9.2" fill="#2c4154">特惠 · SALE · 同色白块 ✓</text>
+
+  <circle cx="496" cy="154" r="6" fill="#1c2f5c" stroke="#6b7e8e" stroke-width="1.4"/>
+  <text x="496" y="142" text-anchor="middle" font-size="9.4" font-weight="600" fill="#526778">底色中心（蓝）</text>
+
+  <polygon points="462.0,178.2 463.5,182.0 467.5,182.2 464.4,184.8 465.4,188.7 462.0,186.5 458.6,188.7 459.6,184.8 456.5,182.2 460.5,182.0" fill="#f5b82e" stroke="#b3453f" stroke-width="1"/>
+  <text x="475" y="188" font-size="9.5" font-weight="600" fill="#9c3d38">黄星 ✗</text>
+
+  <text x="310" y="224" font-size="9.8" fill="#5e7385">判据：CIELAB 距离明显更近于字色中心</text>
+  <text x="310" y="239" font-size="9.4" fill="#8899a8">→ 异色黄星被剔除；同色白块与毛边留待分块处理</text>
+
+  <line x1="425" y1="252" x2="425" y2="265" stroke="#6c8294" stroke-width="1.4" marker-end="url(#ar3)"/>
+
+  <rect x="300" y="269" width="250" height="145" rx="7" fill="#ffffff" stroke="#d5dfe8" stroke-width="1.2"/>
+  <text x="310" y="287" font-size="11.2" font-weight="600" fill="#1e3244">同色掩码 <tspan font-family="Georgia, 'Times New Roman', serif" font-style="italic">V</tspan> → 拆成 8-连通块</text>
+
+  <g transform="translate(320, 296)">
+    <rect x="0" y="0" width="210" height="60" rx="4" fill="#f8fafc" stroke="#cfdbe5" stroke-width="1.2"/>
+    <text x="23" y="33" text-anchor="middle" font-size="20" font-weight="800" fill="#9aaaba" stroke="#9aaaba" stroke-width="2.4" stroke-linejoin="round">特</text>
+    <text x="48" y="33" text-anchor="middle" font-size="20" font-weight="800" fill="#9aaaba" stroke="#9aaaba" stroke-width="2.4" stroke-linejoin="round">惠</text>
+    <text x="80" y="34" text-anchor="middle" font-size="23" font-weight="800" fill="#9aaaba" stroke="#9aaaba" stroke-width="2.8" stroke-linejoin="round">S</text>
+    <text x="100" y="34" text-anchor="middle" font-size="23" font-weight="800" fill="#9aaaba" stroke="#9aaaba" stroke-width="2.8" stroke-linejoin="round">A</text>
+    <text x="119" y="34" text-anchor="middle" font-size="23" font-weight="800" fill="#9aaaba" stroke="#9aaaba" stroke-width="2.8" stroke-linejoin="round">L</text>
+    <text x="138" y="34" text-anchor="middle" font-size="23" font-weight="800" fill="#9aaaba" stroke="#9aaaba" stroke-width="2.8" stroke-linejoin="round">E</text>
+    <text x="23" y="33" text-anchor="middle" font-size="20" font-weight="800" fill="#2b3e50">特</text>
+    <text x="48" y="33" text-anchor="middle" font-size="20" font-weight="800" fill="#2b3e50">惠</text>
+    <text x="80" y="34" text-anchor="middle" font-size="23" font-weight="800" fill="#2b3e50">S</text>
+    <text x="100" y="34" text-anchor="middle" font-size="23" font-weight="800" fill="#2b3e50">A</text>
+    <text x="119" y="34" text-anchor="middle" font-size="23" font-weight="800" fill="#2b3e50">L</text>
+    <text x="138" y="34" text-anchor="middle" font-size="23" font-weight="800" fill="#2b3e50">E</text>
+    <rect x="13" y="45" width="86" height="10" rx="3" fill="#5e7385"/>
+    <path d="M 187,44 H 210 V 54 H 187 Q 182,49 187,44 Z" fill="#5e7385"/>
+    <polygon points="190.0,7.8 191.8,12.5 196.8,12.8 192.9,16.0 194.2,20.8 190.0,18.1 185.8,20.8 187.1,16.0 183.2,12.8 188.2,12.5" fill="none" stroke="#d4822a" stroke-width="0.9" stroke-dasharray="2 1.5" opacity="0.65"/>
+    <line x1="184" y1="9" x2="196" y2="21" stroke="#b3453f" stroke-width="1.4" stroke-linecap="round"/>
+    <line x1="196" y1="9" x2="184" y2="21" stroke="#b3453f" stroke-width="1.4" stroke-linecap="round"/>
+    <rect x="11.5" y="12" width="23" height="26" rx="2" fill="none" stroke="#c47218" stroke-width="1" stroke-dasharray="2.5 1.8"/>
+    <rect x="36.5" y="12" width="23" height="26" rx="2" fill="none" stroke="#c47218" stroke-width="1" stroke-dasharray="2.5 1.8"/>
+    <rect x="70.8" y="12" width="18.4" height="26" rx="2" fill="none" stroke="#1f639b" stroke-width="1" stroke-dasharray="2.5 1.8"/>
+    <rect x="90.8" y="12" width="18.4" height="26" rx="2" fill="none" stroke="#1f639b" stroke-width="1" stroke-dasharray="2.5 1.8"/>
+    <rect x="109.8" y="12" width="18.4" height="26" rx="2" fill="none" stroke="#1f639b" stroke-width="1" stroke-dasharray="2.5 1.8"/>
+    <rect x="128.8" y="12" width="18.4" height="26" rx="2" fill="none" stroke="#1f639b" stroke-width="1" stroke-dasharray="2.5 1.8"/>
+    <rect x="11" y="43" width="90" height="14" rx="2" fill="none" stroke="#b3453f" stroke-width="1" stroke-dasharray="2.5 1.8"/>
+    <rect x="182" y="42" width="28" height="14" rx="1" fill="none" stroke="#b3453f" stroke-width="1" stroke-dasharray="2.5 1.8"/>
+  </g>
+  <text x="425" y="374" text-anchor="middle" font-size="10" fill="#247252" font-weight="600">✓ 异色黄星已清除，其余拆成单字/色斑块</text>
+  <text x="425" y="390" text-anchor="middle" font-size="9.4" fill="#6b7e8e">虚线框示意每个 8-连通块：每个字母/汉字各成一块，</text>
+  <text x="425" y="403" text-anchor="middle" font-size="9.4" fill="#6b7e8e">大白斑面积明显超过单个字符（&gt; 2× 中位面积）</text>
+
+  <line x1="564" y1="236" x2="581" y2="236" stroke="#6c8294" stroke-width="1.6" marker-end="url(#ar3)"/>
+
+  <!-- ==================== PANEL 3: SECOND STEP (CC ROUTING + FINAL M_T) ==================== -->
+  <rect x="584" y="48" width="376" height="378" rx="9" fill="#fbfcfd" stroke="#dce4ec" stroke-width="1.2"/>
+  <text x="598" y="71" font-size="13" font-weight="600" fill="#1e3244">③ 第二步：逐块分流 → 合并 <tspan font-family="Georgia, 'Times New Roman', serif" font-style="italic">M</tspan><tspan dy="2" font-size="9" font-family="Georgia, 'Times New Roman', serif" font-style="italic">T</tspan></text>
+
+  <rect x="596" y="84" width="352" height="182" rx="7" fill="#ffffff" stroke="#e2eaf0" stroke-width="1.1"/>
+
+  <rect x="604" y="92" width="336" height="38" rx="5" fill="#f1f7fc" stroke="#cfe0ee" stroke-width="1"/>
+  <rect x="612" y="98" width="44" height="26" rx="3" fill="#ffffff" stroke="#b9d0e4"/>
+  <text x="634" y="118" text-anchor="middle" font-size="18" font-weight="800" fill="#c3ccd6" stroke="#c3ccd6" stroke-width="3.6" stroke-linejoin="round">S</text>
+  <text x="634" y="118" text-anchor="middle" font-size="18" font-weight="800" fill="#1f639b">S</text>
+  <text x="664" y="108" font-size="10.8" font-weight="600" fill="#1f639b">① 与 Q* 重叠足够（如 S, A, L, E）</text>
+  <text x="664" y="123" font-size="9.8" fill="#526778">→ 按 P* 软边缘裁切，削掉灰色外圈毛边</text>
+  <rect x="896" y="102" width="38" height="18" rx="9" fill="#d9eaf7"/>
+  <text x="915" y="114.5" text-anchor="middle" font-size="9.8" font-weight="700" fill="#1f639b">修边</text>
+
+  <rect x="604" y="135" width="336" height="38" rx="5" fill="#fdf8f0" stroke="#ebd7bc" stroke-width="1"/>
+  <rect x="612" y="141" width="44" height="26" rx="3" fill="#ffffff" stroke="#e2c9a6"/>
+  <text x="634" y="160" text-anchor="middle" font-size="16" font-weight="800" fill="#c47218">特</text>
+  <text x="664" y="151" font-size="10.8" font-weight="600" fill="#9c5810">② 未重叠 · 合理字符块（如 特, 惠）</text>
+  <text x="664" y="166" font-size="9.8" fill="#526778">→ 不贴框边且大小接近单字，原样兜底保留</text>
+  <rect x="896" y="145" width="38" height="18" rx="9" fill="#f7e6ce"/>
+  <text x="915" y="157.5" text-anchor="middle" font-size="9.8" font-weight="700" fill="#9c5810">保留</text>
+
+  <rect x="604" y="178" width="336" height="38" rx="5" fill="#faf6f6" stroke="#ead8d7" stroke-width="1"/>
+  <rect x="612" y="184" width="44" height="26" rx="3" fill="#ffffff" stroke="#dfd0cf"/>
+  <path d="M 642,191 H 656 V 203 H 642 Q 638,197 642,191 Z" fill="#7c8f9e"/>
+  <line x1="656" y1="184" x2="656" y2="210" stroke="#b3453f" stroke-width="2"/>
+  <text x="664" y="194" font-size="10.8" font-weight="600" fill="#8f3b36">③ 未重叠 · 接触框边</text>
+  <text x="664" y="209" font-size="9.8" fill="#6b7e8e">→ 判为框边切入的背景饰条伪影</text>
+  <rect x="896" y="188" width="38" height="18" rx="9" fill="#f4e2e1"/>
+  <text x="915" y="200.5" text-anchor="middle" font-size="9.8" font-weight="700" fill="#9c3d38">剔除 ✗</text>
+
+  <rect x="604" y="221" width="336" height="38" rx="5" fill="#faf6f6" stroke="#ead8d7" stroke-width="1"/>
+  <rect x="612" y="227" width="44" height="26" rx="3" fill="#ffffff" stroke="#dfd0cf"/>
+  <rect x="616" y="234" width="36" height="12" rx="3" fill="#7c8f9e"/>
+  <text x="664" y="237" font-size="10.8" font-weight="600" fill="#8f3b36">③ 未重叠 · 面积 &gt; 2× 单字中位面积</text>
+  <text x="664" y="252" font-size="9.8" fill="#6b7e8e">→ 远大于单个已认出字符，判为非字色斑</text>
+  <rect x="896" y="231" width="38" height="18" rx="9" fill="#f4e2e1"/>
+  <text x="915" y="243.5" text-anchor="middle" font-size="9.8" font-weight="700" fill="#9c3d38">剔除 ✗</text>
+
+  <line x1="772" y1="266" x2="772" y2="280" stroke="#6c8294" stroke-width="1.4" marker-end="url(#ar3)"/>
+
+  <rect x="596" y="284" width="352" height="130" rx="7" fill="#ffffff" stroke="#b3dec7" stroke-width="1.3"/>
+  <text x="772" y="303" text-anchor="middle" font-size="11.4" font-weight="600" fill="#1d5b3f">
+    教师掩码 <tspan font-family="Georgia, 'Times New Roman', serif" font-style="italic">M</tspan><tspan dy="2" font-size="8.5" font-family="Georgia, 'Times New Roman', serif" font-style="italic">T</tspan><tspan dy="-2"> = 修边块 ∪ 兜底漏字 ∪ 参考前景 </tspan><tspan font-family="Georgia, 'Times New Roman', serif" font-style="italic">Q</tspan><tspan dy="-3" font-size="8.5">*</tspan>
+  </text>
+
+  <g transform="translate(649, 314)">
+    <rect x="0" y="0" width="246" height="60" rx="4" fill="#f7fbf9" stroke="#a6d6be" stroke-width="1.3"/>
+    <text x="28" y="38" text-anchor="middle" font-size="22" font-weight="800" fill="#c47218">特</text>
+    <text x="54" y="38" text-anchor="middle" font-size="22" font-weight="800" fill="#c47218">惠</text>
+    <text x="88" y="39" text-anchor="middle" font-size="25" font-weight="800" fill="#1f639b">S</text>
+    <text x="109" y="39" text-anchor="middle" font-size="25" font-weight="800" fill="#1f639b">A</text>
+    <text x="129" y="39" text-anchor="middle" font-size="25" font-weight="800" fill="#1f639b">L</text>
+    <text x="149" y="39" text-anchor="middle" font-size="25" font-weight="800" fill="#1f639b">E</text>
+    <g transform="translate(182, 12)" font-size="9.3">
+      <rect x="0" y="0" width="8" height="8" rx="1.5" fill="#1f639b"/>
+      <text x="11" y="7.5" fill="#3b5469">修边</text>
+      <rect x="0" y="15" width="8" height="8" rx="1.5" fill="#c47218"/>
+      <text x="11" y="22.5" fill="#7c4a12">兜底</text>
+      <text x="0" y="38" fill="#7a8c9b" font-size="8.7">伪影清零</text>
+    </g>
+  </g>
+  <text x="772" y="391" text-anchor="middle" font-size="9.9" fill="#526778">并回 Q* 补齐因反光/渐变被颜色过滤漏掉的细笔画，</text>
+  <text x="772" y="405" text-anchor="middle" font-size="9.9" fill="#526778">最终兼得英文锐利边缘与中文完整召回，伪影全部清除</text>
+</g>
+</svg>
