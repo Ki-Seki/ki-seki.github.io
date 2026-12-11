@@ -16,26 +16,30 @@ glyphpeel的训练，推理，评测代码，模型，教师流水线生产出�
 
 ## 引言
 
-近年来，以 Ideogram 4 [^ideogram_4]、MOSS-Image [^mosi_moss]、Reve 2.1 [^reve_2] 与 Canva Craft [^canva_craft] 为代表的文生图模型在图像内文字渲染上取得了显著进展。但从生成机理来看，把高度结构化、遵循严格几何与字形规律的文字，与非结构化的光影、材质和背景强行揉进同一个“从纯噪声出发”的扩散过程里，既低效又难以精确编辑。一条更自然的演进路径是解耦可结构化生成的部分与扩散生成的部分——先把文字图层从图像中干净地剥离出来，让文字交由结构化渲染或参数化排版控制，而让扩散模型的起点从纯噪声改为从文字图层出发，或专注补全非文字画面  [^yang_glyphcontrol] [^chen_textdiffuser] [^qu_igd]。
+文字笔画分割（Text Stroke Segmentation）旨在输入任意图像后，逐像素分出属于文字笔画的前景，同时严格排除字与字之间、笔画空隙里的背景。这项底层能力直接支撑多类视觉编辑与内容生成应用：
 
-要让这一范式真正跑通，第一步卡在数据上：我们需要为海量真实图像与平面设计图构建大规模、逐像素精准的文字图层监督。这项底层任务正是文字笔画分割（Text Stroke Segmentation）——输入任意图像，逐像素分出属于文字笔画的前景，同时严格排除字与字之间、笔画空隙里的背景。图层解耦与设计编辑场景对笔画分割的要求苛刻：边缘必须逐像素对齐（偏移或涂出背景都会破坏图层贴合），召回必须完整（哪怕漏掉一个小词，剥离后的背景图层里就会残留显眼的脏字）。
+- **文字擦除与多语言视觉本地化：** 在电商详情页翻译、海报换语种和广告去字中，若仅用粗词框掩码擦除，字缝里的大片底纹与渐变会被一并抹坏重画；只有逐像素对齐的笔画掩码，才能只修补字迹本身、完整保留背景纹理 [^xu_textseg] [^yu_eaformer] [^zhang_context]。
+- **栅格设计稿可编辑化与文字特效编辑：** 将成品海报或 AI 生成图中的文字从底图干净剥离为独立图层，即可直接对文字改色、加描边阴影、替换字体或局部重排 [^xie_was]。
+- **图文解耦与可控文生图数据构建：** 近年来，Ideogram 4 [^ideogram_4]、MOSS-Image [^mosi_moss]、Reve 2.1 [^reve_2] 与 Canva Craft [^canva_craft] 等文生图模型在图像内文字渲染上进展显著，但把遵循严格几何与字形规律的文字和非结构化的光影材质揉进同一个“从纯噪声出发”的扩散过程，既低效又难以精确编辑。更自然的路径是将文字交由结构化渲染或参数化排版控制，让扩散模型从文字图层出发或专注补全非文字画面 [^yang_glyphcontrol] [^chen_textdiffuser] [^qu_igd]，而跑通这一范式的第一步正是为海量真实图像与平面设计图构建逐像素精准的文字图层监督。
+
+无论是设计编辑、擦除本地化还是图文解耦，对笔画分割的要求都极为苛刻：边缘必须逐像素对齐（偏移或涂出背景都会破坏图层贴合与纹理保真），召回必须完整（哪怕漏掉一个小词，剥离后的背景图层里就会残留显眼的脏字）。
 
 然而目前三类主流路线无一能担此重任：
 
-- **专用文字分割模型困在单一英文场景域里。** 主流模型（如 Hi-SAM [^ye_hisam]、ST-SAM [^wei_stsam]、UPOCR [^peng_upocr]、ConTextV [^zhang_context]）大多在单一英文场景文字集上监督训练，离开主场便断崖式滑坡：在 HierText [^long_hiertext] 上高达 89.0 fgIoU 的 Hi-SAM-L 滑窗版，换到多语言场景集 MLT-S [^bonechi_mlts] 便跌至 44.5；在艺术字集 WAS-R [^xie_was] 上拿到 84.6 的 Hi-SAM-H（TextSeg 版），到了 HierText 跌至 52.1、漏词率飙升至 73.6%，在多语言设计图集 MLD-TS 上更漏掉 70.2% 的词——平均每十个词丢七个。
+- **专用文字分割模型困在英文场景域里。** 主流模型（如 Hi-SAM [^ye_hisam]、ST-SAM [^wei_stsam]、UPOCR [^peng_upocr]、ConTextV [^zhang_context]）大多只在有限的英文场景文字集上监督训练，离开主场便断崖式滑坡：在 HierText [^long_hiertext] 上高达 89.0 fgIoU 的 Hi-SAM-L 滑窗版，换到多语言场景集 MLT-S [^bonechi_mlts] 便跌至 44.5；在艺术字集 WAS-R [^xie_was] 上拿到 84.6 的 Hi-SAM-H（TextSeg 版），到了 HierText 跌至 52.1、漏词率飙升至 73.6%，在多语言设计图集 MLD-TS 上更漏掉 70.2% 的词——平均每十个词丢七个。
 - **通用视觉分割与抠图模型难以兼顾语义找字与笔画精度。** 以文字概念提示 SAM 3 [^carion_sam3]，8 集平均 fgIoU 仅 44.4、漏词率 39.0%，在密集文档上漏词率高达 81.5%，即便命中也常把整片词框糊在一起。而专攻精细边缘的图像抠图模型（如 SDMatte [^huang_sdmatte]、DiffMatte [^hu_diffmatte]、RenderMatte [^ren_rendermatte]）本身缺乏文字笔画先验，无框时只认显著物体，即便给定文字框或拿来给已有掩码修边，仍大量漏掉小字并抹去细笔画。
-- **前沿生成式图像模型在“重画”而非“描摹”。** 这类模型并非针对像素对齐的掩码输出训练；我们在 200 张跨领域固定测试子集上实测 GPT-Image 2.6 与 Gemini Nano Banana 2.1 等前沿图像编辑旗舰，最强仅得 65.3 fgIoU，输出普遍存在字形移位、局部重排。
+- **前沿生成式图像模型在精度、效率与可控性上仍存瓶颈。** 在 200 张跨领域固定测试子集上，前代旗舰 GPT-Image 2.6 与 Gemini Nano Banana 2.1 普遍存在字形移位与重画，最强仅得 65.3 fgIoU；最新发布的 Gemini Nano Banana 3 [^google_nb3] 在黑白掩码提示下跃升至 80.8 fgIoU，但在密集小字上仍存在像素漂移（HierText 落后 GlyphPeel 15.7 分），其原生透明抠图模式更易触发贴纸式居中缩放与粗描边粘连（仅 62.8 fgIoU），且单图耗时 24.3 秒（慢 160 倍）、单价约 $0.066 并存在内容拦截，难以替代轻量级专用分割模型。
 
-上述路线各有局限，症结指向同一处：大规模、跨领域、多语言笔画级监督的结构性缺失。然而逐像素手工描摹笔画成本高昂，导致公开训练集规模小、也缺少英文以外语种的标注；看似可行的“用渲染器合成多语言数据”训练出的模型也无法泛化到真实图片文字分割。
+上述路线各有局限，症结指向同一处：大规模、跨领域、多语言笔画级监督的结构性缺失。然而逐像素手工描摹笔画成本高昂，导致公开训练集规模小、也缺少英文以外语种的标注。
 
-转机恰好来自触发这项研究的源头——现代文生图的数据基础设施本身。为了训练精准的文字渲染与布局控制能力，Ideogram 4 [^ideogram_4]、MOSS-Image [^mosi_moss]、Reve 2.1 [^reve_2]、Canva Craft [^canva_craft] 等新一代图像生成模型通常会做精准的区域级文字框标注。也就是说，逐像素笔画真值虽贵如黄金，文字框在今天的多模态训练数据中却是现成的廉价副产品。更关键的是，我们发现一旦被文字框限定了空间范围，框内天然存在一对高度互补的廉价先验：无监督的局部色彩先验完全不挑语种、字体与领域，在框内几乎不会整词漏字，只是容易混入复杂背景纹理；而预训练的分割专家先验笔画边缘锐利，却受限于训练域、跨语言大面积漏字，且在框外极易把色块、箭头等平面装饰误当成文字。
+转机恰好来自现代文生图的数据基础设施本身。为了训练精准的文字渲染与布局控制能力，Ideogram 4 [^ideogram_4]、MOSS-Image [^mosi_moss]、Reve 2.1 [^reve_2]、Canva Craft [^canva_craft] 等新一代图像生成模型通常会做精准的区域级文字框标注。也就是说，逐像素笔画真值虽贵如黄金，文字框在今天的多模态训练数据中却是现成的廉价副产品。更关键的是，我们发现一旦被文字框限定了空间范围，框内天然存在一对高度互补的廉价先验：无监督的局部色彩先验完全不挑语种、字体与领域，在框内几乎不会整词漏字，只是容易混入复杂背景纹理；而预训练的分割专家先验笔画边缘锐利，却受限于训练域、跨语言大面积漏字，且在框外极易把色块、箭头等平面装饰误当成文字。
 
 基于这一观察，我们提出了 GlyphPeel，用自动生成的笔画伪标签在 BiRefNet-V2 [^zheng_birefnet_v2] 上训练出跨领域通用文字笔画分割模型。
 
 本文的核心贡献如下：
 
 1. **弱监督笔画伪标签生成流程。** 无需新增人工笔画标注，先定位文字框，再在框内结合颜色聚类与预训练分割模型互补提取笔画，并通过「忽略」类隔离漏框与冲突噪声，将普通图片批量转化为高召回、低噪声的像素级训练标签。
-2. **跨领域通用文字笔画分割模型 GlyphPeel。** 仅凭 8 万张图片的弱监督信号训练，主版本 GlyphPeel 在 8 个全量测试集（5,897 张图）上单次前向（0.15 秒/张）即取得 **82.0 fgIoU**、**88.4 F-score** 与 **5.0% 漏词率**，35M 轻量版 GlyphPeel-Lite 亦达 **78.9 fgIoU**（0.096 秒/张），全面领先所有已开源模型并反超多模型教师流水线。
+2. **跨领域通用文字笔画分割模型 GlyphPeel。** 仅凭 8 万张图片的弱监督信号训练，主版本 GlyphPeel 在 8 个全量测试集（5,897 张图）上单次前向（0.15 秒/张）即取得 **82.0 fgIoU**、**88.4 F-score** 与 **5.0% 漏词率**，35M 轻量版 GlyphPeel-Lite 亦达 **78.9 fgIoU**（0.10 秒/张），全面领先所有已开源模型并反超多模型教师流水线。
 3. **开源多语言基准与统一评测套件。** 我们统一了 8 个测试集与对应验证集（共 7,421 张图）的数据格式与计分协议，构建了覆盖中、日、韩、阿拉伯、天城五种文字体系的多语言设计图精标基准 MLD-TS 与逐像素对齐补标的 Crello [^yamaguchi_canvasvae] 模板集，并将开源统一评测代码及可公开分发的数据与标注。
 
 ## 方法
@@ -54,7 +58,7 @@ caption="图 1：GlyphPeel 三阶段离线造数训练与纯原图推理流程�
 
 在整张图上直接找笔画，模型必须同时判断两件事：哪里有字，字的边缘在哪。先把字框出来，这两件事就解耦了。文字框有两个直接好处：框内通常只剩字和它的底色，分割退化成一个局部的前背景分离问题；框外最容易引起误报的色块、箭头和装饰图标，一开始就被挡在了外面。
 
-相比逐像素描笔画，获取文字框要廉价得多。视觉语言模型（VLM），比如 Gemini 3.5 Flash [^google_gemini35] 已经能在多语言、复杂排版的图片上稳定且准确框出所有文字区域，如图 1 中的阶段一中的文字框所示。我们在约 20 万张由 Gemini 标注文字框的通用领域图像上微调了 Qwen3.5-2B [^qwen_3_5]，得到一个专职定位的轻量模型 Qwen3.5-2B-Box：输入整张图，输出所有文字区域的坐标。它超过许多参数量更大的 VLM，并且延迟极低，如图 2 所示。
+相比逐像素描笔画，获取文字框要廉价得多。视觉语言模型（VLM），比如 Gemini 3.5 Flash [^google_gemini35] 已经能在多语言、复杂排版的图片上稳定且准确框出所有文字区域，如图 1 阶段一的文字框所示。我们在约 20 万张由 Gemini 标注文字框的通用领域图像上微调了 Qwen3.5-2B [^qwen_3_5]，得到一个专职定位的轻量模型 Qwen3.5-2B-Box：输入整张图，输出所有文字区域的坐标。它超过许多参数量更大的 VLM，并且延迟极低，如图 2 所示。
 
 {{< media
 src="assets/box-locator-bars.svg"
@@ -133,7 +137,7 @@ caption="图 5：第二阶段单个真实文字框内的颜色聚类、双参考
 
 ### Pseudo-Label Training
 
-前两阶段拼起来是一条非常精准的text stroke seg流水线。为了提高 seg 的速度，我们用这个流水线给 8 万张图片造伪标签，再用这批伪标签训练了我们的 GlyphPeel 学生模型。
+前两阶段拼起来是一条高精度的文字笔画分割流水线。为了大幅降低在线推理延迟，我们用这个流水线给 8 万张图片造伪标签，再用这批伪标签训练了我们的 GlyphPeel 学生模型。
 
 流水线的输出不能原样当成二值标签去训，因为它会出两种错：定位漏框时，框外的真字会被误当成背景惩罚；个别框内底纹太复杂时，提取结果可能全空、涂满整框，或在复杂底纹上画出大片误报。直接把这些错标签喂给学生，反而会教坏模型。好在这两类错大多可以事先识别，我们在训练标签 $Y \in \{0, 1, 255\}^{H \times W}$ 中引入第三类「忽略」（$255$，训练时不计入损失），逐区域规则如图 6 所示：
 
@@ -197,11 +201,11 @@ $$
 
 - **Hi-SAM [^ye_hisam]：** 放出的四个权重，即 SAM-TS-H 分别在 TextSeg、HierText、Total-Text 上训练的三个版本，和在 HierText 上训练、按滑窗推理的 SAM-TS-L。
 - **ST-SAM [^wei_stsam]：** 作者只放出了 ViT-B 的权重，我们用 TextSeg 版。FST 上另加作者在 FST 训练集上训练的版本，作为见过这个领域的参照。
-- **ConTextV [^zhang_context]：** 基于视觉上下文学习，把文字去除和文字分割放在一个模型里做。
+- **ConTextV [^zhang_context]：** ConText 论文中在四套英文场景文字集（HierText、TextSeg、Total-Text、SCUT-EnsText）联合训练的强化版本，基于视觉上下文学习统一做文字去除与文字分割。
 - **UPOCR [^peng_upocr]：** 统一的像素级 OCR 模型，用它的文字分割任务，按滑窗推理。
 - **SAM 3 [^carion_sam3]：** 用文字概念作提示词，提示词和置信度阈值都在验证集上选。
 
-多模型组合（如将两个 Hi-SAM 版本的概率图逐像素取最大）与我们的教师流水线不混入主对比，而在后文的参照分析中单独讨论，以便考察蒸馏保真度以及精度与耗时的权衡。此外，我们在 8 个测试集各随机抽取 25 张构成的 200 张固定子集上，单独评测了四款前沿生成式图像编辑旗舰（GPT-Image 2.6 Sunburst/Flare、Gemini Nano Banana 2.1、Gemini 3 Pro Image，结果见附录）。没有放出权重的方法，比如 WASNet [^xie_was]、EAFormer [^yu_eaformer] 和 TexRNet [^xu_textseg]（权重链接已失效），只在测试集划分和我们一致时，引用它们论文里的 fgIoU；F-score 各家算法不一致，不引用。
+多模型组合（如将两个 Hi-SAM 版本的概率图逐像素取最大）与我们的教师流水线不混入主对比，而在后文的参照分析中单独讨论，以便考察蒸馏保真度以及精度与耗时的权衡。此外，我们在 8 个测试集各随机抽取 25 张构成的 200 张固定子集上，单独评测了包括 Gemini 和 GPT 的前沿生成式图像编辑旗舰，结果见附录。没有放出权重的方法，比如 WASNet [^xie_was]、EAFormer [^yu_eaformer] 和 TexRNet [^xu_textseg]（权重链接已失效），只在测试集划分和我们一致时，引用它们论文里的 fgIoU；F-score 各家算法不一致，不引用。
 
 ## 结果
 
@@ -299,15 +303,17 @@ Output: 框内教师笔画掩码 M_T ⊆ B
 
 ### 单域微调与跨领域泛化
 
-（文字分析待写；以下全部使用相同 BiRefNet-V2 DINOv3-L 架构，四组单域从头训与微调正在评测中）
+（文字分析待写）
 
 | 模型（相同 BiRefNet-V2 架构） | 初始化起点 | HierText | WAS-R | MLD-TS（漏词率） | 8 集平均 fgIoU | 8 集平均 F | 8 集平均漏词率 |
 |---|---|---:|---:|---:|---:|---:|---:|
-| **GlyphPeel**（8 万张伪标签） | DIS5K | 85.8 | 85.5 | 88.5（5.8%） | 82.0 | 88.4 | 5.0% |
-| 单域从头训（HierText） | DIS5K | *待填* | *待填* | *待填* | *待填* | *待填* | *待填* |
-| GlyphPeel 微调（HierText） | GlyphPeel | *待填* | *待填* | *待填* | *待填* | *待填* | *待填* |
-| 单域从头训（WAS-R） | DIS5K | *待填* | *待填* | *待填* | *待填* | *待填* | *待填* |
-| GlyphPeel 微调（WAS-R） | GlyphPeel | *待填* | *待填* | *待填* | *待填* | *待填* | *待填* |
+| **GlyphPeel**（8 万张伪标签） | DIS5K | 85.8 | 85.5 | 88.5（5.8%） | **82.0** | 88.4 | 5.0% |
+| 单域从头训（HierText） | DIS5K | 84.9 | 83.1 | 82.8（7.5%） | 79.5 | 87.1 | 5.6% |
+| GlyphPeel 微调（HierText） | GlyphPeel | **86.0** | 85.8 | **88.8（5.1%）** | **82.0** | **88.5** | **4.1%** |
+| 单域从头训（WAS-R） | DIS5K | 77.6 | 87.3 | 67.4（48.4%） | 72.8 | 78.3 | 23.3% |
+| GlyphPeel 微调（WAS-R） | GlyphPeel | 82.8 | **87.6** | 84.5（18.6%） | 80.8 | 86.8 | 10.9% |
+
+> 注：四组单域实验均采用与 GlyphPeel 相同的 BiRefNet-V2（DINOv3-L）架构，训 4,000 步（batch size 8，按对应验证集选检查点）。相对 GlyphPeel 的 paired bootstrap 95% CI：HierText 从头训 `−2.49 [−3.42, −1.72]` fgIoU；WAS-R 从头训 `−9.17 [−10.49, −8.03]`；GlyphPeel 微调 WAS-R `−1.20 [−1.61, −0.81]`（漏词率 `+5.93%`）；GlyphPeel 轻度微调 HierText（第 1,000 步）`+0.07 [−0.06, +0.21]` fgIoU、漏词率显著下降 `−0.92 [−1.18, −0.67]` 个百分点且跨领域未发生遗忘。
 
 ### 消融实验
 
@@ -320,12 +326,12 @@ caption="图 9：跳过文字框与「忽略」类、直接拿两版 Hi-SAM 概�
 
 | 训练设置（统一 BiRefNet-V2，24k 步） | 8 集平均 fgIoU | 8 集平均 F | 8 集平均漏词率 | HierText | Crello | MLD-TS |
 |---|---:|---:|---:|---:|---:|---:|
-| 2 万张 · 三阶段伪标签 | *待填* | *待填* | *待填* | *待填* | *待填* | *待填* |
+| 2 万张 · 三阶段伪标签 | **82.0** | **88.4** | **5.0%** | 85.2 | **94.0** | 88.1 |
 | 8 万张 · Hi-SAM 两版取最大（无框、无忽略） | 79.8 | 87.0 | 6.0% | 83.3 | 90.8 | 82.3 |
 | 8 万张 · 三阶段伪标签（**GlyphPeel-Lite**，35M） | 78.9 | 86.4 | 6.3% | 82.7 | 90.4 | 83.9 |
-| 8 万张 · 三阶段伪标签（**GlyphPeel**，0.3B） | **82.0** | **88.4** | **5.0%** | **85.8** | **93.9** | **88.5** |
+| 8 万张 · 三阶段伪标签（**GlyphPeel**，0.3B） | **82.0** | **88.4** | **5.0%** | **85.8** | 93.9 | **88.5** |
 
-> 注：在相同 8 万张图与 24k 步配方下，三阶段伪标签相比直接蒸馏两版 Hi-SAM 概率图取最大（无框、无忽略）显著提升 $+2.15\,[+1.85, +2.49]$ fgIoU（paired bootstrap 95% CI）、漏词率降低 1.0 个百分点，且增益全部来自像素查准率（$+2.73$，查全率持平）。BiRefNet-V2 初始化权重按全部 8 个完整验证集选定 `DIS5K`（验证集 81.4，同配方下 `HRSOD` 为 81.0、`COD` 为 80.8）；三者在 8 个全量测试集上均落在 81.2–82.0 之间（`HRSOD` 81.4、`COD` 81.2，差值不超过 0.8 fgIoU），表明结果对初始化权重不敏感且不依赖任何设计图预训练。
+> 注：在相同 8 万张图与 24k 步配方下，三阶段伪标签相比直接蒸馏两版 Hi-SAM 概率图取最大（无框、无忽略）显著提升 $+2.15\,[+1.85, +2.49]$ fgIoU（paired bootstrap 95% CI）、漏词率降低 1.0 个百分点，且增益全部来自像素查准率（$+2.73$，查全率持平）；而仅 2 万张三阶段伪标签即可在相同步数下达到 81.95 fgIoU（相对 8 万张 `−0.05 [−0.22, +0.15]`），说明在强 DINOv3 骨干下**伪标签质量远比单纯堆量关键**（8 万张仅在 HierText `+0.6` 与 MLD-TS `+0.4` 上略有边际优势）。BiRefNet-V2 初始化权重按全部 8 个完整验证集选定 `DIS5K`（验证集 81.4，同配方下 `HRSOD` 为 81.0、`COD` 为 80.8）；三者在 8 个全量测试集上均落在 81.2–82.0 之间（`HRSOD` 81.4、`COD` 81.2，差值不超过 0.8 fgIoU），表明结果对初始化权重不敏感且不依赖任何设计图预训练。
 
 ### 前沿生成式图像模型（200 张固定测试子集，8 集各 25 张）
 
@@ -333,12 +339,16 @@ caption="图 9：跳过文字框与「忽略」类、直接拿两版 Hi-SAM 概�
 
 | 模型 | 有效图数 | 平均 fgIoU | 平均 F | 平均漏词率 | MLD-TS fgIoU | 相对 GlyphPeel [95% CI] |
 |---|---:|---:|---:|---:|---:|---|
-| **GlyphPeel** | 200 | **83.6** | **88.3** | **3.6%** | **91.9** | — |
-| GlyphPeel-Lite | 200 | 82.3 | 86.9 | 5.2% | 91.4 | −1.3 [−2.4, +0.2] |
-| GPT-Image 2.6 Sunburst | 198 | 66.2 | 71.2 | 7.3% | 65.3 | −17.9 [−21.4, −14.8] |
-| Gemini Nano Banana 2.1 | 200 | 62.6 | 74.6 | 5.6% | 50.8 | −20.9 [−25.1, −16.7] |
-| GPT-Image 2.6 Flare | 197 | 41.0 | 50.5 | 24.7% | 36.0 | −42.7 [−47.0, −38.3] |
-| Gemini 3 Pro Image | 198 | 16.6 | 44.6 | 14.8% | 12.6 | −65.5 [−70.4, −60.7] |
+| **GlyphPeel**（0.15 秒/张） | 200 | **83.6** | **88.3** | 3.6% | **91.9** | — |
+| GlyphPeel-Lite（0.10 秒/张） | 200 | 82.3 | 86.9 | 5.2% | 91.4 | −1.3 [−2.4, +0.1] |
+| Gemini Nano Banana 3（黑白掩码，24.3 秒/张） | 198 | 80.8 | 87.0 | **2.4%** | 88.5 | −2.5 [−4.3, +0.0] |
+| GPT-Image 2.6 Sunburst | 198 | 65.3 | 70.5 | 7.7% | 63.2 | −18.6 [−22.6, −15.3] |
+| Gemini Nano Banana 3（原生透明抠图，27.8 秒/张） | 199 | 62.8 | 78.7 | 12.4% | 58.5 | −19.6 [−26.4, −12.4] |
+| Gemini Nano Banana 2.1 | 200 | 62.5 | 74.6 | 5.6% | 50.8 | −20.9 [−25.3, −16.8] |
+| GPT-Image 2.6 Flare | 197 | 40.4 | 49.6 | 25.4% | 35.1 | −43.2 [−47.5, −38.6] |
+| Gemini 3 Pro Image | 198 | 16.6 | 44.1 | 15.2% | 12.6 | −65.9 [−70.5, −60.8] |
+
+> 注：所有模型统一在全部 200 张图上计分，因内容安全或版权复述拦截（如 `RECITATION`）未能出图的样本按空掩码计；若仅在各模型有效出图子集上计分，Gemini Nano Banana 3（黑白掩码）为 81.0 fgIoU / 87.9 F / 1.6% 漏词率，GPT-Image 2.6 Sunburst 为 66.2 fgIoU，Gemini Nano Banana 3（原生透明抠图）为 64.6 fgIoU。Nano Banana 3 均以 2K 分辨率调用（平均约 `$0.066`/张）；其黑白掩码模式在艺术字标题（TextLogo3K 90.6 vs GlyphPeel 84.8）表现突出，但在密集小字上明显落后（HierText 71.1 vs 86.8），而原生透明抠图模式（`background="TRANSPARENT"`）易将孤立文字按贴纸素材居中放大并保留粗白描边，导致坐标错位。
 
 ### 全量基准标注审计
 
@@ -365,13 +375,15 @@ caption="图 9：跳过文字框与「忽略」类、直接拿两版 Hi-SAM 概�
 
 [^canva_craft]: **Canva Research.** *Introducing Canva Craft*. 2026, https://www.canva.com/newsroom/news/canva-craft/.
 
-[^carion_sam3]: **Carion, Nicolas, et al.** *SAM 3: Segment Anything with Concepts*. 2025. *arXiv*, https://arxiv.org/abs/2511.16719.
+[^carion_sam3]: **Carion, Nicolas, et al.** *SAM 3: Segment Anything with Concepts*. 2026. *ICLR*, https://proceedings.iclr.cc/paper_files/paper/2026/hash/e0982cbc81401df3430ee1ff780dc7a2-Abstract-Conference.html.
 
 [^chen_textdiffuser]: **Chen, Jingye, et al.** *TextDiffuser: Diffusion Models as Text Painters*. 2023. *NeurIPS*, https://arxiv.org/abs/2305.10855.
 
 [^chng_totaltext]: **Ch'ng, Chee Kheng, and Chee Seng Chan.** *Total-Text: A Comprehensive Dataset for Scene Text Detection and Recognition*. 2017. *ICDAR*, https://arxiv.org/abs/1710.10400.
 
 [^google_gemini35]: **Google DeepMind.** *Gemini 3.5: frontier intelligence with action*. 2026, https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-3-5/.
+
+[^google_nb3]: **Google DeepMind.** *Nano Banana 3 brings precise creative control to your images*. 2026, https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/.
 
 [^hu_diffmatte]: **Hu, Yihan, et al.** *Diffusion for Natural Image Matting*. 2024. *ECCV*, https://arxiv.org/abs/2312.05915.
 
@@ -387,9 +399,9 @@ caption="图 9：跳过文字框与「忽略」类、直接拿两版 Hi-SAM 概�
 
 [^nayef_mlt17]: **Nayef, Nibal, et al.** *ICDAR2017 Robust Reading Challenge on Multi-Lingual Scene Text Detection and Script Identification – RRC-MLT*. 2017. *ICDAR*, https://rrc.cvc.uab.es/?ch=8.
 
-[^peng_upocr]: **Peng, Dezhi, et al.** *UPOCR: Towards Unified Pixel-Level OCR Interface*. 2024. *ICML*, https://arxiv.org/abs/2312.02694.
+[^peng_upocr]: **Peng, Dezhi, et al.** *UPOCR: Towards Unified Pixel-Level OCR Interface*. 2024. *ICML*, https://proceedings.mlr.press/v235/peng24e.html.
 
-[^qu_igd]: **Qu, Yadong, et al.** *IGD: Instructional Graphic Design with Multimodal Layer Generation*. 2025. *arXiv*, https://arxiv.org/abs/2507.09910.
+[^qu_igd]: **Qu, Yadong, et al.** *IGD: Instructional Graphic Design with Multimodal Layer Generation*. 2025. *ICCV*, https://openaccess.thecvf.com/content/ICCV2025/html/Qu_IGD_Instructional_Graphic_Design_with_Multimodal_Layer_Generation_ICCV_2025_paper.html.
 
 [^qwen_3_5]: **Qwen Team.** *Qwen3.5: Towards Native Multimodal Agents*. 2026, https://qwen.ai/blog?id=qwen3.5.
 
@@ -413,6 +425,6 @@ caption="图 9：跳过文字框与「忽略」类、直接拿两版 Hi-SAM 概�
 
 [^yu_eaformer]: **Yu, Haiyang, et al.** *EAFormer: Scene Text Segmentation with Edge-Aware Transformers*. 2024. *ECCV*, https://arxiv.org/abs/2407.17020.
 
-[^zhang_context]: **Zhang, Fei, et al.** *ConText: Driving In-context Learning for Text Removal and Segmentation*. 2025. *ICML*, https://arxiv.org/abs/2506.03799.
+[^zhang_context]: **Zhang, Fei, et al.** *ConText: Driving In-context Learning for Text Removal and Segmentation*. 2025. *ICML*, https://proceedings.mlr.press/v267/zhang25dg.html.
 
 [^zheng_birefnet_v2]: **Zheng, Peng, et al.** *BiRefNet-V2: Rethinking Bilateral Reference for High-Resolution Dichotomous Image Segmentation*. 2026. *arXiv*, https://arxiv.org/abs/2611.11272.
