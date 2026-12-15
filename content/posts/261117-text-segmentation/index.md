@@ -193,7 +193,7 @@ $$
 
 主对比包含 8 个公开发布权重的端到端模型与最新闭源生成式旗舰 Gemini Nano Banana 3，在同样的测试集和规则下由我们统一重跑：
 
-- **Hi-SAM [^ye_hisam]：** 放出的四个权重，即 SAM-TS-H 分别在 TextSeg、HierText、Total-Text 上训练的三个版本，和在 HierText 上训练、按滑窗推理的 SAM-TS-L。
+- **Hi-SAM [^ye_hisam]：** 选用官方专做像素级文字分割的 SAM-TS 系列在各设置下的最强权重——TextSeg、HierText、Total-Text 整图推理均取 ViT-H，HierText 滑窗推理取原论文精度最高的 ViT-L；更小骨干（ViT-B/L）及联合布局分析的多任务层次化 Hi-SAM 变体在原论文像素级分割上均严格弱于上述版本，故不重复列出。
 - **ST-SAM [^wei_stsam]：** 作者只放出了 ViT-B 的权重，我们用 TextSeg 版。FST 上另加作者在 FST 训练集上训练的版本，作为见过这个领域的参照。
 - **ConTextV [^zhang_context]：** ConText 论文中在四套英文场景文字集（HierText、TextSeg、Total-Text、SCUT-EnsText）联合训练的强化版本，基于视觉上下文学习统一做文字去除与文字分割。
 - **UPOCR [^peng_upocr]：** 统一的像素级 OCR 模型，用它的文字分割任务，按滑窗推理。
