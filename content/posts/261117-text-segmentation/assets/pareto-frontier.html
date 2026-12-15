@@ -12,9 +12,9 @@ html,body{margin:0;background:var(--theme);color:var(--content);font-family:-app
 html.embedded,html.embedded body{background:transparent}
 main{margin:0;padding:12px 14px 10px}
 html.embedded main{padding:4px 0 8px}
-.gp-wrap{--ours:#257856;--ours-soft:rgba(37,120,86,.10);--hisam:#2a6fb3;--spec:#7b8896;--gen:#c25b4e;--ref:#c47a22;
+.gp-wrap{--ours:#257856;--ours-soft:rgba(37,120,86,.10);--hisam:#2a6fb3;--spec:#7b8896;--gen:#c25b4e;--closed:#7b52ab;--ref:#c47a22;
   --ink:var(--primary);--ink2:var(--secondary);--grid:var(--border);--base:var(--tertiary);--surf:var(--theme);position:relative}
-:root[data-theme="dark"] .gp-wrap{--ours:#4cb587;--ours-soft:rgba(76,181,135,.13);--hisam:#5fa2e6;--spec:#97a4b2;--gen:#e0786c;--ref:#e39b42}
+:root[data-theme="dark"] .gp-wrap{--ours:#4cb587;--ours-soft:rgba(76,181,135,.13);--hisam:#5fa2e6;--spec:#97a4b2;--gen:#e0786c;--closed:#a884d6;--ref:#e39b42}
 .gp-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;margin:0 0 10px;padding:0 4px}
 .gp-tabs{display:inline-flex;background:var(--border);padding:3px;border-radius:8px;gap:2px}
 .gp-tab{border:0;background:transparent;color:var(--ink2);font:inherit;font-size:13px;font-weight:500;padding:5px 12px;border-radius:6px;cursor:pointer;transition:all .15s}
@@ -66,6 +66,7 @@ html.embedded main{padding:4px 0 8px}
     <span class="gp-leg-item"><svg width="12" height="12"><circle cx="6" cy="6" r="5" fill="var(--ours)"/></svg>GlyphPeel（本文）</span>
     <span class="gp-leg-item"><svg width="12" height="12"><circle cx="6" cy="6" r="4.5" fill="var(--hisam)"/></svg>Hi-SAM</span>
     <span class="gp-leg-item"><svg width="12" height="12"><circle cx="6" cy="6" r="4.5" fill="var(--spec)"/></svg>其他专用模型</span>
+    <span class="gp-leg-item"><svg width="12" height="12"><circle cx="6" cy="6" r="4.5" fill="var(--closed)"/></svg>闭源生成模型</span>
     <span class="gp-leg-item"><svg width="12" height="12"><circle cx="6" cy="6" r="4.5" fill="var(--gen)"/></svg>SAM 3</span>
     <span class="gp-leg-item" id="refLeg" style="display:none"><svg width="12" height="12"><polygon points="6,1 11,6 6,11 1,6" fill="none" stroke="var(--ref)" stroke-width="1.8"/></svg>多模型集成 / 流水线参照</span>
     <span class="gp-leg-item"><svg width="20" height="12"><line x1="1" y1="6" x2="19" y2="6" stroke="var(--ours)" stroke-width="2" stroke-dasharray="4 3"/></svg>帕累托前沿</span>
@@ -80,6 +81,7 @@ html.embedded main{padding:4px 0 8px}
 const DATA = [
   {"n": "GlyphPeel", "fam": "ours", "fg": 82.0, "f": 88.4, "miss": 5.0, "sec": 0.15, "ci": "[80.4, 83.7]", "mld": 88.5, "ours": true, "ref": false, "group": "GlyphPeel（本文）"},
   {"n": "GlyphPeel-Lite", "fam": "ours", "fg": 78.9, "f": 86.4, "miss": 6.3, "sec": 0.10, "ci": "[77.2, 80.7]", "mld": 83.9, "ours": true, "ref": false, "group": "GlyphPeel（本文 · 35M 轻量版）"},
+  {"n": "Nano Banana 3 (闭源)", "fam": "closed", "fg": 77.6, "f": 85.0, "miss": 6.2, "sec": 22.1, "ci": "[75.7, 79.6]", "mld": 81.2, "ours": false, "ref": false, "group": "闭源生成模型（2K 黑白掩码，约 $0.066/张）"},
   {"n": "Hi-SAM-H (HierText)", "fam": "hisam", "fg": 72.9, "f": 82.5, "miss": 10.4, "sec": 0.17, "ci": "[70.9, 75.0]", "mld": 71.3, "ours": false, "ref": false, "group": "Hi-SAM"},
   {"n": "UPOCR", "fam": "spec", "fg": 72.0, "f": 82.8, "miss": 13.3, "sec": 0.46, "ci": "[69.7, 74.2]", "mld": 73.0, "ours": false, "ref": false, "group": "其他专用模型"},
   {"n": "ConTextV", "fam": "spec", "fg": 71.0, "f": 78.5, "miss": 15.1, "sec": 2.34, "ci": "[68.8, 73.4]", "mld": 72.9, "ours": false, "ref": false, "group": "其他专用模型"},
@@ -102,12 +104,13 @@ const PAD = { l: 58, r: 24, t: 18, b: 50 };
 const W = 760, H = 440;
 const PW = W - PAD.l - PAD.r, PH = H - PAD.t - PAD.b;
 
-const colorOf = d => d.ours ? 'var(--ours)' : d.ref ? 'var(--ref)' : d.fam === 'hisam' ? 'var(--hisam)' : d.fam === 'gen' ? 'var(--gen)' : 'var(--spec)';
+const colorOf = d => d.ours ? 'var(--ours)' : d.ref ? 'var(--ref)' : d.fam === 'closed' ? 'var(--closed)' : d.fam === 'hisam' ? 'var(--hisam)' : d.fam === 'gen' ? 'var(--gen)' : 'var(--spec)';
 
 // Custom clean label offsets (dx, dy, anchor) per mode so zero overlaps!
 const OFF_MISS = {
   "GlyphPeel": [12, -8, "start"],
-  "GlyphPeel-Lite": [12, 11, "start"],
+  "GlyphPeel-Lite": [12, -2, "start"],
+  "Nano Banana 3 (闭源)": [11, 11, "start"],
   "Hi-SAM-H (HierText)": [11, -5, "start"],
   "UPOCR": [11, 2, "start"],
   "ConTextV": [11, 15, "start"],
@@ -116,19 +119,24 @@ const OFF_MISS = {
   "ST-SAM-B (TextSeg)": [-11, 13, "end"],
   "Hi-SAM-L 滑窗": [11, 4, "start"],
   "SAM 3": [-11, -4, "end"],
-  "教师流水线": [11, -8, "start"],
-  "Hi-SAM 两版取最大": [11, 18, "start"],
+  "教师流水线": [11, -4, "start"],
+  "Hi-SAM 两版取最大": [-28, 22, "start"],
+};
+const OFF_MISS_REF = {
+  ...OFF_MISS,
+  "GlyphPeel-Lite": [-11, -3, "end"],
 };
 const OFF_SPEED = {
   "GlyphPeel": [12, -4, "start"],
   "GlyphPeel-Lite": [12, 8, "start"],
+  "Nano Banana 3 (闭源)": [-11, 4, "end"],
   "Hi-SAM-H (HierText)": [11, -4, "start"],
   "UPOCR": [11, 4, "start"],
-  "ConTextV": [-11, -8, "end"],
+  "ConTextV": [11, 4, "start"],
   "Hi-SAM-H (TextSeg)": [11, 6, "start"],
   "Hi-SAM-H (Total-Text)": [11, 5, "start"],
-  "ST-SAM-B (TextSeg)": [4, 18, "start"],
-  "Hi-SAM-L 滑窗": [-11, 13, "end"],
+  "ST-SAM-B (TextSeg)": [11, 14, "start"],
+  "Hi-SAM-L 滑窗": [11, 4, "start"],
   "SAM 3": [11, 4, "start"],
   "教师流水线": [-10, -8, "end"],
   "Hi-SAM 两版取最大": [-10, 14, "end"],
@@ -158,11 +166,11 @@ function render() {
     xFmt = v => v + '%';
     xLabel = '8 集平均漏词率（越靠左漏词越少）';
   } else {
-    const lMin = Math.log10(0.07), lMax = Math.log10(4.2);
+    const lMin = Math.log10(0.07), lMax = Math.log10(38);
     xOf = v => PAD.l + (Math.log10(v) - lMin) / (lMax - lMin) * PW;
-    xTicks = [0.1, 0.2, 0.5, 1.0, 2.0, 3.0];
+    xTicks = [0.1, 0.3, 1.0, 3.0, 10, 30];
     xFmt = v => v + 's';
-    xLabel = '单图平均推理耗时，对数轴（RTX PRO 6000 独占，越靠左越快）';
+    xLabel = '单图平均推理耗时，对数轴（越靠左越快；本地模型为 RTX PRO 6000 独占实测）';
   }
 
   // Ideal top-left highlight zone
@@ -206,7 +214,7 @@ function render() {
     svg.appendChild(el('polyline', { class: 'gp-front', points: `${fx},${H - PAD.b} ${fx},${fy} ${W - PAD.r},${fy}` }));
   }
 
-  const offs = mode === 'miss' ? OFF_MISS : OFF_SPEED;
+  const offs = mode === 'miss' ? (withRef ? OFF_MISS_REF : OFF_MISS) : OFF_SPEED;
   // Draw labels then points
   for (const d of pts) {
     const cx = xOf(mode === 'miss' ? d.miss : d.sec);
