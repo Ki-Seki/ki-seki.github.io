@@ -1,5 +1,5 @@
 ---
-date: '2026-12-16T17:10:00+08:00'
+date: '2026-12-16T19:08:25+08:00'
 title: '关于 image-gen 的一些非正式思考'
 author:
   - Elliot Shichao Song
