@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="980" height="444" viewBox="0 0 980 444" role="img" aria-label="分割模型修准：按字色筛噪与连通块逐块合并原理示意图">
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="406" viewBox="0 34 980 406" role="img" aria-label="分割模型修准：按字色筛噪与连通块逐块合并原理示意图">
 <defs>
   <marker id="ar3" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
     <path d="M1,1.3 L8.6,5 L1,8.7" fill="none" stroke="#6c8294" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
@@ -8,14 +8,10 @@
 <rect x="0" y="0" width="980" height="444" fill="#ffffff"/>
 
 <g font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', 'Segoe UI', Arial, sans-serif">
-  <!-- Header -->
-  <rect x="20" y="16" width="5" height="18" rx="2.5" fill="#c47218"/>
-  <text x="33" y="30" font-size="15.5" font-weight="600" fill="#1e3244">分割模型修准 · 筛噪与合并：先按字色去异色干扰，再拆连通块分流修边与兜底</text>
-  <text x="960" y="30" text-anchor="end" font-size="11.3" fill="#6b7e8e">概念示意框（含毛边、漏字、异色星标、大白斑与贴边条）</text>
 
   <!-- ==================== PANEL 1: INPUTS (ORIG + BINARY M_c + Q*) ==================== -->
   <rect x="20" y="48" width="246" height="378" rx="9" fill="#fbfcfd" stroke="#dce4ec" stroke-width="1.2"/>
-  <text x="34" y="71" font-size="13" font-weight="600" fill="#1e3244">① 输入：原图与两份二值掩码</text>
+  <text x="34" y="71" font-size="13" font-weight="600" fill="#1e3244">(a) 输入：原图与两份二值掩码</text>
 
   <text x="38" y="93" font-size="10.5" font-weight="600" fill="#2c4154">框内原图（深蓝底 · 白字 · 异色黄星）</text>
 
@@ -74,7 +70,7 @@
 
   <!-- ==================== PANEL 2: FIRST STEP (M_c -> V & SPLIT CCs) ==================== -->
   <rect x="288" y="48" width="274" height="378" rx="9" fill="#ffffff" stroke="#dce4ec" stroke-width="1.2"/>
-  <text x="302" y="71" font-size="13" font-weight="600" fill="#1e3244">② 按字色去异色（<tspan font-family="Georgia, 'Times New Roman', serif" font-style="italic">M</tspan><tspan dy="2" font-size="9" font-family="Georgia, 'Times New Roman', serif" font-style="italic">c</tspan><tspan dy="-2"> → </tspan><tspan font-family="Georgia, 'Times New Roman', serif" font-style="italic">V</tspan>）</text>
+  <text x="302" y="71" font-size="13" font-weight="600" fill="#1e3244">(b) 按字色去异色（<tspan font-family="Georgia, 'Times New Roman', serif" font-style="italic">M</tspan><tspan dy="2" font-size="9" font-family="Georgia, 'Times New Roman', serif" font-style="italic">c</tspan><tspan dy="-2"> → </tspan><tspan font-family="Georgia, 'Times New Roman', serif" font-style="italic">V</tspan>）</text>
 
   <rect x="300" y="84" width="250" height="168" rx="7" fill="#f9fbfd" stroke="#e1e9f0" stroke-width="1.1"/>
   <text x="310" y="102" font-size="10.2" font-weight="600" fill="#2c4154">用 <tspan font-family="Georgia, 'Times New Roman', serif" font-style="italic">P</tspan><tspan dy="-2" font-size="8">*</tspan><tspan dy="2"> 在原图采样：高置信→字色，框外→底色</tspan></text>
@@ -133,7 +129,7 @@
     <rect x="11" y="43" width="90" height="14" rx="2" fill="none" stroke="#b3453f" stroke-width="1" stroke-dasharray="2.5 1.8"/>
     <rect x="182" y="42" width="28" height="14" rx="1" fill="none" stroke="#b3453f" stroke-width="1" stroke-dasharray="2.5 1.8"/>
   </g>
-  <text x="425" y="374" text-anchor="middle" font-size="10" fill="#247252" font-weight="600">✓ 异色黄星已清除，其余拆成单字/色斑块</text>
+  <text x="425" y="374" text-anchor="middle" font-size="10" fill="#247252" font-weight="600">异色黄星已清除，其余拆成单字/色斑块</text>
   <text x="425" y="390" text-anchor="middle" font-size="9.4" fill="#6b7e8e">虚线框示意每个 8-连通块：每个字母/汉字各成一块，</text>
   <text x="425" y="403" text-anchor="middle" font-size="9.4" fill="#6b7e8e">大白斑面积明显超过单个字符（&gt; 2× 中位面积）</text>
 
@@ -141,7 +137,7 @@
 
   <!-- ==================== PANEL 3: SECOND STEP (CC ROUTING + FINAL M_T) ==================== -->
   <rect x="584" y="48" width="376" height="378" rx="9" fill="#fbfcfd" stroke="#dce4ec" stroke-width="1.2"/>
-  <text x="598" y="71" font-size="13" font-weight="600" fill="#1e3244">③ 逐块分流 → 合并 <tspan font-family="Georgia, 'Times New Roman', serif" font-style="italic">M</tspan><tspan dy="2" font-size="9" font-family="Georgia, 'Times New Roman', serif" font-style="italic">T</tspan></text>
+  <text x="598" y="71" font-size="13" font-weight="600" fill="#1e3244">(c) 逐块分流 → 合并 <tspan font-family="Georgia, 'Times New Roman', serif" font-style="italic">M</tspan><tspan dy="2" font-size="9" font-family="Georgia, 'Times New Roman', serif" font-style="italic">T</tspan></text>
 
   <rect x="596" y="84" width="352" height="182" rx="7" fill="#ffffff" stroke="#e2eaf0" stroke-width="1.1"/>
 
@@ -202,7 +198,6 @@
       <text x="0" y="38" fill="#7a8c9b" font-size="8.7">伪影清零</text>
     </g>
   </g>
-  <text x="772" y="391" text-anchor="middle" font-size="9.9" fill="#526778">并回 Q* 补齐因反光/渐变被颜色过滤漏掉的细笔画，</text>
-  <text x="772" y="405" text-anchor="middle" font-size="9.9" fill="#526778">最终兼得英文锐利边缘与中文完整召回，伪影全部清除</text>
+  <text x="772" y="398" text-anchor="middle" font-size="9.9" fill="#526778">并回 Q* 补齐因反光/渐变被颜色过滤漏掉的细笔画</text>
 </g>
 </svg>

@@ -1,8 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="880" height="493" viewBox="0 0 880 493" role="img" aria-label="11 个文字定位模型框区域精度与单图延迟双栏对比">
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="420" viewBox="0 38 880 420" role="img" aria-label="11 个文字定位模型框区域精度与单图延迟双栏对比">
 <rect x="0" y="0" width="880" height="493" fill="#ffffff"/>
 <g font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', 'Segoe UI', Arial, sans-serif">
-<rect x="20" y="16" width="5" height="18" rx="2.5" fill="#257856"/>
-<text x="33" y="30" font-size="15.5" font-weight="600" fill="#1e3244">文字定位模型框区域精度（含 95% 区间）与单图延迟对比</text>
 <text x="410.0" y="58" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1e3244">框区域 mIoU（越高越好）</text>
 <text x="757.0" y="58" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1e3244">单图中位延迟（越短越快）</text>
 <line x1="210.0" y1="70" x2="210.0" y2="431" stroke="#eaedf0" stroke-width="1"/>
@@ -115,5 +113,4 @@
 <text x="341.4" y="416.2" font-size="11.8" font-weight="500" fill="#9c3f37">50.4</text>
 <rect x="668.0" y="404" width="13.8" height="16" rx="2.5" fill="#95a5b3"/>
 <text x="687.8" y="416.0" font-size="11.4" font-weight="500" fill="#9c3f37">1.25s</text>
-<text x="20" y="481" font-size="11" fill="#687480">注：在 6 种文字系统（en/zh/ja/ko/ar/deva）共 100 张测试图（1,580 框）上评测框区域 mIoU（95% 区间）；延迟为独占 RTX PRO 6000 单图中位耗时。</text>
 </g></svg>

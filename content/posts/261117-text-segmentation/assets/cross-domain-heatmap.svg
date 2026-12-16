@@ -1,9 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="540" viewBox="0 0 1080 540" role="img" aria-label="八个全量测试集上的跨领域性能热力矩阵">
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="474" viewBox="0 36 1080 474" role="img" aria-label="八个全量测试集上的跨领域性能热力矩阵">
 <rect x="0" y="0" width="1080" height="540" fill="#ffffff"/>
 <g font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', 'Segoe UI', Arial, sans-serif">
-<rect x="20" y="16" width="5" height="19" rx="2.5" fill="#2d7a58"/>
-<text x="33" y="31" font-size="16" font-weight="600" fill="#1e3244">跨领域性能热力矩阵（8 个全量测试集 fgIoU 与平均漏词率）</text>
-<text x="1058" y="31" text-anchor="end" font-size="12.5" fill="#62788a">颜色按各列距最优值落差着色：越绿越接近该集最佳，越红偏离越大</text>
 <text x="243.0" y="62" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1e3244">HierText</text>
 <text x="243.0" y="77" text-anchor="middle" font-size="10.8" fill="#7c90a0">1,634</text>
 <text x="321.0" y="62" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1e3244">WAS-R</text>
@@ -258,5 +255,4 @@
 <text x="884.0" y="482.5" text-anchor="middle" font-size="13" font-weight="700" fill="#1a4e37" text-decoration="underline">82.0</text>
 <rect x="932" y="462" width="84" height="32" rx="4" fill="#ceecdc"/>
 <text x="974.0" y="482.5" text-anchor="middle" font-size="12.8" font-weight="700" fill="#1a4e37" text-decoration="underline">5.0%</text>
-<text x="20" y="518" font-size="11.5" fill="#62788a">注：加粗下划线为该列最优值；Nano Banana 3 为 2K 黑白掩码闭源实测（5,724/5,897 有效，173 张拦截按空掩码计，单图 22.1s）。</text>
 </g></svg>
