@@ -23,7 +23,7 @@ Today, diffusion has been reduced to nothing more than a tool for the LLM. JSON-
 So:
 
 - Imagination and style are the job of prompt enhancement, not of diffusion.
-- A strong diffusion renderer is insensitive to online rejection sampling; online RL is not worth its cost either.
+- A strong diffusion renderer is insensitive to rejection sampling; online RL is not worth its cost either.
 
 ## Large Boxes Get Sparser Text, and Models Differ Mostly in Large Boxes and the Background
 
