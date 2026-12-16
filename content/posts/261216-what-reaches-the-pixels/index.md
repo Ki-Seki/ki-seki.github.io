@@ -1,22 +1,24 @@
 ---
 date: '2026-12-16T17:10:00+08:00'
-title: '关于图像生成的 reward model、细节量和锐度指标的一些非正式思考'
+title: '关于 image-gen 的一些非正式思考'
 author:
   - Elliot Shichao Song
-summary: '一些关于 JSON 引导的图像生成、reward model、细节量和锐度的观察和直觉，只有一部分做过实验。'
+summary: 'JSON prompt 引导下，diffusion renderer 只是个抄写员；大框的文字更稀，模型之间的差异也集中在大框和背景；强的模型画得更细，训练图越锐出图越锐；美没有统一标准，Arena 的投票带着人群偏见，美学 reward model 量的主要是对题；一个 9B 的 reward model 就能接近 GPT judge，但直接拿它做 RL 会被钻空子，用高质量的种子图做检索可能更高效。'
 tags:
   - text-to-image
+  - diffusion
+  - json-prompt
+  - training-data
   - reward-model
-  - fine-tuning
   - evaluation
 math: true
 ---
 
 以下是一些观察和非正式的思考，有的做过实验，有的只是直觉。
 
-## Diffusion renderer 是个抄写员：JSON prompt 里写了什么，它就画什么
+## Diffusion renderer 是个抄写员
 
-今天的 diffusion 已经完全沦为 LLM 的一个工具了。当前最火的 JSON 引导生成的方式更是让 diffusion renderer 几乎只负责照搬 JSON prompt 里的内容。
+今天的 diffusion 已经完全沦为 LLM 的一个工具了。当前最火的 JSON 引导生成的方式更是让 diffusion renderer 几乎只负责照搬 JSON prompt 里的内容：JSON prompt 里写了什么，它就画什么。
 
 所以：
 
