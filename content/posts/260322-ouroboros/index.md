@@ -9,6 +9,7 @@ author:
 summary: 'An agentic DOM workspace where an LLM has full read/write/delete privileges over its own source code and visual interface.'
 cover:
     image: "process.png"
+    relative: true
     caption: "The Ouroboros Process (by [Google Gemini](https://gemini.google.com/))"
 tags: ["agent", "ai", "web", "self-modifying", "single-file", "html-application"]
 math: false

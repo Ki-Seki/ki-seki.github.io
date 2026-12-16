@@ -6,6 +6,7 @@ author:
 summary: 'Training a text-to-image model from scratch means finding, inspecting and filtering samples across billions of image–text pairs. Using a retrieval system over 1.4B samples as an example, this post covers data storage and management, distributed embedding extraction, building and querying an IVF-PQ index, and online retrieval and cluster browsing.'
 cover:
   image: "assets/semantic-islands-cover.png"
+  relative: true
   caption: "Semantic islands: retrieving similar samples from a sea of images (generated with [ChatGPT Images](https://chatgpt.com/))"
 tags:
   - text-to-image

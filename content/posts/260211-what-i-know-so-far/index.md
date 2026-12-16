@@ -4,6 +4,7 @@ date: 2026-02-11T17:34:19+08:00
 summary: '关于 AI 和人的一个简单技术人文讨论'
 cover:
     image: "human_and_ai.png"
+    relative: true
     caption: "快速的 AI 时代和温暖的人心（[Google Gemini](https://gemini.google.com/) 生成）"
 tags:
   - ai

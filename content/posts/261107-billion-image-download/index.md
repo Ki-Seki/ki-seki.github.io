@@ -6,6 +6,7 @@ author:
 summary: 'Downloading the originals behind 2.98 billion image URLs in OmniCorpus-CW, I left almost all operations to an AI agent: patrols, rate tuning, creating and deleting machines, incident handling and billing. I only made the decisions. In 79 hours it saved 99.6% of the images, 744 TB, for about $175 in machines.'
 cover:
   image: "assets/billion-image-download-cover.png"
+  relative: true
   caption: "An AI-coordinated image hub (generated with [GPT Image 2.6 Sunburst](https://openai.com/index/introducing-images-2-6/))"
 tags:
   - ai

@@ -4,6 +4,7 @@ title: "Everything is Fleeting: A Roadmap to the Post-Labor AI Economy"
 summary: 'A speculative roadmap of how AI will dismantle the labor market and what comes after.'
 cover:
     image: "decouple.png"
+    relative: true
     caption: "The Great Decoupling (by [Google Gemini](https://gemini.google.com/))"
 tags: ["ai", "economics", "future"]
 math: false

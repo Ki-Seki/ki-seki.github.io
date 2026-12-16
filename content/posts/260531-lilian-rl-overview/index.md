@@ -6,6 +6,7 @@ author:
 summary: "This is a fully annotated guide to Lilian Weng's post A (Long) Peek into Reinforcement Learning."
 cover:
   image: "RL_illustration_new.png"
+  relative: true
   caption: "Reinforcement Learning illustration (by [Google Gemini](https://gemini.google.com/))"
 tags:
   - "reinforcement-learning"

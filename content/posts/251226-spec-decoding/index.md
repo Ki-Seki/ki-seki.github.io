@@ -6,6 +6,7 @@ author:
 summary: 'A simple mathematical derivation of the algorithm construction process from the paper "Fast Inference from Transformers via Speculative Decoding".'
 cover:
   image: "Single_Step_Spec_Sample.png"
+  relative: true
   caption: "Diagram of the probability transition process in speculative sampling."
 tags:
   - speculative-decoding
