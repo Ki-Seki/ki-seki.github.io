@@ -6,6 +6,7 @@ author:
 summary: 'With JSON prompts, the diffusion renderer is just a transcriber. Large boxes get sparser text, and models differ mostly in large boxes and the background. Stronger models draw more detail, and sharper training images give sharper outputs. Beauty has no single standard, arena votes carry demographic bias, and aesthetic reward models mostly measure prompt following. A 9B reward model gets close to a GPT judge, but using it directly for RL gets gamed; retrieval from high-quality seed images may be more efficient.'
 cover:
   image: "assets/whale-and-goldfish-cover.webp"
+  relative: true
   alt: "A flat blue whale and an intricately engraved goldfish face each other in two red bounding boxes."
   caption: "A whale and a goldfish, each in its own box. (generated with [ChatGPT Images](https://chatgpt.com/))"
 tags:
