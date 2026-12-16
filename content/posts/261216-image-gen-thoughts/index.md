@@ -98,7 +98,7 @@ On MOSS-Image [^mosi_moss], I ran RL with an in-house reward model: at a learnin
 
 ## High-Quality Seed Images Retrieve High-Quality Images of the Same Kind
 
-ANN retrieval may be more efficient than RL. The score of a seed image and the mean score of the images it retrieves correlate at 0.83. Of the images retrieved by seeds scored 9, 82% score 8 or above; for seeds scored 6 or below it is only 8% (3,131 images, scored by a GPT judge).
+The score of a seed image and the mean score of the images it retrieves correlate at 0.83. Of the images retrieved by seeds scored 9, 82% score 8 or above; for seeds scored 6 or below it is only 8% (3,131 images, scored by a GPT judge).
 
 ## Citation
 
