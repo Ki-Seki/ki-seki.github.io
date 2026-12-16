@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="490" viewBox="0 0 1160 490" role="img" aria-label="GlyphPeel 第二阶段框内笔画提取机理：颜色聚类、参考图择优与逐块合并">
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="490" viewBox="0 0 1160 490" role="img" aria-label="GlyphPeel 阶段二框内笔画提取：颜色找全与分割模型修准">
 <defs>
   <marker id="a2" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
     <path d="M1,1.2 L8.8,5 L1,8.8" fill="none" stroke="#62788a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
@@ -21,7 +21,7 @@
 <g font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', 'Segoe UI', Arial, sans-serif">
   <!-- Header -->
   <rect x="20" y="18" width="6" height="19" rx="3" fill="#c47218"/>
-  <text x="34" y="33" font-size="16" font-weight="600" fill="#1e3244">第二阶段框内提取拆解：颜色聚类找全字，预训练模型修准边</text>
+  <text x="34" y="33" font-size="16" font-weight="600" fill="#1e3244">阶段二框内笔画提取拆解：先用颜色找全，再用分割模型修准</text>
   <text x="1140" y="33" text-anchor="end" font-size="13" fill="#62788a">真实样例取自图 1 琥珀框「滿$173」</text>
 
   <!-- ==================== LEFT: INPUT BOX CROP ==================== -->
@@ -44,7 +44,9 @@
 
   <!-- ==================== TOP BRANCH: COLOR CLUSTERING ==================== -->
   <rect x="288" y="54" width="490" height="176" rx="10" fill="#fdfaf5" stroke="#e8d6be" stroke-width="1.2"/>
-  <text x="304" y="77" font-size="13.5" font-weight="600" fill="#9c5810">① 框内颜色聚类（语言无关，几乎不漏字）</text>
+  <rect x="302" y="62" width="76" height="21" rx="10.5" fill="#f3dfc1"/>
+  <text x="340" y="77" text-anchor="middle" font-size="12.5" font-weight="700" fill="#8a4d0c">颜色找全</text>
+  <text x="388" y="77" font-size="13.5" font-weight="600" fill="#9c5810">框内颜色聚类（语言无关，几乎不漏字）</text>
 
   <!-- Sub-card 1a: K-means + Border Share -->
   <g transform="translate(304, 90)">
@@ -85,7 +87,9 @@
 
   <!-- ==================== BOTTOM BRANCH: DUAL HI-SAM REFEREE ==================== -->
   <rect x="288" y="252" width="490" height="218" rx="10" fill="#f5f9fc" stroke="#cfe0ee" stroke-width="1.2"/>
-  <text x="304" y="275" font-size="13.5" font-weight="600" fill="#1f639b">② 选出更匹配的预训练参考图（以 M<tspan dy="2.5" font-size="10">c</tspan><tspan dy="-2.5"> 当裁判）</tspan></text>
+  <rect x="302" y="260" width="100" height="21" rx="10.5" fill="#d3e5f4"/>
+  <text x="352" y="275" text-anchor="middle" font-size="12.5" font-weight="700" fill="#17507f">分割模型修准</text>
+  <text x="412" y="275" font-size="13.5" font-weight="600" fill="#1f639b">先选参考图（以 M<tspan dy="2.5" font-size="10">c</tspan><tspan dy="-2.5"> 当裁判）</tspan></text>
 
   <!-- P1: Hi-SAM-L (Winner) -->
   <g transform="translate(304, 289)">
@@ -125,12 +129,14 @@
   <path d="M 762,327 L 800,327 L 800,204 L 822,204" fill="none" stroke="#1f639b" stroke-width="1.6" marker-end="url(#a2-b)"/>
 
   <!-- ==================== RIGHT: CC MERGE & FINAL OUTPUT ==================== -->
-  <rect x="826" y="54" width="314" height="416" rx="10" fill="#f4faf7" stroke="#cde3d7" stroke-width="1.2"/>
-  <text x="844" y="79" font-size="13.5" font-weight="600" fill="#1d5b3f">③ 字色筛噪与连通块逐块合并</text>
+  <rect x="826" y="54" width="314" height="416" rx="10" fill="#f5f9fc" stroke="#cfe0ee" stroke-width="1.2"/>
+  <rect x="842" y="64" width="100" height="21" rx="10.5" fill="#d3e5f4"/>
+  <text x="892" y="79" text-anchor="middle" font-size="12.5" font-weight="700" fill="#17507f">分割模型修准</text>
+  <text x="952" y="79" font-size="13.5" font-weight="600" fill="#1f639b">再筛噪并逐块合并</text>
 
   <!-- CC Merge Card -->
   <g transform="translate(844, 94)">
-    <rect x="0" y="0" width="278" height="196" rx="7" fill="#ffffff" stroke="#c6dcd0" stroke-width="1.3" filter="url(#sh2)"/>
+    <rect x="0" y="0" width="278" height="196" rx="7" fill="#ffffff" stroke="#c3d7e8" stroke-width="1.3" filter="url(#sh2)"/>
     <text x="139" y="22" text-anchor="middle" font-size="13" font-weight="600" fill="#1e3244">8-连通块分类处理</text>
     <g transform="translate(29, 32)">
       <image href="data:image/png;base64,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" width="220" height="70" clip-path="url(#cb-lg)"/>
@@ -155,7 +161,7 @@
   <!-- Final Output M_T Card -->
   <g transform="translate(844, 328)">
     <rect x="0" y="0" width="278" height="126" rx="7" fill="#ffffff" stroke="#4f9977" stroke-width="1.6" filter="url(#sh2)"/>
-    <text x="139" y="22" text-anchor="middle" font-size="13.5" font-weight="600" fill="#1d5b3f">最终框内笔画掩码 <tspan font-family="Georgia, 'Times New Roman', serif" font-style="italic">M</tspan><tspan dy="2.5" font-size="9.5" font-family="Georgia, 'Times New Roman', serif" font-style="italic">T</tspan></text>
+    <text x="139" y="22" text-anchor="middle" font-size="13.5" font-weight="600" fill="#1d5b3f">该框的教师掩码 <tspan font-family="Georgia, 'Times New Roman', serif" font-style="italic">M</tspan><tspan dy="2.5" font-size="9.5" font-family="Georgia, 'Times New Roman', serif" font-style="italic">T</tspan></text>
     <g transform="translate(29, 32)">
       <image href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAcQAAACQCAIAAAAZVYwdAAAEG0lEQVR42u3d240UMRAF0DtocyEiYiGGjYWINprmD+1PSzZte/w45wshGGbMdKl8t7r9uq4rADzzwxIAKKYAiinALj4swbp+/v7179dfn38sCOhMARRTAMXUEgA89zJnmmVz0hKyVNCZAiimAIopADFnmrNzUkBnCqCYAiimACimAIopgGIKgGIKEHOmxOxtJn5Gwa4zwr3Xs/e69Xj/OlMAxRRAMQWI55mSlfO1VZ5z2mNNRn52melaa/Lkc+lMAWzzARRTgJgzJStnanf/rjyRk/+vv7/P2mtBZwpgmw+gmAJEZkp2zI+eZEZyUna9TkuuBZ0pgG0+gGIKEJkpkRUCOlMAxRRAMQWIzJSs9OxFWe3eZyVlYF7/5LN8/7sl76fVuo38/utMARRTAMUUIM6AIitkVTM/z3Sn9dz1e7j6Wo08Q0xnCmCbD6CYAsScKTH/SOSky3zPe8+c6kwBFFMAxRQgx2amI88Iqn39FWcnwTNzdaYAKKYAiilAtpkzbZVR3r1ObX56N1PWO+eFmDvO6c9z0JkC2OYDKKYAOSozfZI7tMosRr5Oq/yo1X3BMl/Mls6/JjpTAMUUQDEFyFGZaavzsvOmedUTzrSRpXLCbOnIPLR2fXSmALb5AIopQNybH9nQTGfRyFKJWdG31gqdKYBtPoBiChCZacbmiXf3p5f8/mz3to88y1uWGnkiQ36mojMFUEwBFFOAbbyu64r7bWO2Ls7zyQGZ6Wn/1+ZMAWzzARRTANJwzrQ2s+idxZTMlq4+i/euz+KMqcgQeXwt6EwBbPMBFFOAuDc/c8x23WUcO2V/77qXX37KKjWh9zOCS96PzhTANh9AMQWIe/NTnynMPCt38v3aq6zPyffmn3A//irXxd166kwBbPMBFFOAmDNNuyzmSd5aex5UDpjLcx83jL8udKYAiimAYgoQmWnmyD5KZl3lp8SMZOSnfa8LnSmAYgqgmAJEZpq5n6dZ8pxTmRSgMwVQTAEUUwDSKTPtcXZQ7/wUyLI/F5ltbldnCqCYAiimADk2My3JHUr+zGnZpTUhctLs/PMMnSmAYgqgmALEnGmenePUY+ar9pyoTDbX9iRXnfk5A7O9N2fQ7/f9n+H7pjMFUEwBFFOAyEzTbl7sLtNs9TrZ6Hykke9ZPoj8vfxa0JkC2OYDKKYAOSoz7XFfeUl2WZt7tnpuQJwtDuhMARRTAMUUIDLTdJ8DbZXTlWSpmSx/nDmrlZMy8nu167WgMwWwzQdQTAGyfWZaO7P5JPc8IbObIT+Sjca8sGuh21rpTAEUUwDFFGAbr+u6MirrbDUfWvs6tVnMbHmTM4tg/nlznSmAYgqgmALk2DOg3jVP2jsfkS1CzNLqTAEUUwDFFID/mDMl5kwBnSmAYgqgmALs6y8yDdHROELdQQAAAABJRU5ErkJggg==" width="220" height="70" clip-path="url(#cb-lg)"/>
       <rect x="0" y="0" width="220" height="70" rx="4" fill="none" stroke="#b9d9c8"/>
