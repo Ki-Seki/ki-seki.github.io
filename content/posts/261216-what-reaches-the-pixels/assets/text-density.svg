@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="760" height="236" viewBox="0 0 760 236" role="img" aria-label="Each box in the plan gets a description of about fifty words; the same words fall densely on a small box and sparsely on a large one.">
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="236" viewBox="0 0 760 236" role="img" aria-label="Each box in the JSON prompt gets a description of about fifty words; the same words fall densely on a small box and sparsely on a large one.">
 <rect x="0" y="0" width="760" height="236" fill="white"/><defs><marker id="a" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#566b7b" stroke-width="1.6"/></marker></defs><g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">
 <rect x="20" y="16" width="276" height="184" rx="6" fill="#ffffff" stroke="#bdcad4"/>
 <rect x="38.0" y="44.5" width="16" height="11" rx="2" fill="#dbe9f4" stroke="#629ac3" stroke-width="1.4"/><rect x="76" y="32" width="196" height="5" rx="2.5" fill="#c3ced7"/><rect x="76" y="44" width="180" height="5" rx="2.5" fill="#c3ced7"/><rect x="76" y="56" width="202" height="5" rx="2.5" fill="#c3ced7"/><rect x="76" y="68" width="140" height="5" rx="2.5" fill="#c3ced7"/><text x="76" y="98" font-size="14" fill="#566b7b">≈ 50 words</text>
 <line x1="34" y1="110" x2="282" y2="110" stroke="#e6ecf0"/>
 <rect x="31.0" y="129.5" width="30" height="21" rx="2" fill="#eef2f5" stroke="#9fadb8" stroke-width="1.4"/><rect x="76" y="122" width="196" height="5" rx="2.5" fill="#c3ced7"/><rect x="76" y="134" width="180" height="5" rx="2.5" fill="#c3ced7"/><rect x="76" y="146" width="202" height="5" rx="2.5" fill="#c3ced7"/><rect x="76" y="158" width="140" height="5" rx="2.5" fill="#c3ced7"/><text x="76" y="188" font-size="14" fill="#566b7b">≈ 50 words</text>
-<text x="158" y="224" text-anchor="middle" font-size="15" fill="#566b7b">plan</text>
+<text x="158" y="224" text-anchor="middle" font-size="15" fill="#566b7b">JSON prompt</text>
 <rect x="404" y="16" width="336" height="184" rx="6" fill="#f7f9fa" stroke="#bdcad4"/>
 <rect x="418" y="40" width="64" height="44" rx="3" fill="#dbe9f4" stroke="#629ac3" stroke-width="1.6"/>
 <rect x="500" y="30" width="226" height="156" rx="3" fill="#eef2f5" stroke="#9fadb8" stroke-width="1.6"/>
