@@ -30,9 +30,9 @@ glyphpeel的训练，推理，评测代码，模型，教师流水线生产出�
 
 ## 相关工作
 
-**专用文字分割模型与数据集。** 早期文字分割研究主要围绕英文场景文字基准展开，如 ICDAR 2013 FST [^karatzas_icdar13]、Total-Text [^chng_totaltext]、TextSeg [^xu_textseg] 与 HierText [^long_hiertext]；后续工作逐步向双语场景（BTS [^xu_bts]）、中文艺术标题（TextLogo3K [^wang_textlogo3k]）、艺术特效字（WAS-R [^xie_was]）、多场景重叠文字（MOTS [^liu_mots]）与视频场景文字（SAM2Text [^zhang_sam2text]）拓展。在模型设计上，TexRNet [^xu_textseg]、PGTSNet [^xu_bts]、TextFormer [^wang_textformer]、TFT [^yu_tft]、RPFF-Net [^li_rpffnet]、EAFormer [^yu_eaformer]、WASNet [^xie_was] 以及 Kim 和 Kim [^kim_textsdf] 通过字符分类器、检测引导、识别监督、多尺度特征融合、边缘感知、骨架监督或符号距离图提升笔画边缘质量；Hi-SAM [^ye_hisam]、CHSAM [^zhang_chsam]、ST-SAM [^wei_stsam] 与 TOE-SAM [^shao_toesam] 将基础分割模型 SAM 适配到层次化或场景文字分割；UPOCR [^peng_upocr] 与 ConText / ConTextV [^zhang_context] 则在统一像素级 OCR 接口或视觉上下文学习框架下联合处理文字擦除与分割。这些方法通常在某个基准自己的训练集上训练、在同一基准上测试，针对标注稀缺也只有少样本设定下的初步探索（TSAL [^tang_tsal]）。受限于像素级真值标注成本，现有开源权重仍主要集中在英文场景文字域，离开训练域后在多语言设计图、密集小字或艺术字上普遍出现大幅退化。
+**专用文字分割模型与数据集。** 早期文字分割研究主要围绕英文场景文字基准展开，如 ICDAR 2013 FST [^karatzas_icdar13]、Total-Text [^chng_totaltext]、TextSeg [^xu_textseg] 与 HierText [^long_hiertext]；后续工作逐步向双语场景（BTS [^xu_bts]）、中文艺术标题（TextLogo3K [^wang_textlogo3k]）、艺术特效字（WAS-R [^xie_was]）、多场景重叠文字（MOTS [^liu_mots]）与视频场景文字（SAM2Text [^zhang_sam2text]）拓展。在模型设计上，TexRNet [^xu_textseg]、PGTSNet [^xu_bts]、TextFormer [^wang_textformer]、TFT [^yu_tft]、EAFormer [^yu_eaformer] 与 WASNet [^xie_was] 通过字符分类器、检测引导、识别监督、边缘感知或骨架监督提升笔画边缘质量；Hi-SAM [^ye_hisam] 与 ST-SAM [^wei_stsam] 将基础分割模型 SAM 适配到层次化或场景文字分割；UPOCR [^peng_upocr] 与 ConText / ConTextV [^zhang_context] 则在统一像素级 OCR 接口或视觉上下文学习框架下联合处理文字擦除与分割。这些方法通常在某个基准自己的训练集上训练、在同一基准上测试。受限于像素级真值标注成本，现有开源权重仍主要集中在英文场景文字域，离开训练域后在多语言设计图、密集小字或艺术字上普遍出现大幅退化。
 
-**弱监督与自动伪标签。** 逐像素标注昂贵，少用甚至不用人工笔画标注，是这条线上反复出现的问题。通用分割很早就在用框做弱监督：GrabCut [^rother_grabcut] 表明一个框加上框内的颜色统计就能切出前景；BoxSup [^dai_boxsup]、Simple Does It [^khoreva_simple] 与 BoxInst [^tian_boxinst] 把框监督用于训练分割网络，其中 Simple Does It 还把拿不准的像素标为忽略、不计损失。文字领域里，COCO-TS [^bonechi_cocots] 与 MLT-S [^bonechi_mlts] 最早利用检测框经弱监督算法自动生成掩码，但掩码普遍粗糙断裂，后续仍需人工重标修正 [^yu_eaformer]。此后的工作大致有三类。其一是半监督与自监督：MGNet [^wang_mgnet] 联合利用像素级标注与多边形级标注；MDSeg [^xing_mdseg] 额外引入只有检测框的图像，让检测分支为分割提供定位先验；Wang 等 [^wang_selfsup] 完全不用像素标注、只靠文字区域多边形学习分层表示，精度与全监督方法仍有明显差距。其二是用提示驱动 SAM 批量造掩码：SAMText [^he_samtext] 以检测框为提示，为视频文字生成了 900 万个掩码；Char-SAM [^xie_charsam] 从词框出发，结合文字转录、字符切分与字形模板生成点/框提示；Hi-SAM [^ye_hisam] 则以模型预标加人工校正的迭代为 HierText 补齐了像素级真值，仍依赖特定域上的多轮人工介入。其三是借助擦除结果：ConTextV [^zhang_context] 把原图与擦除图之差当作分割伪标签，TMIM [^wang_tmim] 反过来用检测框为擦除任务提供弱监督。与我们思路最为接近的是 Char-SAM，但其流程强依赖可读转录与单字切分，在多语言连写、中文书法或复杂艺术字上难以稳定工作；相比之下，我们的造标签流程**无需文字转录、字符切分或字体模板**，仅凭廉价文字框结合语种无关的 CIELAB 局部颜色聚类、双参考图择优与三值「忽略」类即可规模化产出跨语种伪标签。用带噪的自动标签训练学生、并让学生反超教师，则延续了 Noisy Student [^xie_noisystudent] 的自训练思路，以及 SAM [^kirillov_sam] 与 Depth Anything [^yang_depthanything] 用模型自动标注来扩充数据的做法。
+**弱监督与自动伪标签。** 逐像素标注昂贵，少用甚至不用人工笔画标注，是这条线上反复出现的问题。通用分割很早就在用框做弱监督：GrabCut [^rother_grabcut] 表明一个框加上框内的颜色统计就能切出前景；BoxSup [^dai_boxsup]、Simple Does It [^khoreva_simple] 与 BoxInst [^tian_boxinst] 把框监督用于训练分割网络，其中 Simple Does It 还把拿不准的像素标为忽略、不计损失。文字领域里，COCO-TS [^bonechi_cocots] 与 MLT-S [^bonechi_mlts] 最早利用检测框经弱监督算法自动生成掩码，但掩码普遍粗糙断裂，后续仍需人工重标修正 [^yu_eaformer]。此后的工作大致有三类。其一是半监督与自监督：MGNet [^wang_mgnet] 联合利用像素级标注与多边形级标注；Wang 等 [^wang_selfsup] 完全不用像素标注、只靠文字区域多边形学习分层表示，精度与全监督方法仍有明显差距。其二是用提示驱动 SAM 批量造掩码：SAMText [^he_samtext] 以检测框为提示，为视频文字生成了 900 万个掩码；Char-SAM [^xie_charsam] 从词框出发，结合文字转录、字符切分与字形模板生成点/框提示；Hi-SAM [^ye_hisam] 则以模型预标加人工校正的迭代为 HierText 补齐了像素级真值，仍依赖特定域上的多轮人工介入。其三是借助擦除结果：ConTextV [^zhang_context] 把原图与擦除图之差当作分割伪标签，TMIM [^wang_tmim] 反过来用检测框为擦除任务提供弱监督。与我们思路最为接近的是 Char-SAM，但其流程强依赖可读转录与单字切分，在多语言连写、中文书法或复杂艺术字上难以稳定工作；相比之下，我们的造标签流程**无需文字转录、字符切分或字体模板**，仅凭廉价文字框结合语种无关的 CIELAB 局部颜色聚类、双参考图择优与三值「忽略」类即可规模化产出跨语种伪标签。用带噪的自动标签训练学生、并让学生反超教师，则延续了 Noisy Student [^xie_noisystudent] 的自训练思路，以及 SAM [^kirillov_sam] 与 Depth Anything [^yang_depthanything] 用模型自动标注来扩充数据的做法。
 
 **像素级文字掩码的下游需求。** 像素级文字掩码正在成为视觉文字生成与编辑的常用监督信号，而相关工作几乎都得自己先解决造掩码的问题。TextDiffuser [^chen_textdiffuser] 用在合成数据上训练的字符分割器为 MARIO-10M 标注字符级掩码；UniGlyph [^wang_uniglyph] 直接以分割掩码作为扩散条件，为此把 Hi-SAM 在 BTS 上微调成中英双语分割器，再给三百多万张图造掩码；ControlText [^jiang_controltext] 用 TexRNet 的掩码在像素空间表示字体；TokenFD [^guan_tokenfd] 用微调的 SAM 与文档上的无监督聚类构造了 18 亿个 token–掩码对；TADiSR [^hu_tadisr] 用双语微调的分割器从识别数据集里抠出文字块，合成带全图文字掩码的超分训练集；UTDesign [^zhao_utdesign] 则为设计图文字编辑准备 RGBA 文字前景。把栅格设计图还原成可编辑图层的工作同样绕不开文字层：LayerD [^suzuki_layerd] 迭代地抠出最上层再补全背景，Qwen-Image-Layered [^yin_qwenlayered] 用扩散模型直接生成 RGBA 图层，CreatiParser [^chen_creatiparser] 把文字区域解析成可重新渲染的文本协议，ReDesign [^yun_redesign] 由智能体调度各类专用工具逐层还原。文字擦除一侧，OTR [^zdenek_otr] 指出人工擦除真值在笔画之外也改动了大片像素，并借助 Hi-SAM 的笔画掩码来评测。这些工作里的分割器大多是在英文或中英数据上临时微调出来的，多数没有公开，也没有在多语言与设计图上系统评测过；GlyphPeel 想补上的正是这样一个开箱即用的通用部件。
 
@@ -42,12 +42,12 @@ glyphpeel的训练，推理，评测代码，模型，教师流水线生产出�
 
 给定一张分辨率为 $H \times W$ 的输入图像 $I \in \mathbb{R}^{H \times W \times 3}$，像素级文字分割旨在学习一个逐像素映射：$f_\theta : I \longrightarrow \hat{M} \in \{0, 1\}^{H \times W}$，其中 $\hat{M}(u) = 1$ 表示像素 $u$ 属于文字笔画，$\hat{M}(u) = 0$ 表示背景、字间距或笔画空隙。
 
-直接回答「哪些像素是字」很难，但它可以拆成两个容易得多的问题：字在哪里；框住以后，框里哪些像素是字。如图 1 所示，GlyphPeel 的训练按这个思路分为四个阶段：阶段一用定位模型找出图中所有的文字框 $B$；阶段二在每个框内提取笔画，得到教师掩码 $M_T$；阶段三把 $M_T$ 整理成带「忽略」类的三值伪标签 $Y$；阶段四在 $Y$ 上训练学生模型 $f_\theta$，也就是 GlyphPeel。前两个阶段共同构成独立可用的教师流水线，后两个阶段把它蒸馏成学生模型；推理时只需使用学生模型。
+直接回答「哪些像素是字」很难，但它可以拆成两个容易得多的问题：字在哪里；框住以后，框里哪些像素是字。如图 1 所示，GlyphPeel 的训练按这个思路分为四个阶段：阶段一用定位模型找出图中所有的文字框 $B$；阶段二在每个框内提取笔画，得到教师掩码 $M_T$；阶段三把 $M_T$ 整理成带「忽略」类的三值伪标签 $Y$；阶段四在 $Y$ 上做弱监督学习，训练出学生模型 $f_\theta$，也就是 GlyphPeel。前两个阶段共同构成独立可用的教师流水线，后两个阶段把它蒸馏成学生模型；推理时只需使用学生模型。
 
 <!-- TODO: method-overview.svg 为初版暂用草图，版式、配色与图内细节后续还需重新精修，非最终稿 -->
 {{< media
 src="assets/method-overview.svg"
-caption="图 1：GlyphPeel 流程示意。离线时在 8 万张私有通用领域图像上经四个阶段依次得到文字框 B、教师掩码 M_T、三值伪标签 Y 与学生模型；推理时只对原图运行学生模型（暂用初版，待细节精修）。"
+caption="图 1：GlyphPeel 流程示意，用一张公开海报演示（训练实际使用 8 万张私有通用领域图像）。上：离线时经四个阶段依次得到文字框 B、教师掩码 M_T、三值伪标签 Y 与学生模型，推理时只对原图运行学生模型。下：阶段二在海报标题的两个框内的中间结果。框 A 的中文两版 Hi-SAM 都没有检出，由颜色掩码补回；框 B 的描边英文颜色聚类选错了类，以参考图为准。海报由 Forgemind ArchiMedia 以 CC BY 许可发布（暂用初版，待细节精修）。"
 >}}
 
 ### 阶段一：文字框定位
@@ -103,7 +103,7 @@ src="assets/border-ring-rule.svg"
 caption="图 3：框内边缘环富集比判据原理（以图 1 琥珀框「滿$173」为例）。底色 Ω₃ 贴满四边、在环上高度富集（e₃ = 1.47），而字主色 Ω₁ 与抗锯齿边 Ω₂ 集中在框内、远低于阈值 ρ = 0.6，合并即得初始颜色掩码 M_c。"
 >}}
 
-**分割模型修准。** 两版 Hi-SAM 各有擅长的字，所以先给每个框选出更合适的一版作参考。它们各给整张图出一张文字概率图 $P_1, P_2 \in [0, 1]^{H \times W}$；对每个文字框 $B$，将两张概率图在框内二值化为前景像素集合 $Q_1, Q_2 \subseteq B$。只要至少有一张在框内检出了文字，就拿不带语种偏见的 $M_c$ 当裁判，挑选与它交并比更高的一张作为这个框的参考：
+**参考图引导合并。** 两版 Hi-SAM 各有擅长的字，所以先给每个框选出更合适的一版作参考。它们各给整张图出一张文字概率图 $P_1, P_2 \in [0, 1]^{H \times W}$；对每个文字框 $B$，将两张概率图在框内二值化为前景像素集合 $Q_1, Q_2 \subseteq B$。只要至少有一张在框内检出了文字，就拿不带语种偏见的 $M_c$ 当裁判，挑选与它交并比更高的一张作为这个框的参考：
 
 $$
 i^* = \arg\max_{i}\, \operatorname{IoU}(Q_i, M_c), \qquad
@@ -138,7 +138,7 @@ caption="图 5：第二阶段单个真实文字框内的颜色聚类、双参考
 
 前两阶段拼起来是一条高精度的文字笔画分割流水线。为了大幅降低在线推理延迟，我们用这条流水线给 8 万张图片造伪标签，再用这批伪标签训练了我们的 GlyphPeel 学生模型。
 
-但流水线的输出不能原样当成二值标签去训，因为它会出两种错：定位漏框时，框外的真字会被误当成背景惩罚；个别框内底纹太复杂时，提取结果可能全空、涂满整框，或在复杂底纹上画出大片误报。直接把这些错标签喂给学生，反而会教坏模型。好在这两类错大多可以事先识别：识别出来的区域不给标签，而是标为第三类「忽略」（$255$），训练时不计入损失。令 $P_{\max} = \max(P_1, P_2)$，训练标签 $Y \in \{0, 1, 255\}^{H \times W}$ 按像素所在的区域构造（如图 6 所示）：
+但流水线的输出不能原样当成二值标签去训，因为它会出两种错：定位漏框时，框外的真字会被误当成背景惩罚；个别框内底纹太复杂时，提取结果可能全空、涂满整框，或在复杂底纹上画出大片误报。直接把这些错标签喂给学生，反而会教坏模型。好在这两类错大多可以事先识别：识别出来的区域不给标签，而是标为第三类「忽略」（$255$），训练时不计入损失。令 $P_{\max} = \max(P_1, P_2)$，训练标签 $Y \in \{0, 1, 255\}^{H \times W}$ 按像素所在的区域构造（如图 4 所示）：
 
 $$
 Y(u) =
@@ -157,12 +157,12 @@ $$
 
 {{< media
 src="assets/tristate-label-rule.svg"
-caption="图 6：阶段三的三值伪标签 Y 构造规则示意。框外仅将两版 Hi-SAM 均无响应处标为背景 0，其余标为忽略 255；框内保留正常框（框 1）与 Hi-SAM 空白但颜色救回的盲区框（框 2），仅对过空、涂满或与检出参考图严重冲突的框（框 3）整框标为忽略 255。"
+caption="图 4：阶段三的三值伪标签 Y 构造规则示意。框外仅将两版 Hi-SAM 均无响应处标为背景 0，其余标为忽略 255；框内保留正常框（框 1）与 Hi-SAM 空白但颜色救回的盲区框（框 2），仅对过空、涂满或与检出参考图严重冲突的框（框 3）整框标为忽略 255。"
 >}}
 
 框和「忽略」类缺一不可。我们在消融实验中试过跳过文字框与忽略机制、直接拿两张 Hi-SAM 概率图取较大值当标签，训出的学生会把设计图里的色条和箭头一并学成文字，性能明显退化（见附录消融实验）。
 
-### 阶段四：学生模型训练
+### 阶段四：三值伪标签上的弱监督学习
 
 训练数据就是上面这 8 万张带三值伪标签的图。它们是私有的通用领域图像，本身带有 Gemini 3.5 Flash 标注的文字框（与 Qwen3.5-2B-Box 的训练框同源），造标签时直接使用，免去重复推理；教师流水线在没有框的新图上运行时，包括实验中的全部测试集，一律由 Qwen3.5-2B-Box 出框。这批图在使用前与全部 8 个测试集做过近重复排查，没有发现重复图片（见附录）。
 
@@ -231,12 +231,12 @@ $$
 
 {{< media
 src="assets/cross-domain-heatmap.svg"
-caption="图 7：11 个端到端模型（8 个开源基线、闭源旗舰 Gemini Nano Banana 3 与本文双档位模型）在 8 个全量测试集（5,897 张图）上的跨领域性能热力矩阵与平均漏词率。颜色按各列与最优值的差距着色，越绿越接近该集最佳，越红差距越大；加粗下划线为该列最优值。"
+caption="图 5：11 个端到端模型（8 个开源基线、闭源旗舰 Gemini Nano Banana 3 与本文双档位模型）在 8 个全量测试集（5,897 张图）上的跨领域性能热力矩阵与平均漏词率。颜色按各列与最优值的差距着色，越绿越接近该集最佳，越红差距越大；加粗下划线为该列最优值。"
 >}}
 
 {{< media
 src="assets/pareto-frontier.html"
-caption="图 8：8 个全量测试集上的帕累托前沿交互图，支持切换「fgIoU × 漏词率」与「fgIoU × 推理速度」双视图，并可按需叠加多模型集成与流水线参照。"
+caption="图 6：8 个全量测试集上的帕累托前沿交互图，支持切换「fgIoU × 漏词率」与「fgIoU × 推理速度」双视图，并可按需叠加多模型集成与流水线参照。"
 >}}
 
 （文字分析待写）
@@ -267,6 +267,27 @@ caption="图 8：8 个全量测试集上的帕累托前沿交互图，支持切�
 | Hi-SAM 两版取最大（多模型集成） | 80.9 | 84.1 | 81.2 | 71.7 | **61.4** | 81.5 | 83.7 | 74.1 | 77.3 | 86.5 | **4.8%** |
 | *对比：GlyphPeel-Lite* | 82.7 | 80.4 | 80.4 | 71.5 | 58.8 | 83.1 | 90.4 | 83.9 | 78.9 | 86.4 | 6.3% |
 | *对比：GlyphPeel* | **85.8** | **85.5** | **83.0** | **74.7** | 61.1 | **83.4** | **93.9** | **88.5** | **82.0** | **88.4** | 5.0% |
+
+### 未放出权重方法的论文报告值（3 个测试集）
+
+下表列出没有放出可用权重、因而无法由我们重跑的方法，只收录发表在 CCF A、B 类会议上的工作。数字直接取自原论文，并且只取测试集划分与本文一致的三个集（HierText、WAS-R 与 ICDAR 2013 FST 的官方测试集）；各论文的 F-score 算法不一致，这里只列 fgIoU。除单独注明的一行外，这些方法都在对应数据集自己的训练集上做全监督训练，而 GlyphPeel 的训练没有用到任何基准的训练集。
+
+（文字分析待写）
+
+| 方法 | 监督方式 | HierText | WAS-R | FST |
+|---|---|---:|---:|---:|
+| TexRNet [^xu_textseg] | 域内全监督 | 70.8† | 77.2‡ | 73.4 |
+| TextFormer [^wang_textformer] | 域内全监督 | – | – | 72.3 |
+| TFT [^yu_tft] | 域内全监督 | – | 80.1‡ | 72.7 |
+| DDP [^ji_ddp] | 域内全监督 | – | 81.1‡ | – |
+| EAFormer [^yu_eaformer] | 域内全监督 | – | – | 72.6 |
+| WASNet [^xie_was] | 域内全监督 | – | 82.1 | – |
+| WASNet（WAS-S 预训练）[^xie_was] | 域内全监督，另加合成数据预训练 | – | 84.2 | – |
+| Wang 等 [^wang_selfsup] | 无像素标注，测试时给定文字多边形 | – | – | 53.3 / 65.8§ |
+| *GlyphPeel-Lite（本文）* | 未用任何基准的训练集 | 82.7 | 80.4 | 71.5 |
+| *GlyphPeel（本文）* | 未用任何基准的训练集 | 85.8 | 85.5 | 74.7 |
+
+> 注：† 由 Hi-SAM 作者复现，输入短边 2048（短边 1024 时为 55.5）；‡ 由 WAS 作者用官方代码在 WAS-R 上重训；§ 分别为使用检测多边形与真值多边形的结果。GlyphPeel 的训练不直接使用任何基准的训练集，但教师流水线里的 Hi-SAM-L 在 HierText 训练集上训练过。EAFormer 在重标 COCO-TS、MLT-S 上的 64.8、81.9 基于完整的重标测试集（2,808、1,356 张），与本文使用的各 100 张公开子集不是同一划分，故不列入。
 
 ## 结论
 
@@ -338,7 +359,7 @@ Output: 框内教师笔画掩码 M_T ⊆ B
 
 {{< media
 src="assets/ablation-max2-mechanism.webp"
-caption="图 9：跳过文字框与「忽略」类、直接拿两版 Hi-SAM 概率图取最大当伪标签时，学生模型在 Crello 设计图上将色块横条、几何图形、空心形状与矢量图标误判为文字（红），而我们的带框与忽略伪标签在相同 24k 步配方下完全避免这类误报。"
+caption="图 7：跳过文字框与「忽略」类、直接拿两版 Hi-SAM 概率图取最大当伪标签时，学生模型在 Crello 设计图上将色块横条、几何图形、空心形状与矢量图标误判为文字（红），而我们的带框与忽略伪标签在相同 24k 步配方下完全避免这类误报。"
 >}}
 
 下表在统一 BiRefNet-V2 架构下拆解伪标签质量、数据规模与模型容量的影响。在相同 8 万张训练图与 24k 步（2.4 epochs）配方下，三值伪标签相比直接蒸馏两版 Hi-SAM 概率图取最大（无框、无忽略）显著提升 `2.15 [1.85, 2.49]` fgIoU、漏词率降低 1.0 个百分点，且增益全部来自像素查准率（`+2.73`，查全率持平）。在数据规模方面，严格对齐相同的 2.4 个 epoch（2 万张训 6k 步 vs 8 万张训 24k 步），数据从 2 万张扩至 8 万张带来稳定且显著的收益：8 集平均 fgIoU 由 81.3 升至 82.0（`+0.74 [+0.34, +1.05]`），平均漏词率由 5.8% 降至 5.0%（`−0.80 [−1.22, −0.41]` 个百分点），并在 8 个测试集中的 7 个上同步提升（WAS-R `+1.8`、COCO-TS `+1.6`、HierText `+1.4`、FST `+1.2`）。此外，BiRefNet-V2 的初始化权重严格按全部 8 个完整验证集选定 `DIS5K`（验证集 81.4，同配方下 `HRSOD` 为 81.0、`COD` 为 80.8），三者在全量测试集上均落在 81.2–82.0 之间（`HRSOD` 81.4、`COD` 81.2，差值不超过 0.8 fgIoU），说明结果对初始化不敏感且不依赖任何设计图预训练。
@@ -392,8 +413,6 @@ caption="图 9：跳过文字框与「忽略」类、直接拿两版 Hi-SAM 概�
 
 [^carion_sam3]: **Carion, Nicolas, et al.** *SAM 3: Segment Anything with Concepts*. 2026. *ICLR*, https://proceedings.iclr.cc/paper_files/paper/2026/hash/e0982cbc81401df3430ee1ff780dc7a2-Abstract-Conference.html.
 
-[^chakraborty_agunet]: **Chakraborty, Ritabrata, et al.** *A Lightweight Context-Driven Training-Free Network for Scene Text Segmentation and Recognition*. 2025. *ICDAR*, https://arxiv.org/abs/2503.15639.
-
 [^chen_creatiparser]: **Chen, Weidong, et al.** *CreatiParser: Generative Image Parsing of Raster Graphic Designs into Editable Layers*. 2026. *arXiv*, https://arxiv.org/abs/2604.19632.
 
 [^chen_textdiffuser]: **Chen, Jingye, et al.** *TextDiffuser: Diffusion Models as Text Painters*. 2023. *NeurIPS*, https://arxiv.org/abs/2305.10855.
@@ -426,11 +445,7 @@ caption="图 9：跳过文字框与「忽略」类、直接拿两版 Hi-SAM 概�
 
 [^khoreva_simple]: **Khoreva, Anna, et al.** *Simple Does It: Weakly Supervised Instance and Semantic Segmentation*. 2017. *CVPR*, https://arxiv.org/abs/1603.07485.
 
-[^kim_textsdf]: **Kim, Ho Jun, and Hak Gu Kim.** *Leveraging Text Signed Distance Function Map for Boundary-Aware Guidance in Scene Text Segmentation*. 2025. *IEEE Access*, https://doi.org/10.1109/ACCESS.2025.3566045.
-
 [^kirillov_sam]: **Kirillov, Alexander, et al.** *Segment Anything*. 2023. *ICCV*, https://arxiv.org/abs/2304.02643.
-
-[^li_rpffnet]: **Li, Tian-Zuo, et al.** *Adaptive Scaling and Refined Pyramid Feature Fusion Network for Scene Text Segmentation*. 2024. *ICDAR*, https://doi.org/10.1007/978-3-031-70549-6_11.
 
 [^liu_mots]: **Liu, Yang, et al.** *Multi-scenario Overlapping Text Segmentation with Depth Awareness*. 2025. *ICCV*, https://openaccess.thecvf.com/content/ICCV2025/html/Liu_Multi-scenario_Overlapping_Text_Segmentation_with_Depth_Awareness_ICCV_2025_paper.html.
 
@@ -452,11 +467,7 @@ caption="图 9：跳过文字框与「忽略」类、直接拿两版 Hi-SAM 概�
 
 [^rother_grabcut]: **Rother, Carsten, et al.** *"GrabCut": Interactive Foreground Extraction Using Iterated Graph Cuts*. 2004. *ACM Transactions on Graphics (SIGGRAPH)*, https://doi.org/10.1145/1015706.1015720.
 
-[^shao_toesam]: **Shao, Qian, et al.** *Injecting Image Text Structure and Edge Priors into Segment Anything for Scene Text Segmentation*. 2026. *Image and Vision Computing*, https://doi.org/10.1016/j.imavis.2026.105987.
-
 [^suzuki_layerd]: **Suzuki, Tomoyuki, et al.** *LayerD: Decomposing Raster Graphic Designs into Layers*. 2025. *ICCV*, https://arxiv.org/abs/2509.25134.
-
-[^tang_tsal]: **Tang, Yifan, et al.** *Learning Attribute-aware Representations for Few-shot Scene Text Segmentation*. 2025. *arXiv*, https://arxiv.org/abs/2504.11164.
 
 [^tian_boxinst]: **Tian, Zhi, et al.** *BoxInst: High-Performance Instance Segmentation with Box Annotations*. 2021. *CVPR*, https://arxiv.org/abs/2012.02310.
 
@@ -480,8 +491,6 @@ caption="图 9：跳过文字框与「忽略」类、直接拿两版 Hi-SAM 概�
 
 [^xie_was]: **Xie, Xudong, et al.** *WAS: Dataset and Methods for Artistic Text Segmentation*. 2024. *ECCV*, https://arxiv.org/abs/2408.00106.
 
-[^xing_mdseg]: **Xing, Shicong, et al.** *MDSeg: Enhancing Text Segmentation via Detection-Guided Multi-Task Learning*. 2026. *ICIP*, https://doi.org/10.1109/ICIP61757.2026.11630248.
-
 [^xu_bts]: **Xu, Xixi, et al.** *BTS: A Bi-Lingual Benchmark for Text Segmentation in the Wild*. 2022. *CVPR*, https://openaccess.thecvf.com/content/CVPR2022/html/Xu_BTS_A_Bi-Lingual_Benchmark_for_Text_Segmentation_in_the_Wild_CVPR_2022_paper.html.
 
 [^xu_textseg]: **Xu, Xingqian, et al.** *Rethinking Text Segmentation: A Novel Dataset and A Text-Specific Refinement Approach*. 2021. *CVPR*, https://arxiv.org/abs/2011.14021.
@@ -503,8 +512,6 @@ caption="图 9：跳过文字框与「忽略」类、直接拿两版 Hi-SAM 概�
 [^yun_redesign]: **Yun, Jooyeol, et al.** *ReDesign: Recovering Editable Design Structures from Images via Agentic Decomposition*. 2026. *ECCV*, https://arxiv.org/abs/2607.25565.
 
 [^zdenek_otr]: **Zdenek, Jan, et al.** *OTR: Synthesizing Overlay Text Dataset for Text Removal*. 2025. *ACM MM*, https://arxiv.org/abs/2510.02787.
-
-[^zhang_chsam]: **Zhang, Jing-Yao, et al.** *CHSAM: Efficient Scene Text Segmentation via SAM with Convolutional Adapters and Hierarchical Decoding*. 2025. *ICDAR*, https://link.springer.com/chapter/10.1007/978-3-032-04624-6_10.
 
 [^zhang_context]: **Zhang, Fei, et al.** *ConText: Driving In-context Learning for Text Removal and Segmentation*. 2025. *ICML*, https://proceedings.mlr.press/v267/zhang25dg.html.
 
