@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="zh-CN" data-theme="light">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GlyphPeel: 精度、漏词率与推理速度帕累托前沿</title>
+<title>GlyphPeel: Pareto frontier of accuracy, word miss rate and speed</title>
 <style>
 :root{--theme:#fff;--entry:#fff;--primary:#1e1e1e;--secondary:#687480;--tertiary:#d4dbe2;--content:#1f2933;--border:#e5eaef;color-scheme:light}
 :root[data-theme="dark"]{--theme:#1d1e20;--entry:#282a2e;--primary:#e0e2e5;--secondary:#9aa3ad;--tertiary:#454950;--content:#cfd4da;--border:#35383e;color-scheme:dark}
@@ -53,45 +53,46 @@ html.embedded main{padding:4px 0 8px}
 <main>
 <div class="gp-wrap" id="gp">
   <div class="gp-bar">
-    <div class="gp-tabs" role="group" aria-label="切换横轴指标">
-      <button type="button" class="gp-tab" data-mode="miss" aria-pressed="true">fgIoU × 漏词率（主前沿）</button>
-      <button type="button" class="gp-tab" data-mode="speed" aria-pressed="false">fgIoU × 推理速度（秒/张）</button>
+    <div class="gp-tabs" role="group" aria-label="Choose the horizontal axis">
+      <button type="button" class="gp-tab" data-mode="miss" aria-pressed="true">fgIoU × word miss rate</button>
+      <button type="button" class="gp-tab" data-mode="speed" aria-pressed="false">fgIoU × speed (s/image)</button>
     </div>
     <label class="gp-toggle">
       <input type="checkbox" id="showRefs">
-      <span>叠加多模型集成与流水线参照</span>
+      <span>Show ensemble and pipeline references</span>
     </label>
   </div>
   <div class="gp-legend">
-    <span class="gp-leg-item"><svg width="12" height="12"><circle cx="6" cy="6" r="5" fill="var(--ours)"/></svg>GlyphPeel（本文）</span>
+    <span class="gp-leg-item"><svg width="12" height="12"><circle cx="6" cy="6" r="5" fill="var(--ours)"/></svg>GlyphPeel (ours)</span>
     <span class="gp-leg-item"><svg width="12" height="12"><circle cx="6" cy="6" r="4.5" fill="var(--hisam)"/></svg>Hi-SAM</span>
-    <span class="gp-leg-item"><svg width="12" height="12"><circle cx="6" cy="6" r="4.5" fill="var(--spec)"/></svg>其他专用模型</span>
-    <span class="gp-leg-item"><svg width="12" height="12"><circle cx="6" cy="6" r="4.5" fill="var(--closed)"/></svg>闭源生成模型</span>
-    <span class="gp-leg-item"><svg width="12" height="12"><circle cx="6" cy="6" r="4.5" fill="var(--gen)"/></svg>SAM 3</span>
-    <span class="gp-leg-item" id="refLeg" style="display:none"><svg width="12" height="12"><polygon points="6,1 11,6 6,11 1,6" fill="none" stroke="var(--ref)" stroke-width="1.8"/></svg>多模型集成 / 流水线参照</span>
-    <span class="gp-leg-item"><svg width="20" height="12"><line x1="1" y1="6" x2="19" y2="6" stroke="var(--ours)" stroke-width="2" stroke-dasharray="4 3"/></svg>帕累托前沿</span>
+    <span class="gp-leg-item"><svg width="12" height="12"><circle cx="6" cy="6" r="4.5" fill="var(--spec)"/></svg>Other text specialists</span>
+    <span class="gp-leg-item"><svg width="12" height="12"><circle cx="6" cy="6" r="4.5" fill="var(--closed)"/></svg>Closed generative model</span>
+    <span class="gp-leg-item"><svg width="12" height="12"><circle cx="6" cy="6" r="4.5" fill="var(--gen)"/></svg>Open generalists</span>
+    <span class="gp-leg-item" id="refLeg" style="display:none"><svg width="12" height="12"><polygon points="6,1 11,6 6,11 1,6" fill="none" stroke="var(--ref)" stroke-width="1.8"/></svg>Ensemble / pipeline references</span>
+    <span class="gp-leg-item"><svg width="20" height="12"><line x1="1" y1="6" x2="19" y2="6" stroke="var(--ours)" stroke-width="2" stroke-dasharray="4 3"/></svg>Pareto frontier</span>
   </div>
   <div class="gp-plot" id="plot">
-    <svg id="svg" viewBox="0 0 760 440" role="img" aria-label="GlyphPeel 帕累托前沿散点图"></svg>
+    <svg id="svg" viewBox="0 0 900 440" role="img" aria-label="Mean fgIoU of each model against its word miss rate or speed, with the Pareto frontier"></svg>
     <div class="gp-tip" id="tip" hidden></div>
   </div>
 </div>
 </main>
 <script>
 const DATA = [
-  {"n": "GlyphPeel", "fam": "ours", "fg": 82.0, "f": 88.4, "miss": 5.0, "sec": 0.15, "ci": "[80.4, 83.7]", "mld": 88.5, "ours": true, "ref": false, "group": "GlyphPeel（本文）"},
-  {"n": "GlyphPeel-Lite", "fam": "ours", "fg": 78.9, "f": 86.4, "miss": 6.3, "sec": 0.10, "ci": "[77.2, 80.7]", "mld": 83.9, "ours": true, "ref": false, "group": "GlyphPeel（本文 · 35M 轻量版）"},
-  {"n": "Nano Banana 3 (闭源)", "fam": "closed", "fg": 77.6, "f": 85.0, "miss": 6.2, "sec": 22.1, "ci": "[75.7, 79.6]", "mld": 81.2, "ours": false, "ref": false, "group": "闭源生成模型（2K 黑白掩码，约 $0.066/张）"},
+  {"n": "GlyphPeel", "fam": "ours", "fg": 82.0, "f": 88.4, "miss": 5.0, "sec": 0.15, "ci": "[80.4, 83.7]", "mld": 88.5, "ours": true, "ref": false, "group": "GlyphPeel (ours)"},
+  {"n": "GlyphPeel-Lite", "fam": "ours", "fg": 78.9, "f": 86.4, "miss": 6.3, "sec": 0.10, "ci": "[77.2, 80.7]", "mld": 83.9, "ours": true, "ref": false, "group": "GlyphPeel (ours, 35M light version)"},
+  {"n": "Nano Banana 3 (closed)", "fam": "closed", "fg": 77.6, "f": 85.0, "miss": 6.2, "sec": 22.1, "ci": "[75.7, 79.6]", "mld": 81.2, "ours": false, "ref": false, "group": "Closed generative model (2K, black-and-white mask, about $0.066 per image)"},
   {"n": "Hi-SAM-H (HierText)", "fam": "hisam", "fg": 72.9, "f": 82.5, "miss": 10.4, "sec": 0.17, "ci": "[70.9, 75.0]", "mld": 71.3, "ours": false, "ref": false, "group": "Hi-SAM"},
-  {"n": "UPOCR", "fam": "spec", "fg": 72.0, "f": 82.8, "miss": 13.3, "sec": 0.46, "ci": "[69.7, 74.2]", "mld": 73.0, "ours": false, "ref": false, "group": "其他专用模型"},
-  {"n": "ConTextV", "fam": "spec", "fg": 71.0, "f": 78.5, "miss": 15.1, "sec": 2.34, "ci": "[68.8, 73.4]", "mld": 72.9, "ours": false, "ref": false, "group": "其他专用模型"},
+  {"n": "UPOCR", "fam": "spec", "fg": 72.0, "f": 82.8, "miss": 13.3, "sec": 0.46, "ci": "[69.7, 74.2]", "mld": 73.0, "ours": false, "ref": false, "group": "Other text specialist"},
+  {"n": "ConTextV", "fam": "spec", "fg": 71.0, "f": 78.5, "miss": 15.1, "sec": 2.34, "ci": "[68.8, 73.4]", "mld": 72.9, "ours": false, "ref": false, "group": "Other text specialist"},
   {"n": "Hi-SAM-H (TextSeg)", "fam": "hisam", "fg": 70.7, "f": 79.6, "miss": 36.2, "sec": 0.17, "ci": "[68.6, 72.7]", "mld": 62.6, "ours": false, "ref": false, "group": "Hi-SAM"},
   {"n": "Hi-SAM-H (Total-Text)", "fam": "hisam", "fg": 66.7, "f": 75.2, "miss": 31.6, "sec": 0.17, "ci": "[64.8, 68.7]", "mld": 49.6, "ours": false, "ref": false, "group": "Hi-SAM"},
-  {"n": "ST-SAM-B (TextSeg)", "fam": "spec", "fg": 65.8, "f": 74.1, "miss": 37.8, "sec": 0.09, "ci": "[63.9, 67.8]", "mld": 59.5, "ours": false, "ref": false, "group": "其他专用模型"},
-  {"n": "Hi-SAM-L 滑窗", "fam": "hisam", "fg": 65.1, "f": 81.8, "miss": 9.1, "sec": 1.12, "ci": "[62.6, 67.6]", "mld": 64.6, "ours": false, "ref": false, "group": "Hi-SAM"},
-  {"n": "SAM 3", "fam": "gen", "fg": 44.4, "f": 58.6, "miss": 39.0, "sec": 0.32, "ci": "[42.6, 46.3]", "mld": 40.2, "ours": false, "ref": false, "group": "开放词表分割"},
-  {"n": "教师流水线", "fam": "ref", "fg": 79.3, "f": 87.2, "miss": 9.1, "sec": 1.85, "ci": "[77.5, 81.2]", "mld": 83.5, "ours": false, "ref": true, "group": "多模型集成 / 流水线参照"},
-  {"n": "Hi-SAM 两版取最大", "fam": "ref", "fg": 77.3, "f": 86.5, "miss": 4.8, "sec": 1.29, "ci": "[75.3, 79.2]", "mld": 74.1, "ours": false, "ref": true, "group": "多模型集成 / 流水线参照"}
+  {"n": "ST-SAM-B (TextSeg)", "fam": "spec", "fg": 65.8, "f": 74.1, "miss": 37.8, "sec": 0.09, "ci": "[63.9, 67.8]", "mld": 59.5, "ours": false, "ref": false, "group": "Other text specialist"},
+  {"n": "Hi-SAM-L sliding", "fam": "hisam", "fg": 65.1, "f": 81.8, "miss": 9.1, "sec": 1.12, "ci": "[62.6, 67.6]", "mld": 64.6, "ours": false, "ref": false, "group": "Hi-SAM"},
+  {"n": "SAM 3", "fam": "gen", "fg": 44.4, "f": 58.6, "miss": 39.0, "sec": 0.32, "ci": "[42.6, 46.3]", "mld": 40.2, "ours": false, "ref": false, "group": "Open generalist (open-vocabulary segmentation)"},
+  {"n": "WeVisOne-VL-4B", "fam": "gen", "fg": 42.6, "f": 59.0, "miss": 49.8, "sec": 2.2, "ci": "[40.4, 45.0]", "mld": 36.5, "ours": false, "ref": false, "group": "Open generalist (vision-language model)"},
+  {"n": "Teacher pipeline", "fam": "ref", "fg": 79.3, "f": 87.2, "miss": 9.1, "sec": 1.85, "ci": "[77.5, 81.2]", "mld": 83.5, "ours": false, "ref": true, "group": "Ensemble / pipeline reference"},
+  {"n": "Hi-SAM max ensemble", "fam": "ref", "fg": 77.3, "f": 86.5, "miss": 4.8, "sec": 1.29, "ci": "[75.3, 79.2]", "mld": 74.1, "ours": false, "ref": true, "group": "Ensemble / pipeline reference"}
 ];
 const svg = document.getElementById('svg');
 const tip = document.getElementById('tip');
@@ -101,7 +102,7 @@ const refLeg = document.getElementById('refLeg');
 let mode = 'miss';
 
 const PAD = { l: 58, r: 24, t: 18, b: 50 };
-const W = 760, H = 440;
+const W = 900, H = 440;
 const PW = W - PAD.l - PAD.r, PH = H - PAD.t - PAD.b;
 
 const colorOf = d => d.ours ? 'var(--ours)' : d.ref ? 'var(--ref)' : d.fam === 'closed' ? 'var(--closed)' : d.fam === 'hisam' ? 'var(--hisam)' : d.fam === 'gen' ? 'var(--gen)' : 'var(--spec)';
@@ -110,17 +111,18 @@ const colorOf = d => d.ours ? 'var(--ours)' : d.ref ? 'var(--ref)' : d.fam === '
 const OFF_MISS = {
   "GlyphPeel": [12, -8, "start"],
   "GlyphPeel-Lite": [12, -2, "start"],
-  "Nano Banana 3 (闭源)": [11, 11, "start"],
+  "Nano Banana 3 (closed)": [11, 11, "start"],
   "Hi-SAM-H (HierText)": [11, -5, "start"],
   "UPOCR": [11, 2, "start"],
   "ConTextV": [11, 15, "start"],
   "Hi-SAM-H (TextSeg)": [-11, -6, "end"],
   "Hi-SAM-H (Total-Text)": [-11, 4, "end"],
   "ST-SAM-B (TextSeg)": [-11, 13, "end"],
-  "Hi-SAM-L 滑窗": [11, 4, "start"],
+  "Hi-SAM-L sliding": [11, 4, "start"],
   "SAM 3": [-11, -4, "end"],
-  "教师流水线": [11, -4, "start"],
-  "Hi-SAM 两版取最大": [-28, 22, "start"],
+  "WeVisOne-VL-4B": [-11, 4, "end"],
+  "Teacher pipeline": [11, -4, "start"],
+  "Hi-SAM max ensemble": [-28, 22, "start"],
 };
 const OFF_MISS_REF = {
   ...OFF_MISS,
@@ -129,17 +131,18 @@ const OFF_MISS_REF = {
 const OFF_SPEED = {
   "GlyphPeel": [12, -4, "start"],
   "GlyphPeel-Lite": [12, 8, "start"],
-  "Nano Banana 3 (闭源)": [-11, 4, "end"],
+  "Nano Banana 3 (closed)": [-11, 4, "end"],
   "Hi-SAM-H (HierText)": [11, -4, "start"],
   "UPOCR": [11, 4, "start"],
   "ConTextV": [11, 4, "start"],
   "Hi-SAM-H (TextSeg)": [11, 6, "start"],
   "Hi-SAM-H (Total-Text)": [11, 5, "start"],
   "ST-SAM-B (TextSeg)": [11, 14, "start"],
-  "Hi-SAM-L 滑窗": [11, 4, "start"],
+  "Hi-SAM-L sliding": [11, 4, "start"],
   "SAM 3": [11, 4, "start"],
-  "教师流水线": [-10, -8, "end"],
-  "Hi-SAM 两版取最大": [-10, 14, "end"],
+  "WeVisOne-VL-4B": [11, 4, "start"],
+  "Teacher pipeline": [-10, -8, "end"],
+  "Hi-SAM max ensemble": [-10, 14, "end"],
 };
 
 function el(tag, attrs, text) {
@@ -160,17 +163,17 @@ function render() {
 
   let xOf, xTicks, xFmt, xLabel;
   if (mode === 'miss') {
-    const xMin = 0, xMax = 42;
+    const xMin = 0, xMax = 52;
     xOf = v => PAD.l + (v - xMin) / (xMax - xMin) * PW;
-    xTicks = [0, 5, 10, 15, 20, 25, 30, 35, 40];
+    xTicks = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50];
     xFmt = v => v + '%';
-    xLabel = '8 集平均漏词率（越靠左漏词越少）';
+    xLabel = 'Mean word miss rate over the 8 test sets (lower is better)';
   } else {
     const lMin = Math.log10(0.07), lMax = Math.log10(38);
     xOf = v => PAD.l + (Math.log10(v) - lMin) / (lMax - lMin) * PW;
     xTicks = [0.1, 0.3, 1.0, 3.0, 10, 30];
     xFmt = v => v + 's';
-    xLabel = '单图平均推理耗时，对数轴（越靠左越快；本地模型为 RTX PRO 6000 独占实测）';
+    xLabel = 'Mean time per image, log scale (lower is better; local models timed alone on one RTX PRO 6000)';
   }
 
   // Ideal top-left highlight zone
@@ -178,7 +181,7 @@ function render() {
   const qy = yOf(75);
   svg.appendChild(el('rect', { class: 'gp-quad', x: PAD.l, y: PAD.t, width: qx - PAD.l, height: qy - PAD.t, rx: 4 }));
   svg.appendChild(el('text', { class: 'gp-quad-lbl', x: PAD.l + 10, y: PAD.t + 17 },
-    mode === 'miss' ? '高精低漏区（左上最优）' : '高速高精区（左上最优）'));
+    mode === 'miss' ? 'Accurate, few misses (top left is best)' : 'Fast and accurate (top left is best)'));
 
   // Grid Y
   for (const yv of [45, 50, 55, 60, 65, 70, 75, 80, 85]) {
@@ -195,7 +198,7 @@ function render() {
   svg.appendChild(el('line', { class: 'gp-axis-line', x1: PAD.l, y1: H - PAD.b, x2: W - PAD.r, y2: H - PAD.b }));
   svg.appendChild(el('line', { class: 'gp-axis-line', x1: PAD.l, y1: PAD.t, x2: PAD.l, y2: H - PAD.b }));
   svg.appendChild(el('text', { class: 'gp-axis-lbl', x: PAD.l + PW / 2, y: H - 10, 'text-anchor': 'middle' }, xLabel));
-  svg.appendChild(el('text', { class: 'gp-axis-lbl', transform: `translate(16,${PAD.t + PH / 2}) rotate(-90)`, 'text-anchor': 'middle' }, '8 个全量测试集平均 fgIoU（越高越好）'));
+  svg.appendChild(el('text', { class: 'gp-axis-lbl', transform: `translate(16,${PAD.t + PH / 2}) rotate(-90)`, 'text-anchor': 'middle' }, 'Mean fgIoU over the 8 full test sets (higher is better)'));
 
   // Single-model Pareto frontier (minimize x, maximize fg)
   const singles = DATA.filter(d => !d.ref).slice().sort((a, b) => (mode === 'miss' ? a.miss - b.miss : a.sec - b.sec));
@@ -244,11 +247,11 @@ function render() {
     }
     g.addEventListener('pointerenter', () => {
       tip.innerHTML = `<b>${d.n}</b><span class="sub">${d.group}</span>` +
-        `<div class="row"><span class="k">8 集平均 fgIoU</span><span><b>${d.fg.toFixed(1)}</b> ${d.ci}</span></div>` +
-        `<div class="row"><span class="k">8 集平均 F-score</span><span>${d.f.toFixed(1)}</span></div>` +
-        `<div class="row"><span class="k">8 集平均漏词率</span><span>${d.miss.toFixed(1)}%</span></div>` +
+        `<div class="row"><span class="k">8-set mean fgIoU</span><span><b>${d.fg.toFixed(1)}</b> ${d.ci}</span></div>` +
+        `<div class="row"><span class="k">8-set mean F-score</span><span>${d.f.toFixed(1)}</span></div>` +
+        `<div class="row"><span class="k">8-set mean word miss rate</span><span>${d.miss.toFixed(1)}%</span></div>` +
         `<div class="row"><span class="k">MLD-TS fgIoU</span><span>${d.mld.toFixed(1)}</span></div>` +
-        `<div class="row"><span class="k">8 集均速</span><span>${d.sec.toFixed(2)} 秒/张</span></div>`;
+        `<div class="row"><span class="k">8-set mean time</span><span>${d.sec.toFixed(2)} s/image</span></div>`;
       tip.hidden = false;
       const pr = plot.getBoundingClientRect();
       const scaleX = pr.width / W, scaleY = pr.height / H;

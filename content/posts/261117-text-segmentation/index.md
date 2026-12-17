@@ -14,6 +14,12 @@ math: true
 <!-- TODO
 glyphpeel的训练，推理，评测代码，模型，教师流水线生产出来的数据，教师流水线的代码，涉及到的各类实验（可以是非正式的 self-contained 代码），实验的评测结果，训练曲线，评估曲线等 -->
 
+{{< media
+src="assets/seg-compare.html"
+caption="各方法在同一张图上的 pixel-level 文字分割结果。fgIoU 是指预测文字前景与真值前景的交并比。"
+height="640px"
+>}}
+
 ## 引言
 
 像素级文字分割（Pixel-Level Text Segmentation）旨在输入任意图像后，逐像素分出属于文字笔画的前景，同时严格排除字间距与笔画空隙中的背景。作为文档理解、视觉编辑与内容生成的基础环节，这一能力在多个实际场景中至关重要：在电商详情页翻译、海报多语言本地化与场景文字擦除中，相比粗粒度的词框掩码，逐像素对齐的笔画掩码能够在修补字迹的同时完整保留字缝里的底纹与材质 [^xu_textseg] [^yu_eaformer] [^zhang_context]；在平面设计与特效编辑中，将成品海报或 AI 生成图中的文字干净剥离为独立图层，是实现局部调色、字体替换与重新排版的前提 [^xie_was]；而在近年来快速演进的文生图领域（如 Ideogram 4 [^ideogram_4]、MOSS-Image [^mosi_moss]、Reve 2.1 [^reve_2] 与 Canva Craft [^canva_craft]），将高度结构化的文字交由参数化渲染控制、让扩散模型专注非文字画面的图文解耦范式 [^yang_glyphcontrol] [^chen_textdiffuser] [^qu_igd]，同样需要面向海量真实图片与设计稿的大规模像素级文字图层监督。这些场景对分割质量提出了近乎苛刻的要求：边缘必须逐像素贴合，且召回必须完整——哪怕漏掉一个小词，剥离后的底图里就会残留显眼的脏字。
@@ -47,7 +53,7 @@ glyphpeel的训练，推理，评测代码，模型，教师流水线生产出�
 <!-- TODO: method-overview.svg 为初版暂用草图，版式、配色与图内细节后续还需重新精修，非最终稿 -->
 {{< media
 src="assets/method-overview.svg"
-caption="图 1：GlyphPeel 流程示意，用一张公开海报演示（训练实际使用 8 万张私有通用领域图像）。上：离线时经四个阶段依次得到文字框 B、教师掩码 M_T、三值伪标签 Y 与学生模型，推理时只对原图运行学生模型。下：阶段二在海报标题的两个框内的中间结果。框 A 的中文两版 Hi-SAM 都没有检出，由颜色掩码补回；框 B 的描边英文颜色聚类选错了类，以参考图为准。海报由 Forgemind ArchiMedia 以 CC BY 许可发布（暂用初版，待细节精修）。"
+caption="图 1：GlyphPeel 流程示意，用一张自制的活动海报演示（训练实际使用 8 万张私有通用领域图像）。上：离线时经四个阶段依次得到文字框 B、教师掩码 M_T、三值伪标签 Y 与学生模型，推理时只对原图运行学生模型。三值伪标签里有两处忽略：杯把被 Hi-SAM 当成了字，属于框外有响应的区域（红圈）；中文副标题框里教师的结果与参考图冲突，整框忽略（红框），学生模型最终仍把这一行分对。下：阶段二在两个框内的中间结果。框 A 的「茶」两版 Hi-SAM 都没有响应，直接采用颜色掩码；框 B 的标题带投影，颜色掩码把投影一并圈入，由参考图修掉。"
 >}}
 
 ### 阶段一：文字框定位
@@ -68,15 +74,9 @@ caption="图 2：11 个文字定位模型在 6 种文字系统（英、中、日
 - **颜色线索：** 字要让人看得见，就必须与底色区分开，这一点不分语种、字体和画风；并且文字框边缘的留白（padding）里出现文字的概率，远小于框内中央区域。在局部框内按颜色聚类，字和底自然分开，几乎不会整词漏掉；短处是不认识字，框内的下划线、小图标和同色花纹容易被一并划进来。
 - **预训练分割模型：** 它们在笔画标注上训练过，懂得字形结构、切出的边缘干净；短处是离开训练域就会成片漏字。我们用两个在训练域与推理尺度上互补的 Hi-SAM [^ye_hisam]：在 HierText 上训练的滑窗版 Hi-SAM-L 擅长密集小字，在 TextSeg 上训练的整图版 Hi-SAM-H 擅长大号艺术字。
 
-因此我们在每个框内让两者分工：预训练模型认得的字，边缘以它为准；它认不得的字，靠颜色兜底留下。这个阶段相应分成两部分，图 3 用图 1 中的琥珀框走了一遍：先用颜色把字找全，得到颜色掩码 $M_c$；再用分割模型把它修准，得到该框的教师掩码 $M_T$。
+因此我们在每个框内让两者分工：预训练模型认得的字，边缘以它为准；它认不得的字，靠颜色兜底留下。这个阶段相应分成两部分：先做框内颜色聚类，把字找全，得到颜色掩码 $M_c$；再做参考图引导合并，把边缘修准，得到该框的教师掩码 $M_T$。图 1 下半部分放大了海报里的两个框：框 A 是茶杯上的「茶」字，两版 Hi-SAM 都没有响应，靠颜色聚类补回；框 B 是带投影的标题，颜色聚类把投影也圈了进来，由参考图修掉。
 
-<!-- TODO: box-extraction.svg 为初版暂用草图，版式、放大倍率与标注细节后续还需重新精修，非最终稿 -->
-{{< media
-src="assets/box-extraction.svg"
-caption="图 3：阶段二的两部分在单个真实文字框（图 1 的琥珀框「滿$173」）内的中间结果。颜色找全：框内颜色聚类得到 M_c；分割模型修准：以 M_c 为裁判选出参考图，再按字色筛噪、逐块合并，得到教师掩码 M_T（暂用初版，待细节精修）。"
->}}
-
-**颜色找全。** 设单个文字框对应的像素集合为 $B$，其最外圈宽为 $b$ 像素的内边缘环为 $R \subset B$。将框内裁剪图转到感知均匀的 CIELAB 色彩空间，做 $K$-means 聚类，把 $B$ 划分为互不相交的颜色集合 $\{\Omega_1, \dots, \Omega_K\}$。哪几类是字，就靠上面说的位置规律来判断。对每一类 $c \in \{1, \dots, K\}$，分别计算它在整框内的面积占比 $a_c$、在边缘环上的像素占比 $r_c$，以及二者的比值——边缘富集比 $e_c$：
+**框内颜色聚类。** 设单个文字框对应的像素集合为 $B$，其最外圈宽为 $b$ 像素的内边缘环为 $R \subset B$。将框内裁剪图转到感知均匀的 CIELAB 色彩空间，做 $K$-means 聚类，把 $B$ 划分为互不相交的颜色集合 $\{\Omega_1, \dots, \Omega_K\}$。哪几类是字，就靠上面说的位置规律来判断。对每一类 $c \in \{1, \dots, K\}$，分别计算它在整框内的面积占比 $a_c$、在边缘环上的像素占比 $r_c$，以及二者的比值——边缘富集比 $e_c$：
 
 $$
 a_c = \frac{|\Omega_c|}{|B|}, \qquad
@@ -84,7 +84,7 @@ r_c = \frac{|\Omega_c \cap R|}{|R|}, \qquad
 e_c = \frac{r_c}{a_c}
 $$
 
-挑出哪几类是字，靠的是一个位置上的事实：若某类颜色在框内均匀分布，则 $e_c \approx 1$；底色贴着框边，在环上高度富集（$e_c > 1$）；而文字笔画居于框内中央，在环上显著稀疏（$e_c \ll 1$）。据此筛选文字候选类别集合 $\mathcal{C}_{\text{text}}$，再取并集并滤除极小孤立噪点，即得初始颜色掩码 $M_c$（如图 3 所示）：
+若某类颜色在框内均匀分布，则 $e_c \approx 1$；底色贴着框边，在环上高度富集（$e_c > 1$）；而文字笔画居于框内中央，在环上显著稀疏（$e_c \ll 1$）。据此筛选文字候选类别集合 $\mathcal{C}_{\text{text}}$，再取并集并滤除极小的孤立噪点，即得颜色掩码 $M_c$（如图 3(a) 所示）：
 
 $$
 \mathcal{C}_{\text{text}} =
@@ -446,6 +446,8 @@ caption="图 7：跳过文字框与「忽略」类、直接拿两版 Hi-SAM 概�
 [^khoreva_simple]: **Khoreva, Anna, et al.** *Simple Does It: Weakly Supervised Instance and Semantic Segmentation*. 2017. *CVPR*, https://arxiv.org/abs/1603.07485.
 
 [^kirillov_sam]: **Kirillov, Alexander, et al.** *Segment Anything*. 2023. *ICCV*, https://arxiv.org/abs/2304.02643.
+
+[^liang_wevisone]: **Liang, Tianming, et al.** *WeVisOne-VL: Unified Visual Perception from Objects to Pixels*. 2026. *arXiv*, https://arxiv.org/abs/2610.31329.
 
 [^liu_mots]: **Liu, Yang, et al.** *Multi-scenario Overlapping Text Segmentation with Depth Awareness*. 2025. *ICCV*, https://openaccess.thecvf.com/content/ICCV2025/html/Liu_Multi-scenario_Overlapping_Text_Segmentation_with_Depth_Awareness_ICCV_2025_paper.html.
 
