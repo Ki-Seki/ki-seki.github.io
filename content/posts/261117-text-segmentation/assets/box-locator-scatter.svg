@@ -1,0 +1,150 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="506" viewBox="0 0 880 506" role="img" aria-label="Box-region mIoU against median latency per image of 12 text localization models; bubble area is the model size">
+<defs><marker id="ft" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto"><path d="M0.6,0.8 L9.6,5 L0.6,9.2 Z" fill="#149e68"/></marker><marker id="ft2" viewBox="0 0 10 10" refX="7.4" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto"><path d="M0.4,0.6 L9.6,5 L0.4,9.4 L2.6,5 Z" fill="#149e68"/></marker></defs>
+<rect width="880" height="506" fill="#ffffff"/>
+<g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif">
+<rect x="58.0" y="32.0" width="800.0" height="420.0" rx="0" fill="#ffffff" stroke="none" stroke-width="0" />
+<line x1="58.0" y1="382.0" x2="858.0" y2="382.0" stroke="#e9edf1" stroke-width="1" />
+<line x1="58.0" y1="312.0" x2="858.0" y2="312.0" stroke="#e9edf1" stroke-width="1" />
+<line x1="58.0" y1="242.0" x2="858.0" y2="242.0" stroke="#e9edf1" stroke-width="1" />
+<line x1="58.0" y1="172.0" x2="858.0" y2="172.0" stroke="#e9edf1" stroke-width="1" />
+<line x1="58.0" y1="102.0" x2="858.0" y2="102.0" stroke="#e9edf1" stroke-width="1" />
+<text x="50.0" y="456.0" font-size="11.5" text-anchor="end" font-weight="400" fill="#5b6b7a" >30</text>
+<text x="50.0" y="386.0" font-size="11.5" text-anchor="end" font-weight="400" fill="#5b6b7a" >40</text>
+<text x="50.0" y="316.0" font-size="11.5" text-anchor="end" font-weight="400" fill="#5b6b7a" >50</text>
+<text x="50.0" y="246.0" font-size="11.5" text-anchor="end" font-weight="400" fill="#5b6b7a" >60</text>
+<text x="50.0" y="176.0" font-size="11.5" text-anchor="end" font-weight="400" fill="#5b6b7a" >70</text>
+<text x="50.0" y="106.0" font-size="11.5" text-anchor="end" font-weight="400" fill="#5b6b7a" >80</text>
+<text x="50.0" y="36.0" font-size="11.5" text-anchor="end" font-weight="400" fill="#5b6b7a" >90</text>
+<line x1="86.7" y1="32.0" x2="86.7" y2="452.0" stroke="#e9edf1" stroke-width="1" />
+<text x="86.7" y="469.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#5b6b7a" >0.05</text>
+<line x1="176.0" y1="32.0" x2="176.0" y2="452.0" stroke="#e9edf1" stroke-width="1" />
+<text x="176.0" y="469.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#5b6b7a" >0.1</text>
+<line x1="265.2" y1="32.0" x2="265.2" y2="452.0" stroke="#e9edf1" stroke-width="1" />
+<text x="265.2" y="469.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#5b6b7a" >0.2</text>
+<line x1="383.1" y1="32.0" x2="383.1" y2="452.0" stroke="#e9edf1" stroke-width="1" />
+<text x="383.1" y="469.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#5b6b7a" >0.5</text>
+<line x1="472.4" y1="32.0" x2="472.4" y2="452.0" stroke="#e9edf1" stroke-width="1" />
+<text x="472.4" y="469.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#5b6b7a" >1</text>
+<line x1="561.6" y1="32.0" x2="561.6" y2="452.0" stroke="#e9edf1" stroke-width="1" />
+<text x="561.6" y="469.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#5b6b7a" >2</text>
+<line x1="679.5" y1="32.0" x2="679.5" y2="452.0" stroke="#e9edf1" stroke-width="1" />
+<text x="679.5" y="469.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#5b6b7a" >5</text>
+<line x1="768.8" y1="32.0" x2="768.8" y2="452.0" stroke="#e9edf1" stroke-width="1" />
+<text x="768.8" y="469.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#5b6b7a" >10</text>
+<text x="858.0" y="469.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#5b6b7a" >20</text>
+<rect x="58.0" y="32.0" width="800.0" height="420.0" rx="0" fill="none" stroke="#b9c3cd" stroke-width="1.2" />
+<text x="58.0" y="21.0" font-size="12.5" text-anchor="start" font-weight="600" fill="#1e3244" >Box-region mIoU ↑</text>
+<text x="458.0" y="494.0" font-size="12.5" text-anchor="middle" font-weight="600" fill="#1e3244" >Median latency per image (s, log scale) ↓</text>
+<rect x="150.4" y="45.2" width="396.0" height="58.7" rx="8" fill="#eaf6ef" stroke="#bfe0cf" stroke-width="1.1" />
+<rect x="74.0" y="332.0" width="232.0" height="104.0" rx="7" fill="#ffffff" stroke="#d5dce3" stroke-width="1" />
+<circle cx="89.0" cy="351.0" r="5.4" fill="#149e68" fill-opacity="0.34" stroke="#149e68" stroke-width="1.5"/>
+<circle cx="89.0" cy="351.0" r="2" fill="#0d6b46"/>
+<text x="103.0" y="355.0" font-size="11.5" text-anchor="start" font-weight="400" fill="#2b4052" >Ours, fine-tuned</text>
+<circle cx="89.0" cy="373.0" r="5.4" fill="#2f6fb0" fill-opacity="0.24" stroke="#2f6fb0" stroke-width="1.5"/>
+<circle cx="89.0" cy="373.0" r="2" fill="#1f4f82"/>
+<text x="103.0" y="377.0" font-size="11.5" text-anchor="start" font-weight="400" fill="#2b4052" >Pre-trained VLMs, zero-shot</text>
+<rect x="85.4" y="391.4" width="7.2" height="7.2" rx="1.2" fill="#8a94a0" stroke="none" stroke-width="0" />
+<text x="103.0" y="399.0" font-size="11.5" text-anchor="start" font-weight="400" fill="#2b4052" >OCR text detectors (about 0.02B)</text>
+<line x1="89.0" y1="410.5" x2="89.0" y2="423.5" stroke="#5b6b7a" stroke-width="1.4" />
+<line x1="86.0" y1="410.5" x2="92.0" y2="410.5" stroke="#5b6b7a" stroke-width="1.4" />
+<line x1="86.0" y1="423.5" x2="92.0" y2="423.5" stroke="#5b6b7a" stroke-width="1.4" />
+<circle cx="89.0" cy="417.0" r="2" fill="#5b6b7a"/>
+<text x="103.0" y="421.0" font-size="11.5" text-anchor="start" font-weight="400" fill="#2b4052" >mIoU with its 95% interval</text>
+<rect x="682.0" y="332.0" width="160.0" height="104.0" rx="7" fill="#ffffff" stroke="#d5dce3" stroke-width="1" />
+<text x="762.0" y="351.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#2b4052" >Bubble area: parameters</text>
+<circle cx="708.0" cy="408.6" r="4.4" fill="#8a94a0" fill-opacity="0.16" stroke="#8a94a0" stroke-width="1.3"/>
+<text x="708.0" y="428.0" font-size="11" text-anchor="middle" font-weight="400" fill="#5b6b7a" >1B</text>
+<circle cx="748.0" cy="399.1" r="13.9" fill="#8a94a0" fill-opacity="0.16" stroke="#8a94a0" stroke-width="1.3"/>
+<text x="748.0" y="428.0" font-size="11" text-anchor="middle" font-weight="400" fill="#5b6b7a" >10B</text>
+<circle cx="804.0" cy="388.9" r="24.1" fill="#8a94a0" fill-opacity="0.16" stroke="#8a94a0" stroke-width="1.3"/>
+<text x="804.0" y="428.0" font-size="11" text-anchor="middle" font-weight="400" fill="#5b6b7a" >30B</text>
+<path d="M493.9,300.3 Q413.9,204.4 388.7,106.9" fill="none" stroke="#149e68" stroke-width="2.2" stroke-linecap="round" marker-end="url(#ft2)"/>
+<path d="M564.8,354.5 C424.4,386.5 356.5,317.9 333.5,106.9" fill="none" stroke="#149e68" stroke-width="2.2" stroke-linecap="round" marker-end="url(#ft2)"/>
+<rect x="145.5" y="245.9" width="196.0" height="58.0" rx="7" fill="#f3faf6" stroke="#bfe0cf" stroke-width="1.1" />
+<text x="156.5" y="263.9" font-size="12" text-anchor="start" font-weight="700" fill="#1a5e42" >Fine-tuning</text>
+<text x="156.5" y="279.4" font-size="10.8" text-anchor="start" font-weight="400" fill="#5b6b7a" >2B:  +33.9 mIoU · 2.6× faster</text>
+<text x="156.5" y="293.4" font-size="10.8" text-anchor="start" font-weight="400" fill="#5b6b7a" >0.8B:  +39.3 mIoU · 6.8× faster</text>
+<circle cx="796.3" cy="149.8" r="24.6" fill="#2f6fb0" fill-opacity="0.22" stroke="#2f6fb0" stroke-width="1.4"/>
+<circle cx="643.5" cy="166.2" r="13.7" fill="#2f6fb0" fill-opacity="0.22" stroke="#2f6fb0" stroke-width="1.4"/>
+<circle cx="622.1" cy="151.2" r="13.0" fill="#2f6fb0" fill-opacity="0.22" stroke="#2f6fb0" stroke-width="1.4"/>
+<circle cx="554.6" cy="304.7" r="12.4" fill="#2f6fb0" fill-opacity="0.22" stroke="#2f6fb0" stroke-width="1.4"/>
+<circle cx="379.7" cy="72.2" r="6.6" fill="#149e68" fill-opacity="0.34" stroke="#149e68" stroke-width="1.7"/>
+<circle cx="501.4" cy="309.3" r="6.6" fill="#2f6fb0" fill-opacity="0.22" stroke="#2f6fb0" stroke-width="1.4"/>
+<circle cx="521.6" cy="215.8" r="6.4" fill="#2f6fb0" fill-opacity="0.22" stroke="#2f6fb0" stroke-width="1.4"/>
+<circle cx="328.5" cy="77.1" r="4.1" fill="#149e68" fill-opacity="0.34" stroke="#149e68" stroke-width="1.7"/>
+<circle cx="574.4" cy="352.5" r="4.1" fill="#2f6fb0" fill-opacity="0.22" stroke="#2f6fb0" stroke-width="1.4"/>
+<circle cx="494.5" cy="203.6" r="3.9" fill="#2f6fb0" fill-opacity="0.22" stroke="#2f6fb0" stroke-width="1.4"/>
+<line x1="379.7" y1="87.8" x2="379.7" y2="57.2" stroke="#149e68" stroke-width="1.4" />
+<line x1="376.5" y1="87.8" x2="382.9" y2="87.8" stroke="#149e68" stroke-width="1.4" />
+<line x1="376.5" y1="57.2" x2="382.9" y2="57.2" stroke="#149e68" stroke-width="1.4" />
+<circle cx="379.7" cy="72.2" r="2.3" fill="#0d6b46"/>
+<line x1="328.5" y1="94.9" x2="328.5" y2="61.2" stroke="#149e68" stroke-width="1.4" />
+<line x1="325.3" y1="94.9" x2="331.7" y2="94.9" stroke="#149e68" stroke-width="1.4" />
+<line x1="325.3" y1="61.2" x2="331.7" y2="61.2" stroke="#149e68" stroke-width="1.4" />
+<circle cx="328.5" cy="77.1" r="2.3" fill="#0d6b46"/>
+<line x1="796.3" y1="177.0" x2="796.3" y2="124.8" stroke="#2f6fb0" stroke-width="1.4" />
+<line x1="793.1" y1="177.0" x2="799.5" y2="177.0" stroke="#2f6fb0" stroke-width="1.4" />
+<line x1="793.1" y1="124.8" x2="799.5" y2="124.8" stroke="#2f6fb0" stroke-width="1.4" />
+<circle cx="796.3" cy="149.8" r="2.3" fill="#1f4f82"/>
+<line x1="622.1" y1="176.7" x2="622.1" y2="125.9" stroke="#2f6fb0" stroke-width="1.4" />
+<line x1="618.9" y1="176.7" x2="625.3" y2="176.7" stroke="#2f6fb0" stroke-width="1.4" />
+<line x1="618.9" y1="125.9" x2="625.3" y2="125.9" stroke="#2f6fb0" stroke-width="1.4" />
+<circle cx="622.1" cy="151.2" r="2.3" fill="#1f4f82"/>
+<line x1="643.5" y1="196.6" x2="643.5" y2="137.4" stroke="#2f6fb0" stroke-width="1.4" />
+<line x1="640.3" y1="196.6" x2="646.7" y2="196.6" stroke="#2f6fb0" stroke-width="1.4" />
+<line x1="640.3" y1="137.4" x2="646.7" y2="137.4" stroke="#2f6fb0" stroke-width="1.4" />
+<circle cx="643.5" cy="166.2" r="2.3" fill="#1f4f82"/>
+<line x1="105.8" y1="194.2" x2="105.8" y2="164.1" stroke="#5f6b77" stroke-width="1.4" />
+<line x1="102.6" y1="194.2" x2="109.0" y2="194.2" stroke="#5f6b77" stroke-width="1.4" />
+<line x1="102.6" y1="164.1" x2="109.0" y2="164.1" stroke="#5f6b77" stroke-width="1.4" />
+<rect x="102.0" y="175.6" width="7.6" height="7.6" rx="1.2" fill="#8a94a0" stroke="#ffffff" stroke-width="1.2" />
+<line x1="91.8" y1="227.4" x2="91.8" y2="168.2" stroke="#5f6b77" stroke-width="1.4" />
+<line x1="88.6" y1="227.4" x2="95.0" y2="227.4" stroke="#5f6b77" stroke-width="1.4" />
+<line x1="88.6" y1="168.2" x2="95.0" y2="168.2" stroke="#5f6b77" stroke-width="1.4" />
+<rect x="88.0" y="192.7" width="7.6" height="7.6" rx="1.2" fill="#8a94a0" stroke="#ffffff" stroke-width="1.2" />
+<line x1="494.5" y1="239.6" x2="494.5" y2="167.7" stroke="#2f6fb0" stroke-width="1.4" />
+<line x1="491.3" y1="239.6" x2="497.7" y2="239.6" stroke="#2f6fb0" stroke-width="1.4" />
+<line x1="491.3" y1="167.7" x2="497.7" y2="167.7" stroke="#2f6fb0" stroke-width="1.4" />
+<circle cx="494.5" cy="203.6" r="2.3" fill="#1f4f82"/>
+<line x1="521.6" y1="247.5" x2="521.6" y2="183.8" stroke="#2f6fb0" stroke-width="1.4" />
+<line x1="518.4" y1="247.5" x2="524.8" y2="247.5" stroke="#2f6fb0" stroke-width="1.4" />
+<line x1="518.4" y1="183.8" x2="524.8" y2="183.8" stroke="#2f6fb0" stroke-width="1.4" />
+<circle cx="521.6" cy="215.8" r="2.3" fill="#1f4f82"/>
+<line x1="554.6" y1="336.4" x2="554.6" y2="272.5" stroke="#2f6fb0" stroke-width="1.4" />
+<line x1="551.4" y1="336.4" x2="557.8" y2="336.4" stroke="#2f6fb0" stroke-width="1.4" />
+<line x1="551.4" y1="272.5" x2="557.8" y2="272.5" stroke="#2f6fb0" stroke-width="1.4" />
+<circle cx="554.6" cy="304.7" r="2.3" fill="#1f4f82"/>
+<line x1="501.4" y1="345.2" x2="501.4" y2="272.2" stroke="#2f6fb0" stroke-width="1.4" />
+<line x1="498.2" y1="345.2" x2="504.6" y2="345.2" stroke="#2f6fb0" stroke-width="1.4" />
+<line x1="498.2" y1="272.2" x2="504.6" y2="272.2" stroke="#2f6fb0" stroke-width="1.4" />
+<circle cx="501.4" cy="309.3" r="2.3" fill="#1f4f82"/>
+<line x1="574.4" y1="390.1" x2="574.4" y2="315.2" stroke="#2f6fb0" stroke-width="1.4" />
+<line x1="571.2" y1="390.1" x2="577.6" y2="390.1" stroke="#2f6fb0" stroke-width="1.4" />
+<line x1="571.2" y1="315.2" x2="577.6" y2="315.2" stroke="#2f6fb0" stroke-width="1.4" />
+<circle cx="574.4" cy="352.5" r="2.3" fill="#1f4f82"/>
+<text x="394.4" y="67.2" font-size="12.3" text-anchor="start" font-weight="700" fill="#1a5e42" stroke="#eaf6ef" stroke-width="3" paint-order="stroke" stroke-linejoin="round">Qwen3.5-2B-Box (ours)</text>
+<text x="394.4" y="80.2" font-size="10.5" text-anchor="start" font-weight="400" fill="#5b6b7a" stroke="#eaf6ef" stroke-width="3" paint-order="stroke" stroke-linejoin="round">84.3 mIoU · 0.49 s</text>
+<text x="316.4" y="74.1" font-size="12.3" text-anchor="end" font-weight="700" fill="#1a5e42" stroke="#eaf6ef" stroke-width="3" paint-order="stroke" stroke-linejoin="round">Qwen3.5-0.8B-Box (ours)</text>
+<text x="316.4" y="87.1" font-size="10.5" text-anchor="end" font-weight="400" fill="#5b6b7a" stroke="#eaf6ef" stroke-width="3" paint-order="stroke" stroke-linejoin="round">83.6 · 0.33 s</text>
+<text x="796.3" y="103.8" font-size="12" text-anchor="middle" font-weight="500" fill="#1e3244" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">Gemma 4 31B</text>
+<text x="796.3" y="116.8" font-size="10.5" text-anchor="middle" font-weight="400" fill="#5b6b7a" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">73.2 · 12.39 s</text>
+<text x="622.1" y="104.9" font-size="12" text-anchor="middle" font-weight="500" fill="#1e3244" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">Qwen3-VL-8B</text>
+<text x="622.1" y="117.9" font-size="10.5" text-anchor="middle" font-weight="400" fill="#5b6b7a" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">73.0 · 3.20 s</text>
+<text x="665.2" y="164.2" font-size="12" text-anchor="start" font-weight="500" fill="#1e3244" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">Qwen3.5-9B</text>
+<text x="665.2" y="177.2" font-size="10.5" text-anchor="start" font-weight="400" fill="#5b6b7a" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">70.8 · 3.78 s</text>
+<text x="117.8" y="170.4" font-size="12" text-anchor="start" font-weight="500" fill="#1e3244" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">EasyOCR</text>
+<text x="117.8" y="183.4" font-size="10.5" text-anchor="start" font-weight="400" fill="#5b6b7a" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">68.9 · 0.06 s</text>
+<text x="103.8" y="211.5" font-size="12" text-anchor="start" font-weight="500" fill="#1e3244" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">PP-OCRv5</text>
+<text x="103.8" y="224.5" font-size="10.5" text-anchor="start" font-weight="400" fill="#5b6b7a" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">66.5 · 0.05 s</text>
+<text x="494.5" y="146.7" font-size="12" text-anchor="middle" font-weight="500" fill="#1e3244" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">Florence-2-large</text>
+<text x="494.5" y="159.7" font-size="10.5" text-anchor="middle" font-weight="400" fill="#5b6b7a" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">65.5 · 1.19 s</text>
+<text x="536.0" y="213.8" font-size="12" text-anchor="start" font-weight="500" fill="#1e3244" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">Qwen3-VL-2B</text>
+<text x="536.0" y="226.8" font-size="10.5" text-anchor="start" font-weight="400" fill="#5b6b7a" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">63.7 · 1.47 s</text>
+<text x="575.1" y="289.7" font-size="12" text-anchor="start" font-weight="500" fill="#1e3244" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">Gemma 4 E4B</text>
+<text x="575.1" y="302.7" font-size="10.5" text-anchor="start" font-weight="400" fill="#5b6b7a" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">51.0 · 1.90 s</text>
+<text x="486.8" y="316.3" font-size="12" text-anchor="end" font-weight="500" fill="#1e3244" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">Qwen3.5-2B</text>
+<text x="486.8" y="329.3" font-size="10.5" text-anchor="end" font-weight="400" fill="#5b6b7a" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">50.4 · 1.25 s</text>
+<text x="586.6" y="350.5" font-size="12" text-anchor="start" font-weight="500" fill="#1e3244" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">Qwen3.5-0.8B</text>
+<text x="586.6" y="363.5" font-size="10.5" text-anchor="start" font-weight="400" fill="#5b6b7a" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">44.2 · 2.21 s</text>
+</g>
+</svg>

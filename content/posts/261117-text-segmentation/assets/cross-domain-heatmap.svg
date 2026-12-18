@@ -1,0 +1,305 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="510" viewBox="0 36 1080 510" role="img" aria-label="Heat map of fgIoU on the eight full test sets, mean word miss rate and time per image, 12 end-to-end models">
+<rect x="0" y="0" width="1080" height="576" fill="#ffffff"/>
+<g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif">
+<text x="235.0" y="62" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1e3244">HierText</text>
+<text x="235.0" y="77" text-anchor="middle" font-size="10.8" fill="#7c90a0">1,634</text>
+<text x="308.0" y="62" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1e3244">WAS-R</text>
+<text x="308.0" y="77" text-anchor="middle" font-size="10.8" fill="#7c90a0">3,000</text>
+<text x="381.0" y="62" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1e3244">TextLogo3K</text>
+<text x="381.0" y="77" text-anchor="middle" font-size="10.8" fill="#7c90a0">300</text>
+<text x="454.0" y="62" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1e3244">FST</text>
+<text x="454.0" y="77" text-anchor="middle" font-size="10.8" fill="#7c90a0">233</text>
+<text x="527.0" y="62" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1e3244">COCO-TS</text>
+<text x="527.0" y="77" text-anchor="middle" font-size="10.8" fill="#7c90a0">100</text>
+<text x="600.0" y="62" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1e3244">MLT-S</text>
+<text x="600.0" y="77" text-anchor="middle" font-size="10.8" fill="#7c90a0">100</text>
+<text x="673.0" y="62" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1e3244">Crello</text>
+<text x="673.0" y="77" text-anchor="middle" font-size="10.8" fill="#7c90a0">300</text>
+<text x="746.0" y="62" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1e3244">MLD-TS</text>
+<text x="746.0" y="77" text-anchor="middle" font-size="10.8" fill="#7c90a0">230</text>
+<text x="836.0" y="62" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e3244">8-set mean</text>
+<text x="836.0" y="77" text-anchor="middle" font-size="10.8" fill="#7c90a0">fgIoU ↑</text>
+<text x="928.0" y="62" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e3244">Word miss rate</text>
+<text x="928.0" y="77" text-anchor="middle" font-size="10.8" fill="#7c90a0">8-set mean ↓</text>
+<text x="1014.0" y="62" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e3244">Time</text>
+<text x="1014.0" y="77" text-anchor="middle" font-size="10.8" fill="#7c90a0">s / image ↓</text>
+<line x1="790.5" y1="48" x2="790.5" y2="534" stroke="#d5dfe8" stroke-width="1.2"/>
+<line x1="20" y1="452" x2="1060" y2="452" stroke="#2d7a58" stroke-width="1.3" stroke-dasharray="4 3" opacity="0.7"/>
+<rect x="16" y="456" width="1048" height="78" rx="6" fill="#f4faf7" stroke="#b9d9c8" stroke-width="1.2"/>
+<text x="186" y="110.5" text-anchor="end" font-size="13" font-weight="600" fill="#5b3a8c">Nano Banana 3 (closed)</text>
+<rect x="200" y="90" width="70" height="32" rx="4" fill="#f2d9d8"/>
+<text x="235.0" y="110.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1e3244">67.2</text>
+<rect x="273" y="90" width="70" height="32" rx="4" fill="#d1edde"/>
+<text x="308.0" y="110.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1a4e37">84.9</text>
+<rect x="346" y="90" width="70" height="32" rx="4" fill="#ceecdc"/>
+<text x="381.0" y="110.5" text-anchor="middle" font-size="12.8" font-weight="700" fill="#1a4e37" text-decoration="underline">85.5</text>
+<rect x="419" y="90" width="70" height="32" rx="4" fill="#cfecdd"/>
+<text x="454.0" y="110.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1a4e37">74.5</text>
+<rect x="492" y="90" width="70" height="32" rx="4" fill="#f2f6f6"/>
+<text x="527.0" y="110.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1e3244">55.2</text>
+<rect x="565" y="90" width="70" height="32" rx="4" fill="#dcf0e6"/>
+<text x="600.0" y="110.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1e3244">80.4</text>
+<rect x="638" y="90" width="70" height="32" rx="4" fill="#d9efe4"/>
+<text x="673.0" y="110.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1a4e37">91.4</text>
+<rect x="711" y="90" width="70" height="32" rx="4" fill="#eff6f4"/>
+<text x="746.0" y="110.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1e3244">81.2</text>
+<rect x="800" y="90" width="72" height="32" rx="4" fill="#e2f2eb"/>
+<text x="836.0" y="110.5" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3244">77.6</text>
+<rect x="888" y="90" width="80" height="32" rx="4" fill="#d5edde"/>
+<text x="928.0" y="110.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1a4e37">6.2%</text>
+<rect x="978" y="90" width="72" height="32" rx="4" fill="#edb3ae"/>
+<text x="1014.0" y="110.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#8c2d27">22.1 s</text>
+<text x="186" y="146.5" text-anchor="end" font-size="13" font-weight="500" fill="#2b4052">Hi-SAM-H (HierText)</text>
+<rect x="200" y="126" width="70" height="32" rx="4" fill="#f7f7f8"/>
+<text x="235.0" y="146.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1e3244">79.4</text>
+<rect x="273" y="126" width="70" height="32" rx="4" fill="#f2f7f7"/>
+<text x="308.0" y="146.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1e3244">77.5</text>
+<rect x="346" y="126" width="70" height="32" rx="4" fill="#edb7b3"/>
+<text x="381.0" y="146.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#8c2d27">49.5</text>
+<rect x="419" y="126" width="70" height="32" rx="4" fill="#daefe5"/>
+<text x="454.0" y="146.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1e3244">72.1</text>
+<rect x="492" y="126" width="70" height="32" rx="4" fill="#ceecdc"/>
+<text x="527.0" y="146.5" text-anchor="middle" font-size="12.8" font-weight="700" fill="#1a4e37" text-decoration="underline">63.0</text>
+<rect x="565" y="126" width="70" height="32" rx="4" fill="#d7efe3"/>
+<text x="600.0" y="146.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1a4e37">81.4</text>
+<rect x="638" y="126" width="70" height="32" rx="4" fill="#e4f2ec"/>
+<text x="673.0" y="146.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1e3244">89.1</text>
+<rect x="711" y="126" width="70" height="32" rx="4" fill="#f4e4e4"/>
+<text x="746.0" y="146.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1e3244">71.3</text>
+<rect x="800" y="126" width="72" height="32" rx="4" fill="#f7f8fa"/>
+<text x="836.0" y="146.5" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3244">72.9</text>
+<rect x="888" y="126" width="80" height="32" rx="4" fill="#eff2e7"/>
+<text x="928.0" y="146.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1e3244">10.4%</text>
+<rect x="978" y="126" width="72" height="32" rx="4" fill="#ddefe1"/>
+<text x="1014.0" y="146.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1e3244">0.17 s</text>
+<text x="186" y="182.5" text-anchor="end" font-size="13" font-weight="500" fill="#2b4052">UPOCR</text>
+<rect x="200" y="162" width="70" height="32" rx="4" fill="#f6eff0"/>
+<text x="235.0" y="182.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1e3244">76.3</text>
+<rect x="273" y="162" width="70" height="32" rx="4" fill="#e7f3ee"/>
+<text x="308.0" y="182.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1e3244">80.0</text>
+<rect x="346" y="162" width="70" height="32" rx="4" fill="#f3dfdf"/>
+<text x="381.0" y="182.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1e3244">66.2</text>
+<rect x="419" y="162" width="70" height="32" rx="4" fill="#f2f7f6"/>
+<text x="454.0" y="182.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1e3244">66.8</text>
+<rect x="492" y="162" width="70" height="32" rx="4" fill="#f6eff0"/>
+<text x="527.0" y="182.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1e3244">50.3</text>
+<rect x="565" y="162" width="70" height="32" rx="4" fill="#edf5f3"/>
+<text x="600.0" y="182.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1e3244">76.5</text>
+<rect x="638" y="162" width="70" height="32" rx="4" fill="#f0f6f5"/>
+<text x="673.0" y="182.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1e3244">86.5</text>
+<rect x="711" y="162" width="70" height="32" rx="4" fill="#f4e8e9"/>
+<text x="746.0" y="182.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1e3244">73.0</text>
+<rect x="800" y="162" width="72" height="32" rx="4" fill="#f7f6f7"/>
+<text x="836.0" y="182.5" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3244">72.0</text>
+<rect x="888" y="162" width="80" height="32" rx="4" fill="#f8f1e7"/>
+<text x="928.0" y="182.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1e3244">13.3%</text>
+<rect x="978" y="162" width="72" height="32" rx="4" fill="#f4f3e8"/>
+<text x="1014.0" y="182.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1e3244">0.46 s</text>
+<text x="186" y="218.5" text-anchor="end" font-size="13" font-weight="500" fill="#2b4052">ConTextV</text>
+<rect x="200" y="198" width="70" height="32" rx="4" fill="#f6f3f5"/>
+<text x="235.0" y="218.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1e3244">78.0</text>
+<rect x="273" y="198" width="70" height="32" rx="4" fill="#d8efe3"/>
+<text x="308.0" y="218.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1a4e37">83.4</text>
+<rect x="346" y="198" width="70" height="32" rx="4" fill="#ebaeaa"/>
+<text x="381.0" y="218.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#8c2d27">46.1</text>
+<rect x="419" y="198" width="70" height="32" rx="4" fill="#d9efe4"/>
+<text x="454.0" y="218.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1a4e37">72.3</text>
+<rect x="492" y="198" width="70" height="32" rx="4" fill="#f5e9ea"/>
+<text x="527.0" y="218.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1e3244">47.8</text>
+<rect x="565" y="198" width="70" height="32" rx="4" fill="#e5f3ed"/>
+<text x="600.0" y="218.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1e3244">78.3</text>
+<rect x="638" y="198" width="70" height="32" rx="4" fill="#e2f2ea"/>
+<text x="673.0" y="218.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1e3244">89.6</text>
+<rect x="711" y="198" width="70" height="32" rx="4" fill="#f4e8e9"/>
+<text x="746.0" y="218.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1e3244">72.9</text>
+<rect x="800" y="198" width="72" height="32" rx="4" fill="#f6f3f5"/>
+<text x="836.0" y="218.5" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3244">71.0</text>
+<rect x="888" y="198" width="80" height="32" rx="4" fill="#f8ede3"/>
+<text x="928.0" y="218.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1e3244">15.1%</text>
+<rect x="978" y="198" width="72" height="32" rx="4" fill="#f4dbd3"/>
+<text x="1014.0" y="218.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1e3244">2.34 s</text>
+<text x="186" y="254.5" text-anchor="end" font-size="13" font-weight="500" fill="#2b4052">Hi-SAM-H (TextSeg)</text>
+<rect x="200" y="234" width="70" height="32" rx="4" fill="#ecb4b0"/>
+<text x="235.0" y="254.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#8c2d27">52.1</text>
+<rect x="273" y="234" width="70" height="32" rx="4" fill="#d2eddf"/>
+<text x="308.0" y="254.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1a4e37">84.6</text>
+<rect x="346" y="234" width="70" height="32" rx="4" fill="#e4f2ec"/>
+<text x="381.0" y="254.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1e3244">80.7</text>
+<rect x="419" y="234" width="70" height="32" rx="4" fill="#def1e8"/>
+<text x="454.0" y="254.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1e3244">71.1</text>
+<rect x="492" y="234" width="70" height="32" rx="4" fill="#f7f8fa"/>
+<text x="527.0" y="254.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1e3244">54.0</text>
+<rect x="565" y="234" width="70" height="32" rx="4" fill="#e2f2eb"/>
+<text x="600.0" y="254.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1e3244">79.0</text>
+<rect x="638" y="234" width="70" height="32" rx="4" fill="#f6eff0"/>
+<text x="673.0" y="254.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1e3244">81.3</text>
+<rect x="711" y="234" width="70" height="32" rx="4" fill="#f0cfcd"/>
+<text x="746.0" y="254.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#8c2d27">62.6</text>
+<rect x="800" y="234" width="72" height="32" rx="4" fill="#f6f2f4"/>
+<text x="836.0" y="254.5" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3244">70.7</text>
+<rect x="888" y="234" width="80" height="32" rx="4" fill="#efbcb6"/>
+<text x="928.0" y="254.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#8c2d27">36.2%</text>
+<rect x="978" y="234" width="72" height="32" rx="4" fill="#ddefe1"/>
+<text x="1014.0" y="254.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1e3244">0.17 s</text>
+<text x="186" y="290.5" text-anchor="end" font-size="13" font-weight="500" fill="#2b4052">Hi-SAM-H (Total-Text)</text>
+<rect x="200" y="270" width="70" height="32" rx="4" fill="#f0cecc"/>
+<text x="235.0" y="290.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#8c2d27">62.7</text>
+<rect x="273" y="270" width="70" height="32" rx="4" fill="#e2f2eb"/>
+<text x="308.0" y="290.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1e3244">81.1</text>
+<rect x="346" y="270" width="70" height="32" rx="4" fill="#eebfbc"/>
+<text x="381.0" y="290.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#8c2d27">52.9</text>
+<rect x="419" y="270" width="70" height="32" rx="4" fill="#e2f2eb"/>
+<text x="454.0" y="290.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1e3244">70.2</text>
+<rect x="492" y="270" width="70" height="32" rx="4" fill="#e8f4ef"/>
+<text x="527.0" y="290.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1e3244">57.3</text>
+<rect x="565" y="270" width="70" height="32" rx="4" fill="#eff6f4"/>
+<text x="600.0" y="290.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1e3244">76.2</text>
+<rect x="638" y="270" width="70" height="32" rx="4" fill="#f7f5f7"/>
+<text x="673.0" y="290.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1e3244">83.8</text>
+<rect x="711" y="270" width="70" height="32" rx="4" fill="#ebb0ab"/>
+<text x="746.0" y="290.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#8c2d27">49.6</text>
+<rect x="800" y="270" width="72" height="32" rx="4" fill="#f5e9e9"/>
+<text x="836.0" y="290.5" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3244">66.7</text>
+<rect x="888" y="270" width="80" height="32" rx="4" fill="#f1c6c0"/>
+<text x="928.0" y="290.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#8c2d27">31.6%</text>
+<rect x="978" y="270" width="72" height="32" rx="4" fill="#ddefe1"/>
+<text x="1014.0" y="290.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1e3244">0.17 s</text>
+<text x="186" y="326.5" text-anchor="end" font-size="13" font-weight="500" fill="#2b4052">ST-SAM-B (TextSeg)</text>
+<rect x="200" y="306" width="70" height="32" rx="4" fill="#ebada8"/>
+<text x="235.0" y="326.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#8c2d27">48.4</text>
+<rect x="273" y="306" width="70" height="32" rx="4" fill="#ddf0e7"/>
+<text x="308.0" y="326.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1e3244">82.3</text>
+<rect x="346" y="306" width="70" height="32" rx="4" fill="#f0cdcb"/>
+<text x="381.0" y="326.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#8c2d27">58.6</text>
+<rect x="419" y="306" width="70" height="32" rx="4" fill="#eaf4f0"/>
+<text x="454.0" y="326.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1e3244">68.6</text>
+<rect x="492" y="306" width="70" height="32" rx="4" fill="#f6f0f1"/>
+<text x="527.0" y="326.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1e3244">50.7</text>
+<rect x="565" y="306" width="70" height="32" rx="4" fill="#e4f2ec"/>
+<text x="600.0" y="326.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1e3244">78.6</text>
+<rect x="638" y="306" width="70" height="32" rx="4" fill="#f5eced"/>
+<text x="673.0" y="326.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1e3244">79.8</text>
+<rect x="711" y="306" width="70" height="32" rx="4" fill="#efc8c5"/>
+<text x="746.0" y="326.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#8c2d27">59.5</text>
+<rect x="800" y="306" width="72" height="32" rx="4" fill="#f4e7e7"/>
+<text x="836.0" y="326.5" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3244">65.8</text>
+<rect x="888" y="306" width="80" height="32" rx="4" fill="#eeb8b3"/>
+<text x="928.0" y="326.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#8c2d27">37.8%</text>
+<rect x="978" y="306" width="72" height="32" rx="4" fill="#ceecdc"/>
+<text x="1014.0" y="326.5" text-anchor="middle" font-size="12.8" font-weight="700" fill="#1a4e37" text-decoration="underline">0.09 s</text>
+<text x="186" y="362.5" text-anchor="end" font-size="13" font-weight="500" fill="#2b4052">Hi-SAM-L sliding</text>
+<rect x="200" y="342" width="70" height="32" rx="4" fill="#ceecdc"/>
+<text x="235.0" y="362.5" text-anchor="middle" font-size="12.8" font-weight="700" fill="#1a4e37" text-decoration="underline">89.0</text>
+<rect x="273" y="342" width="70" height="32" rx="4" fill="#f4e8e9"/>
+<text x="308.0" y="362.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1e3244">70.0</text>
+<rect x="346" y="342" width="70" height="32" rx="4" fill="#ecb1ac"/>
+<text x="381.0" y="362.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#8c2d27">47.2</text>
+<rect x="419" y="342" width="70" height="32" rx="4" fill="#f3e2e1"/>
+<text x="454.0" y="362.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1e3244">56.4</text>
+<rect x="492" y="342" width="70" height="32" rx="4" fill="#d2eddf"/>
+<text x="527.0" y="362.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1a4e37">62.1</text>
+<rect x="565" y="342" width="70" height="32" rx="4" fill="#ebb0ab"/>
+<text x="600.0" y="362.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#8c2d27">44.5</text>
+<rect x="638" y="342" width="70" height="32" rx="4" fill="#edf5f3"/>
+<text x="673.0" y="362.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1e3244">87.0</text>
+<rect x="711" y="342" width="70" height="32" rx="4" fill="#f1d4d3"/>
+<text x="746.0" y="362.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#8c2d27">64.6</text>
+<rect x="800" y="342" width="72" height="32" rx="4" fill="#f4e5e5"/>
+<text x="836.0" y="362.5" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3244">65.1</text>
+<rect x="888" y="342" width="80" height="32" rx="4" fill="#e7f1e4"/>
+<text x="928.0" y="362.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1e3244">9.1%</text>
+<rect x="978" y="342" width="72" height="32" rx="4" fill="#f7e8df"/>
+<text x="1014.0" y="362.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1e3244">1.12 s</text>
+<text x="186" y="398.5" text-anchor="end" font-size="13" font-weight="500" fill="#2b4052">SAM 3</text>
+<rect x="200" y="378" width="70" height="32" rx="4" fill="#ebada8"/>
+<text x="235.0" y="398.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#8c2d27">19.8</text>
+<rect x="273" y="378" width="70" height="32" rx="4" fill="#efc6c4"/>
+<text x="308.0" y="398.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#8c2d27">56.0</text>
+<rect x="346" y="378" width="70" height="32" rx="4" fill="#efc4c1"/>
+<text x="381.0" y="398.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#8c2d27">55.1</text>
+<rect x="419" y="378" width="70" height="32" rx="4" fill="#f1d0ce"/>
+<text x="454.0" y="398.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#8c2d27">49.1</text>
+<rect x="492" y="378" width="70" height="32" rx="4" fill="#edb7b3"/>
+<text x="527.0" y="398.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#8c2d27">27.3</text>
+<rect x="565" y="378" width="70" height="32" rx="4" fill="#f0cbc9"/>
+<text x="600.0" y="398.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#8c2d27">55.9</text>
+<rect x="638" y="378" width="70" height="32" rx="4" fill="#ebada8"/>
+<text x="673.0" y="398.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#8c2d27">52.0</text>
+<rect x="711" y="378" width="70" height="32" rx="4" fill="#ebada8"/>
+<text x="746.0" y="398.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#8c2d27">40.2</text>
+<rect x="800" y="378" width="72" height="32" rx="4" fill="#ecb3ae"/>
+<text x="836.0" y="398.5" text-anchor="middle" font-size="13" font-weight="700" fill="#8c2d27">44.4</text>
+<rect x="888" y="378" width="80" height="32" rx="4" fill="#edb5b0"/>
+<text x="928.0" y="398.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#8c2d27">39.0%</text>
+<rect x="978" y="378" width="72" height="32" rx="4" fill="#ecf2e6"/>
+<text x="1014.0" y="398.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1e3244">0.32 s</text>
+<text x="186" y="434.5" text-anchor="end" font-size="13" font-weight="500" fill="#2b4052">WeVisOne-VL-4B</text>
+<rect x="200" y="414" width="70" height="32" rx="4" fill="#ebada8"/>
+<text x="235.0" y="434.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#8c2d27">12.9</text>
+<rect x="273" y="414" width="70" height="32" rx="4" fill="#f3e0df"/>
+<text x="308.0" y="434.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1e3244">66.4</text>
+<rect x="346" y="414" width="70" height="32" rx="4" fill="#f1d3d1"/>
+<text x="381.0" y="434.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#8c2d27">61.1</text>
+<rect x="419" y="414" width="70" height="32" rx="4" fill="#f0cbc9"/>
+<text x="454.0" y="434.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#8c2d27">47.3</text>
+<rect x="492" y="414" width="70" height="32" rx="4" fill="#ebada8"/>
+<text x="527.0" y="434.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#8c2d27">2.8</text>
+<rect x="565" y="414" width="70" height="32" rx="4" fill="#f0cac7"/>
+<text x="600.0" y="434.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#8c2d27">55.3</text>
+<rect x="638" y="414" width="70" height="32" rx="4" fill="#edb8b4"/>
+<text x="673.0" y="434.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#8c2d27">58.3</text>
+<rect x="711" y="414" width="70" height="32" rx="4" fill="#ebada8"/>
+<text x="746.0" y="434.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#8c2d27">36.5</text>
+<rect x="800" y="414" width="72" height="32" rx="4" fill="#ebaeaa"/>
+<text x="836.0" y="434.5" text-anchor="middle" font-size="13" font-weight="700" fill="#8c2d27">42.6</text>
+<rect x="888" y="414" width="80" height="32" rx="4" fill="#edb3ae"/>
+<text x="928.0" y="434.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#8c2d27">49.8%</text>
+<rect x="978" y="414" width="72" height="32" rx="4" fill="#f5dcd4"/>
+<text x="1014.0" y="434.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1e3244">2.2 s</text>
+<text x="186" y="482.5" text-anchor="end" font-size="13" font-weight="700" fill="#1a5e42">GlyphPeel-Lite</text>
+<rect x="200" y="462" width="70" height="32" rx="4" fill="#ebf4f1"/>
+<text x="235.0" y="482.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1e3244">82.7</text>
+<rect x="273" y="462" width="70" height="32" rx="4" fill="#e5f3ed"/>
+<text x="308.0" y="482.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1e3244">80.4</text>
+<rect x="346" y="462" width="70" height="32" rx="4" fill="#e5f3ed"/>
+<text x="381.0" y="482.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1e3244">80.4</text>
+<rect x="419" y="462" width="70" height="32" rx="4" fill="#ddf0e7"/>
+<text x="454.0" y="482.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1e3244">71.5</text>
+<rect x="492" y="462" width="70" height="32" rx="4" fill="#e1f2ea"/>
+<text x="527.0" y="482.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1e3244">58.8</text>
+<rect x="565" y="462" width="70" height="32" rx="4" fill="#cfecdd"/>
+<text x="600.0" y="482.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1a4e37">83.1</text>
+<rect x="638" y="462" width="70" height="32" rx="4" fill="#def1e8"/>
+<text x="673.0" y="482.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1e3244">90.4</text>
+<rect x="711" y="462" width="70" height="32" rx="4" fill="#e3f2eb"/>
+<text x="746.0" y="482.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1e3244">83.9</text>
+<rect x="800" y="462" width="72" height="32" rx="4" fill="#dcf0e6"/>
+<text x="836.0" y="482.5" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3244">78.9</text>
+<rect x="888" y="462" width="80" height="32" rx="4" fill="#d6eddf"/>
+<text x="928.0" y="482.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1a4e37">6.3%</text>
+<rect x="978" y="462" width="72" height="32" rx="4" fill="#d0ecdd"/>
+<text x="1014.0" y="482.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1a4e37">0.10 s</text>
+<text x="186" y="518.5" text-anchor="end" font-size="13" font-weight="700" fill="#1a5e42">GlyphPeel</text>
+<rect x="200" y="498" width="70" height="32" rx="4" fill="#ddf0e7"/>
+<text x="235.0" y="518.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1e3244">85.8</text>
+<rect x="273" y="498" width="70" height="32" rx="4" fill="#ceecdc"/>
+<text x="308.0" y="518.5" text-anchor="middle" font-size="12.8" font-weight="700" fill="#1a4e37" text-decoration="underline">85.5</text>
+<rect x="346" y="498" width="70" height="32" rx="4" fill="#d9efe4"/>
+<text x="381.0" y="518.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1a4e37">83.0</text>
+<rect x="419" y="498" width="70" height="32" rx="4" fill="#ceecdc"/>
+<text x="454.0" y="518.5" text-anchor="middle" font-size="12.8" font-weight="700" fill="#1a4e37" text-decoration="underline">74.7</text>
+<rect x="492" y="498" width="70" height="32" rx="4" fill="#d7efe2"/>
+<text x="527.0" y="518.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1a4e37">61.1</text>
+<rect x="565" y="498" width="70" height="32" rx="4" fill="#ceecdc"/>
+<text x="600.0" y="518.5" text-anchor="middle" font-size="12.8" font-weight="700" fill="#1a4e37" text-decoration="underline">83.4</text>
+<rect x="638" y="498" width="70" height="32" rx="4" fill="#ceecdc"/>
+<text x="673.0" y="518.5" text-anchor="middle" font-size="12.8" font-weight="700" fill="#1a4e37" text-decoration="underline">93.9</text>
+<rect x="711" y="498" width="70" height="32" rx="4" fill="#ceecdc"/>
+<text x="746.0" y="518.5" text-anchor="middle" font-size="12.8" font-weight="700" fill="#1a4e37" text-decoration="underline">88.5</text>
+<rect x="800" y="498" width="72" height="32" rx="4" fill="#ceecdc"/>
+<text x="836.0" y="518.5" text-anchor="middle" font-size="13" font-weight="700" fill="#1a4e37" text-decoration="underline">82.0</text>
+<rect x="888" y="498" width="80" height="32" rx="4" fill="#ceecdc"/>
+<text x="928.0" y="518.5" text-anchor="middle" font-size="12.8" font-weight="700" fill="#1a4e37" text-decoration="underline">5.0%</text>
+<rect x="978" y="498" width="72" height="32" rx="4" fill="#daeee0"/>
+<text x="1014.0" y="518.5" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1a4e37">0.15 s</text>
+</g></svg>
