@@ -3,293 +3,359 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GlyphPeel: Pareto frontier of accuracy, word miss rate and speed</title>
+<title>GlyphPeel: results on the eight full test sets, as a table and as accuracy against word miss rate and time</title>
 <style>
 :root{--theme:#fff;--entry:#fff;--primary:#1e1e1e;--secondary:#687480;--tertiary:#d4dbe2;--content:#1f2933;--border:#e5eaef;color-scheme:light}
 :root[data-theme="dark"]{--theme:#1d1e20;--entry:#282a2e;--primary:#e0e2e5;--secondary:#9aa3ad;--tertiary:#454950;--content:#cfd4da;--border:#35383e;color-scheme:dark}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--theme);color:var(--content);font-family:-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', 'Segoe UI', Arial, sans-serif;font-size:15px;line-height:1.5}
+html,body{margin:0;background:var(--theme);color:var(--content);font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, 'PingFang SC', sans-serif;font-size:15px;line-height:1.5}
 html.embedded,html.embedded body{background:transparent}
 main{margin:0;padding:12px 14px 10px}
-html.embedded main{padding:4px 0 8px}
-.gp-wrap{--ours:#257856;--ours-soft:rgba(37,120,86,.10);--hisam:#2a6fb3;--spec:#7b8896;--gen:#c25b4e;--closed:#7b52ab;--ref:#c47a22;
-  --ink:var(--primary);--ink2:var(--secondary);--grid:var(--border);--base:var(--tertiary);--surf:var(--theme);position:relative}
-:root[data-theme="dark"] .gp-wrap{--ours:#4cb587;--ours-soft:rgba(76,181,135,.13);--hisam:#5fa2e6;--spec:#97a4b2;--gen:#e0786c;--closed:#a884d6;--ref:#e39b42}
-.gp-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;margin:0 0 10px;padding:0 4px}
-.gp-tabs{display:inline-flex;background:var(--border);padding:3px;border-radius:8px;gap:2px}
-.gp-tab{border:0;background:transparent;color:var(--ink2);font:inherit;font-size:13px;font-weight:500;padding:5px 12px;border-radius:6px;cursor:pointer;transition:all .15s}
-.gp-tab[aria-pressed="true"]{background:var(--entry);color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.08)}
-.gp-toggle{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink2);cursor:pointer;user-select:none}
-.gp-toggle input{accent-color:var(--ref);cursor:pointer}
-.gp-legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 0 6px;padding:0 4px;font-size:12.5px;color:var(--ink2)}
-.gp-leg-item{display:inline-flex;align-items:center;gap:6px}
+html.embedded main{padding:4px 0 6px}
+.gp{--ink:#1e3244;--ink2:#5b6b7a;--grid:#e9edf1;--frame:#b9c3cd;--surf:var(--theme);
+  --ours:#149e68;--ours-ink:#1a5e42;--hisam:#2f6fb0;--spec:#8a94a0;--gen:#66727f;--closed:#b83f8a;--closed-ink:#8f2f6c;--ref:#e08a1c;
+  --dom:rgba(96,112,128,.075);--box:#f4faf7;--box-line:#b9d9c8;--rule:#d5dfe8;position:relative}
+:root[data-theme="dark"] .gp{--ink:#dde3ea;--ink2:#9aa6b2;--grid:#2e3136;--frame:#50565e;
+  --ours:#2aa574;--ours-ink:#7fd9b0;--hisam:#5898de;--spec:#9aa5b0;--gen:#7f8b98;--closed:#dc6aae;--closed-ink:#e9a3cd;--ref:#cf8630;
+  --dom:rgba(170,184,198,.075);--box:rgba(42,165,116,.10);--box-line:#2f6a50;--rule:#3a3f46}
+.gp-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 10px}
+.gp-tabs{display:inline-flex;flex-wrap:wrap;background:var(--border);padding:3px;border-radius:9px;gap:2px}
+.gp-tab{border:0;background:transparent;color:var(--secondary);font:inherit;font-size:13px;font-weight:500;padding:5px 13px;border-radius:7px;cursor:pointer;transition:background .15s,color .15s}
+.gp-tab:hover{color:var(--primary)}
+.gp-tab[aria-selected="true"]{background:var(--entry);color:var(--primary);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.10)}
+.gp-tab:focus-visible{outline:2px solid var(--ours);outline-offset:1px}
 .gp-plot{position:relative}
-.gp-plot svg{display:block;width:100%;height:auto;overflow:visible}
-.gp-grid{stroke:var(--grid);stroke-width:1}
-.gp-axis-line{stroke:var(--base);stroke-width:1.2}
-.gp-tick{font-size:11.5px;fill:var(--ink2);font-variant-numeric:tabular-nums}
-.gp-axis-lbl{font-size:12.5px;fill:var(--ink);font-weight:500}
-.gp-quad{fill:var(--ours-soft)}
-.gp-quad-lbl{font-size:12.5px;font-weight:600;fill:var(--ours)}
-.gp-quad-sub{font-size:11px;fill:var(--ink2)}
-.gp-front{fill:none;stroke:var(--ours);stroke-width:2;stroke-dasharray:5 3.5;opacity:.85}
-.gp-pt{cursor:pointer}
-.gp-dot{stroke:var(--surf);stroke-width:2;transition:transform .12s,opacity .15s}
-.gp-diamond{fill:var(--surf);stroke-width:2.2;transition:transform .12s,opacity .15s}
-.gp-pt:hover .gp-dot,.gp-pt:hover .gp-diamond{stroke-width:2.8}
-.gp-lab{font-size:11.5px;fill:var(--ink2);pointer-events:none;transition:opacity .15s}
-.gp-lab.strong{fill:var(--ours);font-weight:700;font-size:12.5px}
-.gp-lab.ref{fill:var(--ref);font-weight:500}
-.gp-leader{stroke:var(--ink2);stroke-width:.85;opacity:.55;pointer-events:none}
-.gp-tip{position:absolute;z-index:5;pointer-events:none;min-width:210px;padding:9px 12px;border-radius:7px;
-  background:var(--entry);color:var(--ink);border:1px solid var(--grid);box-shadow:0 6px 18px rgba(0,0,0,.13);font-size:12px;line-height:1.55}
-.gp-tip b{display:block;font-size:13px;margin-bottom:2px}
-.gp-tip .sub{display:block;font-size:11px;color:var(--ink2);margin-bottom:5px}
-.gp-tip .row{display:flex;justify-content:space-between;gap:16px;font-variant-numeric:tabular-nums}
-.gp-tip .k{color:var(--ink2)}
+.gp-plot svg{display:block;width:100%;height:auto;overflow:visible;user-select:none;-webkit-user-select:none}
+/* table view */
+.t-h1{font-size:11.2px;font-weight:600;fill:var(--ink)}
+.t-h1.sum{font-weight:700}
+.t-h2{font-size:10.3px;fill:var(--ink2)}
+.t-h2.metric{font-size:10.7px;font-weight:600;fill:var(--ink)}
+.t-name{font-size:12.2px;font-weight:500;fill:var(--ink)}
+.t-name.closed{font-weight:600;fill:var(--closed-ink)}
+.t-name.ours{font-weight:700;fill:var(--ours-ink)}
+.t-name.ref{font-style:italic;fill:var(--ink2)}
+.t-val{font-size:12px;font-weight:500;font-variant-numeric:tabular-nums}
+.t-val.mean{font-size:12.4px;font-weight:700}
+.t-val.top{font-weight:700;text-decoration:underline}
+.t-rule{stroke:var(--rule);stroke-width:1.2}
+.t-span{stroke:var(--frame);stroke-width:1}
+.t-box{fill:var(--box);stroke:var(--box-line);stroke-width:1.2}
+.t-note{font-size:10.6px;fill:var(--ink2);letter-spacing:.2px}
+.row{transition:opacity .12s}
+.rows.hov .row{opacity:.4}
+.rows.hov .row.on{opacity:1}
+/* scatter views */
+.g-grid{stroke:var(--grid);stroke-width:1}
+.g-frame{fill:none;stroke:var(--frame);stroke-width:1.2}
+.g-tick{font-size:11.5px;fill:var(--ink2);font-variant-numeric:tabular-nums}
+.g-axis{font-size:12.5px;font-weight:600;fill:var(--ink)}
+.g-dom{fill:var(--dom)}
+.g-front{fill:none;stroke:var(--ours);stroke-width:2;stroke-dasharray:6 4;stroke-linejoin:round}
+.g-better{font-size:11.5px;font-style:italic;fill:var(--ink2)}
+.g-better-line{stroke:var(--ink2);stroke-width:1.4;stroke-linecap:round}
+.g-better-head{fill:var(--ink2)}
+.g-lab{font-size:11.8px;fill:var(--ink2);pointer-events:none;paint-order:stroke;stroke:var(--surf);stroke-width:3px;stroke-linejoin:round}
+.g-lab.ours{font-size:12.8px;font-weight:700;fill:var(--ours-ink)}
+.g-lab.ref{font-style:italic}
+.g-halo{fill:var(--ours);opacity:.17}
+.g-pt .m{transition:stroke-width .12s}
+.g-pt.on .m{stroke:var(--ink);stroke-width:2.6}
+.g-leg{fill:var(--surf);stroke:var(--frame);stroke-width:1;opacity:.94}
+.g-leg-t{font-size:11.5px;fill:var(--ink2)}
+.gp-tip{position:absolute;z-index:5;pointer-events:none;width:252px;padding:10px 12px 9px;border-radius:8px;
+  background:var(--entry);color:var(--primary);border:1px solid var(--border);box-shadow:0 8px 22px rgba(0,0,0,.14);font-size:12px;line-height:1.55}
+.gp-tip b{font-weight:650}
+.gp-tip .n{display:block;font-size:13px;font-weight:700;margin-bottom:1px}
+.gp-tip .sub{display:block;font-size:11px;line-height:1.4;color:var(--secondary);margin-bottom:6px}
+.gp-tip .row2{display:flex;justify-content:space-between;gap:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.gp-tip .k{color:var(--secondary)}
+.gp-tip .ci{color:var(--secondary)}
+.gp-tip .cap{display:block;margin-top:6px;padding-top:6px;border-top:1px solid var(--border);font-size:11px;color:var(--secondary)}
+.gp-tip .sets{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:0 8px;font-variant-numeric:tabular-nums;font-size:11.5px}
+.gp-tip .sets span:nth-child(even){text-align:right;padding-right:6px}
+.gp-tip .sets span:nth-child(4n){padding-right:0}
+.gp-tab .s{display:none}
+/* narrow screens: short tab names; the table keeps a readable size and scrolls sideways */
+@media (max-width:520px){.gp-tab{font-size:12px;padding:5px 10px}.gp-tab .l{display:none}.gp-tab .s{display:inline}
+  .gp-plot.is-table{overflow-x:auto;-webkit-overflow-scrolling:touch}.gp-plot.is-table svg{min-width:640px}}
 </style>
 </head>
 <body>
 <main>
-<div class="gp-wrap" id="gp">
+<div class="gp" id="gp">
   <div class="gp-bar">
-    <div class="gp-tabs" role="group" aria-label="Choose the horizontal axis">
-      <button type="button" class="gp-tab" data-mode="miss" aria-pressed="true">fgIoU × word miss rate</button>
-      <button type="button" class="gp-tab" data-mode="speed" aria-pressed="false">fgIoU × speed (s/image)</button>
+    <div class="gp-tabs" role="tablist" aria-label="Choose a view of the results">
+      <button type="button" class="gp-tab" role="tab" data-view="table" aria-selected="true" aria-label="Scores by test set"><span class="l">Scores by test set</span><span class="s">By test set</span></button>
+      <button type="button" class="gp-tab" role="tab" data-view="miss" aria-selected="false" aria-label="fgIoU vs. word miss rate"><span class="l">fgIoU vs. word miss rate</span><span class="s">vs. miss rate</span></button>
+      <button type="button" class="gp-tab" role="tab" data-view="time" aria-selected="false" aria-label="fgIoU vs. time"><span class="l">fgIoU vs. time</span><span class="s">vs. time</span></button>
     </div>
-    <label class="gp-toggle">
-      <input type="checkbox" id="showRefs">
-      <span>Show ensemble and pipeline references</span>
-    </label>
-  </div>
-  <div class="gp-legend">
-    <span class="gp-leg-item"><svg width="12" height="12"><circle cx="6" cy="6" r="5" fill="var(--ours)"/></svg>GlyphPeel (ours)</span>
-    <span class="gp-leg-item"><svg width="12" height="12"><circle cx="6" cy="6" r="4.5" fill="var(--hisam)"/></svg>Hi-SAM</span>
-    <span class="gp-leg-item"><svg width="12" height="12"><circle cx="6" cy="6" r="4.5" fill="var(--spec)"/></svg>Other text specialists</span>
-    <span class="gp-leg-item"><svg width="12" height="12"><circle cx="6" cy="6" r="4.5" fill="var(--closed)"/></svg>Closed generative model</span>
-    <span class="gp-leg-item"><svg width="12" height="12"><circle cx="6" cy="6" r="4.5" fill="var(--gen)"/></svg>Open generalists</span>
-    <span class="gp-leg-item" id="refLeg" style="display:none"><svg width="12" height="12"><polygon points="6,1 11,6 6,11 1,6" fill="none" stroke="var(--ref)" stroke-width="1.8"/></svg>Ensemble / pipeline references</span>
-    <span class="gp-leg-item"><svg width="20" height="12"><line x1="1" y1="6" x2="19" y2="6" stroke="var(--ours)" stroke-width="2" stroke-dasharray="4 3"/></svg>Pareto frontier</span>
   </div>
   <div class="gp-plot" id="plot">
-    <svg id="svg" viewBox="0 0 900 440" role="img" aria-label="Mean fgIoU of each model against its word miss rate or speed, with the Pareto frontier"></svg>
+    <svg id="svg" viewBox="0 0 900 512" role="img"></svg>
     <div class="gp-tip" id="tip" hidden></div>
   </div>
 </div>
 </main>
 <script>
+(() => {
+'use strict';
+// Written by build_fig6_merged.py from the two result tables of index.md; do not edit the numbers here.
+const SETS = [["HierText", "1,634"], ["WAS-R", "3,000"], ["TextLogo3K", "300"], ["FST", "233"], ["COCO-TS", "100"], ["MLT-S", "100"], ["Crello", "300"], ["MLD-TS", "230"]];
 const DATA = [
-  {"n": "GlyphPeel", "fam": "ours", "fg": 82.0, "f": 88.4, "miss": 5.0, "sec": 0.15, "ci": "[80.4, 83.7]", "mld": 88.5, "ours": true, "ref": false, "group": "GlyphPeel (ours)"},
-  {"n": "GlyphPeel-Lite", "fam": "ours", "fg": 78.9, "f": 86.4, "miss": 6.3, "sec": 0.10, "ci": "[77.2, 80.7]", "mld": 83.9, "ours": true, "ref": false, "group": "GlyphPeel (ours, 35M light version)"},
-  {"n": "Nano Banana 3 (closed)", "fam": "closed", "fg": 77.6, "f": 85.0, "miss": 6.2, "sec": 22.1, "ci": "[75.7, 79.6]", "mld": 81.2, "ours": false, "ref": false, "group": "Closed generative model (2K, black-and-white mask, about $0.066 per image)"},
-  {"n": "Hi-SAM-H (HierText)", "fam": "hisam", "fg": 72.9, "f": 82.5, "miss": 10.4, "sec": 0.17, "ci": "[70.9, 75.0]", "mld": 71.3, "ours": false, "ref": false, "group": "Hi-SAM"},
-  {"n": "UPOCR", "fam": "spec", "fg": 72.0, "f": 82.8, "miss": 13.3, "sec": 0.46, "ci": "[69.7, 74.2]", "mld": 73.0, "ours": false, "ref": false, "group": "Other text specialist"},
-  {"n": "ConTextV", "fam": "spec", "fg": 71.0, "f": 78.5, "miss": 15.1, "sec": 2.34, "ci": "[68.8, 73.4]", "mld": 72.9, "ours": false, "ref": false, "group": "Other text specialist"},
-  {"n": "Hi-SAM-H (TextSeg)", "fam": "hisam", "fg": 70.7, "f": 79.6, "miss": 36.2, "sec": 0.17, "ci": "[68.6, 72.7]", "mld": 62.6, "ours": false, "ref": false, "group": "Hi-SAM"},
-  {"n": "Hi-SAM-H (Total-Text)", "fam": "hisam", "fg": 66.7, "f": 75.2, "miss": 31.6, "sec": 0.17, "ci": "[64.8, 68.7]", "mld": 49.6, "ours": false, "ref": false, "group": "Hi-SAM"},
-  {"n": "ST-SAM-B (TextSeg)", "fam": "spec", "fg": 65.8, "f": 74.1, "miss": 37.8, "sec": 0.09, "ci": "[63.9, 67.8]", "mld": 59.5, "ours": false, "ref": false, "group": "Other text specialist"},
-  {"n": "Hi-SAM-L sliding", "fam": "hisam", "fg": 65.1, "f": 81.8, "miss": 9.1, "sec": 1.12, "ci": "[62.6, 67.6]", "mld": 64.6, "ours": false, "ref": false, "group": "Hi-SAM"},
-  {"n": "SAM 3", "fam": "gen", "fg": 44.4, "f": 58.6, "miss": 39.0, "sec": 0.32, "ci": "[42.6, 46.3]", "mld": 40.2, "ours": false, "ref": false, "group": "Open generalist (open-vocabulary segmentation)"},
-  {"n": "WeVisOne-VL-4B", "fam": "gen", "fg": 42.6, "f": 59.0, "miss": 49.8, "sec": 2.2, "ci": "[40.4, 45.0]", "mld": 36.5, "ours": false, "ref": false, "group": "Open generalist (vision-language model)"},
-  {"n": "Teacher pipeline", "fam": "ref", "fg": 79.3, "f": 87.2, "miss": 9.1, "sec": 1.85, "ci": "[77.5, 81.2]", "mld": 83.5, "ours": false, "ref": true, "group": "Ensemble / pipeline reference"},
-  {"n": "Hi-SAM max ensemble", "fam": "ref", "fg": 77.3, "f": 86.5, "miss": 4.8, "sec": 1.29, "ci": "[75.3, 79.2]", "mld": 74.1, "ours": false, "ref": true, "group": "Ensemble / pipeline reference"}
+  {"n": "Nano Banana 3 (closed)", "fam": "closed", "group": "Closed generative model (2K, black-and-white mask prompt, about $0.066 per image)", "sets": [67.2, 84.9, 85.5, 74.5, 55.2, 80.4, 91.4, 81.2], "fg": 77.6, "ci": [75.7, 79.6], "f": 85.0, "miss": 6.2, "sec": 22.1, "time": "22.1"},
+  {"n": "Hi-SAM-H (HierText)", "fam": "hisam", "group": "Hi-SAM", "sets": [79.4, 77.5, 49.5, 72.1, 63.0, 81.4, 89.1, 71.3], "fg": 72.9, "ci": [70.9, 75.0], "f": 82.5, "miss": 10.4, "sec": 0.17, "time": "0.17"},
+  {"n": "UPOCR", "fam": "spec", "group": "Other text specialist", "sets": [76.3, 80.0, 66.2, 66.8, 50.3, 76.5, 86.5, 73.0], "fg": 72.0, "ci": [69.7, 74.2], "f": 82.8, "miss": 13.3, "sec": 0.46, "time": "0.46"},
+  {"n": "ConTextV", "fam": "spec", "group": "Other text specialist", "sets": [78.0, 83.4, 46.1, 72.3, 47.8, 78.3, 89.6, 72.9], "fg": 71.0, "ci": [68.8, 73.4], "f": 78.5, "miss": 15.1, "sec": 2.34, "time": "2.34"},
+  {"n": "Hi-SAM-H (TextSeg)", "fam": "hisam", "group": "Hi-SAM", "sets": [52.1, 84.6, 80.7, 71.1, 54.0, 79.0, 81.3, 62.6], "fg": 70.7, "ci": [68.6, 72.7], "f": 79.6, "miss": 36.2, "sec": 0.17, "time": "0.17"},
+  {"n": "Hi-SAM-H (Total-Text)", "fam": "hisam", "group": "Hi-SAM", "sets": [62.7, 81.1, 52.9, 70.2, 57.3, 76.2, 83.8, 49.6], "fg": 66.7, "ci": [64.8, 68.7], "f": 75.2, "miss": 31.6, "sec": 0.17, "time": "0.17"},
+  {"n": "ST-SAM-B (TextSeg)", "fam": "spec", "group": "Other text specialist", "sets": [48.4, 82.3, 58.6, 68.6, 50.7, 78.6, 79.8, 59.5], "fg": 65.8, "ci": [63.9, 67.8], "f": 74.1, "miss": 37.8, "sec": 0.09, "time": "0.09"},
+  {"n": "Hi-SAM-L sliding", "fam": "hisam", "group": "Hi-SAM", "sets": [89.0, 70.0, 47.2, 56.4, 62.1, 44.5, 87.0, 64.6], "fg": 65.1, "ci": [62.6, 67.6], "f": 81.8, "miss": 9.1, "sec": 1.12, "time": "1.12"},
+  {"n": "SAM 3", "fam": "gen", "group": "Open generalist (open-vocabulary segmentation)", "sets": [19.8, 56.0, 55.1, 49.1, 27.3, 55.9, 52.0, 40.2], "fg": 44.4, "ci": [42.6, 46.3], "f": 58.6, "miss": 39.0, "sec": 0.32, "time": "0.32"},
+  {"n": "WeVisOne-VL-4B", "fam": "gen", "group": "Open generalist (vision-language model)", "sets": [12.9, 66.4, 61.1, 47.3, 2.8, 55.3, 58.3, 36.5], "fg": 42.6, "ci": [40.4, 45.0], "f": 59.0, "miss": 49.8, "sec": 2.2, "time": "2.2"},
+  {"n": "GlyphPeel-Lite", "fam": "ours", "group": "Ours, the light version with 35M parameters", "sets": [82.7, 80.4, 80.4, 71.5, 58.8, 83.1, 90.4, 83.9], "fg": 78.9, "ci": [77.1, 80.8], "f": 86.4, "miss": 6.3, "sec": 0.1, "time": "0.10"},
+  {"n": "GlyphPeel", "fam": "ours", "group": "Ours", "sets": [85.8, 85.5, 83.0, 74.7, 61.1, 83.4, 93.9, 88.5], "fg": 82.0, "ci": [80.3, 83.7], "f": 88.4, "miss": 5.0, "sec": 0.15, "time": "0.15"},
+  {"n": "Teacher pipeline", "fam": "ref", "group": "Multi-model reference: the pipeline that labels GlyphPeel's training images", "sets": [82.7, 85.3, 77.9, 72.8, 58.4, 83.2, 90.5, 83.5], "fg": 79.3, "ci": [77.5, 81.2], "f": 87.2, "miss": 9.1, "sec": 1.85, "time": "1.85"},
+  {"n": "Hi-SAM max ensemble", "fam": "ref", "group": "Multi-model reference: pixel-wise maximum of two Hi-SAM models", "sets": [80.9, 84.1, 81.2, 71.7, 61.4, 81.5, 83.7, 74.1], "fg": 77.3, "ci": [75.3, 79.2], "f": 86.5, "miss": 4.8, "sec": 1.29, "time": "1.29"}
 ];
-const svg = document.getElementById('svg');
-const tip = document.getElementById('tip');
-const plot = document.getElementById('plot');
-const showRefs = document.getElementById('showRefs');
-const refLeg = document.getElementById('refLeg');
-let mode = 'miss';
 
-const PAD = { l: 58, r: 24, t: 18, b: 50 };
-const W = 900, H = 440;
-const PW = W - PAD.l - PAD.r, PH = H - PAD.t - PAD.b;
+const NS = 'http://www.w3.org/2000/svg';
+const svg = document.getElementById('svg'), tip = document.getElementById('tip'), plot = document.getElementById('plot');
+const W = 900, H = 512;
+const VIEWS = ['table', 'miss', 'time'];
+let view = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'table';
+const dark = () => document.documentElement.dataset.theme === 'dark';
 
-const colorOf = d => d.ours ? 'var(--ours)' : d.ref ? 'var(--ref)' : d.fam === 'closed' ? 'var(--closed)' : d.fam === 'hisam' ? 'var(--hisam)' : d.fam === 'gen' ? 'var(--gen)' : 'var(--spec)';
-
-// Custom clean label offsets (dx, dy, anchor) per mode so zero overlaps!
-const OFF_MISS = {
-  "GlyphPeel": [12, -8, "start"],
-  "GlyphPeel-Lite": [12, -2, "start"],
-  "Nano Banana 3 (closed)": [11, 11, "start"],
-  "Hi-SAM-H (HierText)": [11, -5, "start"],
-  "UPOCR": [11, 2, "start"],
-  "ConTextV": [11, 15, "start"],
-  "Hi-SAM-H (TextSeg)": [-11, -6, "end"],
-  "Hi-SAM-H (Total-Text)": [-11, 4, "end"],
-  "ST-SAM-B (TextSeg)": [-11, 13, "end"],
-  "Hi-SAM-L sliding": [11, 4, "start"],
-  "SAM 3": [-11, -4, "end"],
-  "WeVisOne-VL-4B": [-11, 4, "end"],
-  "Teacher pipeline": [11, -4, "start"],
-  "Hi-SAM max ensemble": [-28, 22, "start"],
-};
-const OFF_MISS_REF = {
-  ...OFF_MISS,
-  "GlyphPeel-Lite": [-11, -3, "end"],
-};
-const OFF_SPEED = {
-  "GlyphPeel": [12, -4, "start"],
-  "GlyphPeel-Lite": [12, 8, "start"],
-  "Nano Banana 3 (closed)": [-11, 4, "end"],
-  "Hi-SAM-H (HierText)": [11, -4, "start"],
-  "UPOCR": [11, 4, "start"],
-  "ConTextV": [11, 4, "start"],
-  "Hi-SAM-H (TextSeg)": [11, 6, "start"],
-  "Hi-SAM-H (Total-Text)": [11, 5, "start"],
-  "ST-SAM-B (TextSeg)": [11, 14, "start"],
-  "Hi-SAM-L sliding": [11, 4, "start"],
-  "SAM 3": [11, 4, "start"],
-  "WeVisOne-VL-4B": [11, 4, "start"],
-  "Teacher pipeline": [-10, -8, "end"],
-  "Hi-SAM max ensemble": [-10, 14, "end"],
-};
-
-function el(tag, attrs, text) {
-  const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
-  for (const [k, v] of Object.entries(attrs || {})) e.setAttribute(k, v);
-  if (text !== undefined) e.textContent = text;
+function el(tag, attrs, text, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined && text !== null) e.textContent = text;
+  (parent || svg).appendChild(e);
   return e;
 }
 
-function render() {
-  svg.innerHTML = '';
-  const withRef = showRefs.checked;
-  refLeg.style.display = withRef ? 'inline-flex' : 'none';
-  const pts = DATA.filter(d => withRef || !d.ref);
-
-  const yMin = 40, yMax = 88;
-  const yOf = v => PAD.t + (yMax - v) / (yMax - yMin) * PH;
-
-  let xOf, xTicks, xFmt, xLabel;
-  if (mode === 'miss') {
-    const xMin = 0, xMax = 52;
-    xOf = v => PAD.l + (v - xMin) / (xMax - xMin) * PW;
-    xTicks = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50];
-    xFmt = v => v + '%';
-    xLabel = 'Mean word miss rate over the 8 test sets (lower is better)';
-  } else {
-    const lMin = Math.log10(0.07), lMax = Math.log10(38);
-    xOf = v => PAD.l + (Math.log10(v) - lMin) / (lMax - lMin) * PW;
-    xTicks = [0.1, 0.3, 1.0, 3.0, 10, 30];
-    xFmt = v => v + 's';
-    xLabel = 'Mean time per image, log scale (lower is better; local models timed alone on one RTX PRO 6000)';
+/* ---------- view 1: the table (the former static figure, plus the F-score column and the two references) ---------- */
+// Cell color = gap to the best single model of the column, piecewise linear between three stops (as in the static figure).
+const G = [206, 236, 220], GD = [28, 92, 66];
+const HEAT = {
+  light: { fg: [[0, G], [9, [247, 248, 250]], [40, [235, 173, 168]]], miss: [[0, G], [7, [249, 244, 234]], [35, [237, 179, 174]]],
+           time: [[0, G], [0.8, [249, 244, 234]], [2.4, [237, 179, 174]]], ink: ['#1a4e37', '#1e3244', '#8c2d27'] },
+  dark:  { fg: [[0, GD], [9, [46, 50, 56]], [40, [120, 52, 48]]], miss: [[0, GD], [7, [58, 54, 44]], [35, [120, 52, 48]]],
+           time: [[0, GD], [0.8, [58, 54, 44]], [2.4, [120, 52, 48]]], ink: ['#c9f2df', '#d8dde3', '#f8d4cf'] },
+};
+function heat(kind, gap) {
+  const pal = HEAT[dark() ? 'dark' : 'light'], stops = pal[kind], g = Math.max(0, gap);
+  let rgb = stops[2][1];
+  for (let i = 0; i < 2; i++) {
+    const [g0, c0] = stops[i], [g1, c1] = stops[i + 1];
+    if (g <= g1) { const t = (g - g0) / (g1 - g0); rgb = c0.map((a, j) => Math.round(a + (c1[j] - a) * t)); break; }
   }
+  const m = stops[1][0], e = stops[2][0];
+  return { fill: `rgb(${rgb.join(',')})`, ink: g <= 0.28 * m ? pal.ink[0] : (g - m) / (e - m) >= 0.45 ? pal.ink[2] : pal.ink[1] };
+}
+const r1 = v => Math.round(v * 10) / 10;
 
-  // Ideal top-left highlight zone
-  const qx = mode === 'miss' ? xOf(12) : xOf(0.85);
-  const qy = yOf(75);
-  svg.appendChild(el('rect', { class: 'gp-quad', x: PAD.l, y: PAD.t, width: qx - PAD.l, height: qy - PAD.t, rx: 4 }));
-  svg.appendChild(el('text', { class: 'gp-quad-lbl', x: PAD.l + 10, y: PAD.t + 17 },
-    mode === 'miss' ? 'Accurate, few misses (top left is best)' : 'Fast and accurate (top left is best)'));
-
-  // Grid Y
-  for (const yv of [45, 50, 55, 60, 65, 70, 75, 80, 85]) {
-    const py = yOf(yv);
-    svg.appendChild(el('line', { class: 'gp-grid', x1: PAD.l, y1: py, x2: W - PAD.r, y2: py }));
-    svg.appendChild(el('text', { class: 'gp-tick', x: PAD.l - 8, y: py + 4, 'text-anchor': 'end' }, yv));
+function renderTable() {
+  svg.setAttribute('aria-label', `fgIoU on the eight full test sets, with the 8-set mean fgIoU, F-score, word miss rate and time per image, for ${DATA.length} systems; each cell is shaded by its gap to the best single model of its column`);
+  const singles = DATA.filter(d => d.fam !== 'ref');
+  const base = singles.filter(d => d.fam !== 'ours'), ours = singles.filter(d => d.fam === 'ours'), refs = DATA.filter(d => d.fam === 'ref');
+  const cols = SETS.map(([name, n], k) => ({ x: 158 + 57 * k, w: 53, t1: name, t2: n, kind: 'fg', val: d => d.sets[k], txt: v => v.toFixed(1) })).concat([
+    { x: 627, w: 56, t2: 'fgIoU ↑', kind: 'fg', val: d => d.fg, txt: v => v.toFixed(1), metric: true, mean: true },
+    { x: 687, w: 52, t2: 'F-score ↑', kind: 'fg', val: d => d.f, txt: v => v.toFixed(1), metric: true },
+    { x: 743, w: 90, t2: 'Word miss rate ↓', kind: 'miss', val: d => d.miss, txt: v => v.toFixed(1) + '%', metric: true },
+    { x: 837, w: 56, t1: 'Time', t2: 's / image ↓', kind: 'time', val: d => d.sec, txt: (v, d) => d.time + ' s', sum: true },
+  ]);
+  for (const c of cols) {
+    c.best = c.kind === 'fg' ? Math.max(...singles.map(c.val)) : Math.min(...singles.map(c.val));
+    if (c.t1) el('text', { class: 't-h1' + (c.sum ? ' sum' : ''), x: c.x + c.w / 2, y: 17, 'text-anchor': 'middle' }, c.t1);
+    el('text', { class: 't-h2' + (c.metric ? ' metric' : ''), x: c.x + c.w / 2, y: 33, 'text-anchor': 'middle' }, c.t2);
   }
-  // Grid X
-  for (const xv of xTicks) {
-    const px = xOf(xv);
-    svg.appendChild(el('line', { class: 'gp-grid', x1: px, y1: PAD.t, x2: px, y2: H - PAD.b }));
-    svg.appendChild(el('text', { class: 'gp-tick', x: px, y: H - PAD.b + 18, 'text-anchor': 'middle' }, xFmt(xv)));
-  }
-  svg.appendChild(el('line', { class: 'gp-axis-line', x1: PAD.l, y1: H - PAD.b, x2: W - PAD.r, y2: H - PAD.b }));
-  svg.appendChild(el('line', { class: 'gp-axis-line', x1: PAD.l, y1: PAD.t, x2: PAD.l, y2: H - PAD.b }));
-  svg.appendChild(el('text', { class: 'gp-axis-lbl', x: PAD.l + PW / 2, y: H - 10, 'text-anchor': 'middle' }, xLabel));
-  svg.appendChild(el('text', { class: 'gp-axis-lbl', transform: `translate(16,${PAD.t + PH / 2}) rotate(-90)`, 'text-anchor': 'middle' }, 'Mean fgIoU over the 8 full test sets (higher is better)'));
-
-  // Single-model Pareto frontier (minimize x, maximize fg)
-  const singles = DATA.filter(d => !d.ref).slice().sort((a, b) => (mode === 'miss' ? a.miss - b.miss : a.sec - b.sec));
-  const front = [];
-  let bestY = -1;
-  for (const d of singles) {
-    if (d.fg > bestY) { front.push(d); bestY = d.fg; }
-  }
-  if (front.length >= 2) {
-    const pstr = front.map(d => `${xOf(mode === 'miss' ? d.miss : d.sec).toFixed(1)},${yOf(d.fg).toFixed(1)}`).join(' ');
-    svg.appendChild(el('polyline', { class: 'gp-front', points: pstr }));
-  } else if (front.length === 1) {
-    // Single dominating point (GlyphPeel + Zoom dominates all single models on both fgIoU AND miss rate!)
-    const d = front[0];
-    const fx = xOf(d.miss), fy = yOf(d.fg);
-    svg.appendChild(el('polyline', { class: 'gp-front', points: `${fx},${H - PAD.b} ${fx},${fy} ${W - PAD.r},${fy}` }));
-  }
-
-  const offs = mode === 'miss' ? (withRef ? OFF_MISS_REF : OFF_MISS) : OFF_SPEED;
-  // Draw labels then points
-  for (const d of pts) {
-    const cx = xOf(mode === 'miss' ? d.miss : d.sec);
-    const cy = yOf(d.fg);
-    const [dx, dy, anc] = offs[d.n] || [10, 4, 'start'];
-    svg.appendChild(el('text', {
-      class: 'gp-lab' + (d.ours ? ' strong' : d.ref ? ' ref' : ''),
-      x: cx + dx, y: cy + dy, 'text-anchor': anc
-    }, d.n));
-  }
-
-  for (const d of pts) {
-    const cx = xOf(mode === 'miss' ? d.miss : d.sec);
-    const cy = yOf(d.fg);
-    const g = el('g', { class: 'gp-pt' });
-    g.appendChild(el('circle', { cx, cy, r: 12, fill: 'transparent' }));
-    if (d.ref) {
-      g.appendChild(el('polygon', {
-        class: 'gp-diamond',
-        points: `${cx},${cy-6.5} ${cx+6.5},${cy} ${cx},${cy+6.5} ${cx-6.5},${cy}`,
-        stroke: colorOf(d)
-      }));
-    } else {
-      g.appendChild(el('circle', {
-        class: 'gp-dot', cx, cy, r: d.ours ? 7 : 5.2, fill: colorOf(d)
-      }));
+  el('text', { class: 't-h1 sum', x: 730, y: 15, 'text-anchor': 'middle' }, '8-set mean');       // spans the three metric columns
+  el('line', { class: 't-span', x1: 631, y1: 20.5, x2: 829, y2: 20.5 });
+  const RP = 30, RH = 26, y0 = 46;
+  const yBox = y0 + RP * base.length + 2, yRef = yBox + 8 + RP * ours.length + 4 + 28;
+  el('line', { class: 't-rule', x1: 620.5, y1: 6, x2: 620.5, y2: yRef + RP * refs.length - 4 });
+  el('rect', { class: 't-box', x: 6, y: yBox, width: 888, height: 8 + RP * ours.length + 4, rx: 7 });
+  const note = el('text', { class: 't-note', x: 8, y: yRef - 9 }, 'References: multi-model systems, outside the ranking');
+  el('line', { class: 't-rule', x1: 8 + note.getComputedTextLength() + 10, y1: yRef - 12.5, x2: 894, y2: yRef - 12.5 });
+  const rows = el('g', { class: 'rows' });
+  const drawRow = (d, y) => {
+    const g = el('g', { class: 'row', 'data-n': d.n }, null, rows);
+    el('rect', { x: 0, y: y - 2, width: W, height: RP, fill: 'transparent' }, null, g);
+    el('text', { class: 't-name ' + d.fam, x: 150, y: y + 17.5, 'text-anchor': 'end' }, d.n, g);
+    for (const c of cols) {
+      const v = c.val(d);
+      const gap = c.kind === 'time' ? Math.round(Math.log10(v / c.best) * 1000) / 1000 : c.kind === 'miss' ? r1(v - c.best) : r1(c.best - v);
+      const h = heat(c.kind, gap), top = d.fam !== 'ref' && gap === 0;
+      el('rect', { x: c.x, y, width: c.w, height: RH, rx: 4, fill: h.fill }, null, g);
+      el('text', { class: 't-val' + (c.mean ? ' mean' : '') + (top ? ' top' : ''), x: c.x + c.w / 2, y: y + 17.5, 'text-anchor': 'middle', fill: h.ink }, c.txt(v, d), g);
     }
-    g.addEventListener('pointerenter', () => {
-      tip.innerHTML = `<b>${d.n}</b><span class="sub">${d.group}</span>` +
-        `<div class="row"><span class="k">8-set mean fgIoU</span><span><b>${d.fg.toFixed(1)}</b> ${d.ci}</span></div>` +
-        `<div class="row"><span class="k">8-set mean F-score</span><span>${d.f.toFixed(1)}</span></div>` +
-        `<div class="row"><span class="k">8-set mean word miss rate</span><span>${d.miss.toFixed(1)}%</span></div>` +
-        `<div class="row"><span class="k">MLD-TS fgIoU</span><span>${d.mld.toFixed(1)}</span></div>` +
-        `<div class="row"><span class="k">8-set mean time</span><span>${d.sec.toFixed(2)} s/image</span></div>`;
-      tip.hidden = false;
-      const pr = plot.getBoundingClientRect();
-      const scaleX = pr.width / W, scaleY = pr.height / H;
-      let tx = cx * scaleX + 14, ty = cy * scaleY - tip.offsetHeight - 10;
-      if (tx + tip.offsetWidth > pr.width) tx = cx * scaleX - tip.offsetWidth - 14;
-      if (ty < 0) ty = cy * scaleY + 14;
-      tip.style.left = Math.max(0, tx) + 'px';
-      tip.style.top = Math.max(0, ty) + 'px';
-    });
-    g.addEventListener('pointerleave', () => { tip.hidden = true; });
-    svg.appendChild(g);
-  }
+    g.addEventListener('pointerenter', () => { rows.classList.add('hov'); g.classList.add('on'); });
+    g.addEventListener('pointerleave', () => { rows.classList.remove('hov'); g.classList.remove('on'); });
+  };
+  base.forEach((d, i) => drawRow(d, y0 + RP * i));
+  ours.forEach((d, i) => drawRow(d, yBox + 8 + RP * i));
+  refs.forEach((d, i) => drawRow(d, yRef + RP * i));
 }
 
-document.querySelectorAll('.gp-tab').forEach(btn => {
-  btn.addEventListener('click', () => {
-    mode = btn.dataset.mode;
-    document.querySelectorAll('.gp-tab').forEach(b => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
-    render();
-  });
-});
-showRefs.addEventListener('change', render);
-render();
+/* ---------- views 2 and 3: mean fgIoU against the word miss rate or the time per image ---------- */
+const PAD = { l: 58, r: 14, t: 12, b: 48 };
+const PX1 = W - PAD.r, PY1 = H - PAD.b, PW = W - PAD.l - PAD.r, PH = H - PAD.t - PAD.b;
+const LEG = { x: PX1 - 12 - 236, y: 242, w: 236, h: 158 };
+const LEGEND = [['ours', 'GlyphPeel (ours)'], ['hisam', 'Hi-SAM'], ['spec', 'Other text specialists'], ['gen', 'Open generalists'],
+                ['closed', 'Closed generative model'], ['ref', 'Multi-model references'], ['front', 'Pareto frontier of single models']];
+// Label of every mark: [dx, dy, anchor] from the mark's center to the start of the text's baseline; a list of lines stacks downward.
+const POS = {
+  miss: {
+    'GlyphPeel': [7, -12, 'start'], 'GlyphPeel-Lite': [11, -15, 'start'], 'Nano Banana 3 (closed)': [11, 7, 'start'],
+    'Teacher pipeline': [12, 4, 'start'], 'Hi-SAM max ensemble': [-12, -3, 'end', ['Hi-SAM max', 'ensemble']],
+    'Hi-SAM-H (HierText)': [7, -9, 'start'], 'UPOCR': [-4, 18, 'end'], 'ConTextV': [11, 4, 'start'], 'Hi-SAM-L sliding': [11, 4, 'start'],
+    'Hi-SAM-H (TextSeg)': [11, 4, 'start'], 'Hi-SAM-H (Total-Text)': [-11, 4, 'end'], 'ST-SAM-B (TextSeg)': [11, 4, 'start'],
+    'SAM 3': [-11, 4, 'end'], 'WeVisOne-VL-4B': [-11, 4, 'end'],
+  },
+  time: {
+    'GlyphPeel': [7, -12, 'start'], 'GlyphPeel-Lite': [7, 22, 'start'], 'Nano Banana 3 (closed)': [-11, 4, 'end'],
+    'Teacher pipeline': [12, 4, 'start'], 'Hi-SAM max ensemble': [-12, 4, 'end'],
+    'Hi-SAM-H (HierText)': [12, -5, 'start'], 'UPOCR': [11, 4, 'start'], 'ConTextV': [11, 4, 'start'], 'Hi-SAM-L sliding': [11, 4, 'start'],
+    'Hi-SAM-H (TextSeg)': [12, 8, 'start'], 'Hi-SAM-H (Total-Text)': [12, 4, 'start'], 'ST-SAM-B (TextSeg)': [5, 21, 'start'],
+    'SAM 3': [11, 4, 'start'], 'WeVisOne-VL-4B': [11, 4, 'start'],
+  },
+};
 
-// Sync theme & height with host blog (same protocol as CaptionExam)
-(() => {
-  const root = document.documentElement;
-  let host = null;
-  try { if (window.parent !== window) { host = window.parent.document.documentElement; root.classList.add('embedded'); } } catch (e) {}
-  const apply = () => {
-    root.dataset.theme = host ? (host.dataset.theme === 'dark' ? 'dark' : 'light') : 'light';
+function drawMark(g, fam, cx, cy, small) {
+  if (fam === 'ref') {
+    const h = small ? 5.6 : 7;
+    return el('polygon', { class: 'm', points: `${cx},${cy - h} ${cx + h},${cy} ${cx},${cy + h} ${cx - h},${cy}`, fill: 'var(--surf)', stroke: 'var(--ref)', 'stroke-width': small ? 2 : 2.4, 'stroke-linejoin': 'round' }, null, g);
+  }
+  if (fam === 'gen') {
+    const s = small ? 4.4 : 5.4;
+    return el('rect', { class: 'm', x: cx - s, y: cy - s, width: 2 * s, height: 2 * s, rx: 1.4, fill: 'var(--gen)', stroke: 'var(--surf)', 'stroke-width': 1.8 }, null, g);
+  }
+  return el('circle', { class: 'm', cx, cy, r: small ? 5 : fam === 'ours' ? 7.6 : 6, fill: `var(--${fam})`, stroke: 'var(--surf)', 'stroke-width': 2 }, null, g);
+}
+
+function renderScatter(mode) {
+  const miss = mode === 'miss';
+  svg.setAttribute('aria-label', `Mean fgIoU over the eight full test sets against the ${miss ? 'mean word miss rate' : 'mean time per image (log scale)'} for ${DATA.length} systems, with the Pareto frontier of the single models`);
+  const yMin = 40, yMax = 88;
+  const yOf = v => PAD.t + (yMax - v) / (yMax - yMin) * PH;
+  let xOf, xTicks, xFmt, xLabel;
+  if (miss) {
+    xOf = v => PAD.l + (v + 3) / 55 * PW;                  // the axis starts a little left of 0% so that nothing sits on the frame
+    xTicks = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50]; xFmt = v => v + '%'; xLabel = 'Word miss rate, 8-set mean ↓';
+  } else {
+    const l0 = Math.log10(0.05), l1 = Math.log10(40);
+    xOf = v => PAD.l + (Math.log10(v) - l0) / (l1 - l0) * PW;
+    xTicks = [0.1, 0.3, 1, 3, 10, 30]; xFmt = v => v + ' s'; xLabel = 'Time per image, log scale ↓';
+  }
+  const X = d => xOf(miss ? d.miss : d.sec), Y = d => yOf(d.fg);
+
+  for (const v of [45, 50, 55, 60, 65, 70, 75, 80, 85]) {
+    el('line', { class: 'g-grid', x1: PAD.l, y1: yOf(v), x2: PX1, y2: yOf(v) });
+    el('text', { class: 'g-tick', x: PAD.l - 8, y: yOf(v) + 4, 'text-anchor': 'end' }, v);
+  }
+  for (const v of xTicks) {
+    el('line', { class: 'g-grid', x1: xOf(v), y1: PAD.t, x2: xOf(v), y2: PY1 });
+    el('text', { class: 'g-tick', x: xOf(v), y: PY1 + 18, 'text-anchor': 'middle' }, xFmt(v));
+  }
+  el('text', { class: 'g-axis', x: PAD.l + PW / 2, y: H - 8, 'text-anchor': 'middle' }, xLabel);
+  el('text', { class: 'g-axis', transform: `translate(16,${PAD.t + PH / 2}) rotate(-90)`, 'text-anchor': 'middle' }, 'fgIoU, 8-set mean ↑');
+
+  // Pareto frontier of the single models (smaller x and larger fgIoU are better): a staircase, with the area it dominates shaded
+  const singles = DATA.filter(d => d.fam !== 'ref').sort((a, b) => X(a) - X(b) || b.fg - a.fg);
+  const front = [];
+  for (const d of singles) if (!front.length || d.fg > front[front.length - 1].fg) front.push(d);
+  let path = `M${X(front[0]).toFixed(1)},${PY1}`;
+  front.forEach((d, i) => { path += `${i ? ` H${X(d).toFixed(1)}` : ''} V${Y(d).toFixed(1)}`; });
+  path += ` H${PX1}`;
+  el('path', { class: 'g-dom', d: path + ` V${PY1} Z` });
+  el('path', { class: 'g-front', d: path });
+  el('rect', { class: 'g-frame', x: PAD.l, y: PAD.t, width: PW, height: PH });
+
+  // "better" points to the top-left corner
+  const ax = PAD.l + 10, ay = PAD.t + 10;
+  el('line', { class: 'g-better-line', x1: ax + 17, y1: ay + 17, x2: ax + 3, y2: ay + 3 });
+  el('polygon', { class: 'g-better-head', points: `${ax},${ay} ${ax + 9},${ay + 2.6} ${ax + 2.6},${ay + 9}` });
+  el('text', { class: 'g-better', x: ax + 22, y: ay + 27 }, 'better');
+
+  // legend (same place in both views)
+  el('rect', { class: 'g-leg', x: LEG.x, y: LEG.y, width: LEG.w, height: LEG.h, rx: 7 });
+  LEGEND.forEach(([k, name], i) => {
+    const y = LEG.y + 19 + 20 * i;
+    if (k === 'front') el('line', { class: 'g-front', x1: LEG.x + 12, y1: y, x2: LEG.x + 32, y2: y });
+    else drawMark(svg, k, LEG.x + 22, y, true);
+    el('text', { class: 'g-leg-t', x: LEG.x + 42, y: y + 4 }, name);
+  });
+
+  // labels under the marks, marks on top
+  const pos = POS[mode], marks = [];
+  for (const d of DATA) {
+    const [dx, dy, anchor, lines] = pos[d.n] || [11, 4, 'start'];
+    (lines || [d.n]).forEach((s, i) => el('text', { class: 'g-lab ' + d.fam, 'data-lab': d.n, x: (X(d) + dx).toFixed(1), y: (Y(d) + dy + 14 * i).toFixed(1), 'text-anchor': anchor }, s));
+  }
+  for (const d of DATA) {
+    const cx = +X(d).toFixed(1), cy = +Y(d).toFixed(1);
+    const g = el('g', { class: 'g-pt', 'data-n': d.n });
+    el('title', {}, `${d.n}: fgIoU ${d.fg.toFixed(1)}, word miss rate ${d.miss.toFixed(1)}%, ${d.time} s per image`, g);
+    if (d.fam === 'ours') el('circle', { class: 'g-halo', cx, cy, r: 13 }, null, g);
+    drawMark(g, d.fam, cx, cy);
+    marks.push({ d, cx, cy, g });
+  }
+  // hovering: the mark nearest to the pointer (within 20 units) shows its card, so marks that touch stay reachable
+  const over = el('rect', { x: PAD.l, y: PAD.t, width: PW, height: PH, fill: 'transparent' });
+  let cur = null;
+  const pick = ev => {
+    const r = svg.getBoundingClientRect();
+    const x = (ev.clientX - r.left) / r.width * W, y = (ev.clientY - r.top) / r.height * H;
+    let best = null, bd = 20;
+    for (const m of marks) { const dist = Math.hypot(m.cx - x, m.cy - y); if (dist < bd) { bd = dist; best = m; } }
+    if (best !== cur) {
+      if (cur) cur.g.classList.remove('on');
+      cur = best;
+      if (cur) { cur.g.classList.add('on'); showTip(cur.d, cur.cx, cur.cy); } else tip.hidden = true;
+    }
+    over.style.cursor = cur ? 'pointer' : 'default';
   };
-  apply();
-  if (host) new MutationObserver(apply).observe(host, { attributes: true, attributeFilter: ['data-theme'] });
-  const main = document.querySelector('main');
-  const fit = () => { if (window.frameElement) window.frameElement.style.height = Math.ceil(main.getBoundingClientRect().height) + 'px'; };
-  new ResizeObserver(fit).observe(main);
-  addEventListener('load', fit);
+  over.addEventListener('pointermove', pick);
+  over.addEventListener('pointerdown', pick);
+  over.addEventListener('pointerleave', () => { if (cur) cur.g.classList.remove('on'); cur = null; tip.hidden = true; });
+}
+
+function showTip(d, cx, cy) {
+  const row = (k, v) => `<div class="row2"><span class="k">${k}</span><span>${v}</span></div>`;
+  tip.innerHTML = `<span class="n">${d.n}</span><span class="sub">${d.group}</span>` +
+    row('fgIoU, 8-set mean', `<b>${d.fg.toFixed(1)}</b> <span class="ci">[${d.ci[0].toFixed(1)}, ${d.ci[1].toFixed(1)}]</span>`) +
+    row('F-score, 8-set mean', d.f.toFixed(1)) + row('Word miss rate', d.miss.toFixed(1) + '%') + row('Time per image', d.time + ' s') +
+    `<span class="cap">fgIoU on each test set</span><div class="sets">` +
+    SETS.map(([name], k) => `<span class="k">${name}</span><span>${d.sets[k].toFixed(1)}</span>`).join('') + '</div>';
+  tip.hidden = false;
+  const pr = plot.getBoundingClientRect(), sx = pr.width / W, sy = pr.height / H;
+  let tx = cx * sx + 16, ty = cy * sy - tip.offsetHeight / 2;
+  if (tx + tip.offsetWidth > pr.width) tx = cx * sx - tip.offsetWidth - 16;
+  tip.style.left = Math.max(0, tx) + 'px';
+  tip.style.top = Math.min(Math.max(0, ty), Math.max(0, pr.height - tip.offsetHeight)) + 'px';
+}
+
+function render() {
+  svg.textContent = '';
+  tip.hidden = true;
+  plot.classList.toggle('is-table', view === 'table');
+  if (view === 'table') renderTable(); else renderScatter(view);
+  document.querySelectorAll('.gp-tab').forEach(b => b.setAttribute('aria-selected', b.dataset.view === view ? 'true' : 'false'));
+}
+document.querySelectorAll('.gp-tab').forEach(b => b.addEventListener('click', () => { view = b.dataset.view; render(); }));
+
+// Follow the host page's theme and set the frame's height (same protocol as the blog's other interactive figures)
+const root = document.documentElement;
+let host = null;
+try { if (window.parent !== window) { host = window.parent.document.documentElement; root.classList.add('embedded'); } } catch (e) {}
+const apply = () => { root.dataset.theme = host && host.dataset.theme === 'dark' ? 'dark' : 'light'; render(); };
+apply();
+if (host) new MutationObserver(apply).observe(host, { attributes: true, attributeFilter: ['data-theme'] });
+const main = document.querySelector('main');
+const fit = () => { if (window.frameElement) window.frameElement.style.height = Math.ceil(main.getBoundingClientRect().height) + 'px'; };
+new ResizeObserver(fit).observe(main);
+addEventListener('load', fit);
 })();
 </script>
 </body>
