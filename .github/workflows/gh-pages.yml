@@ -21,6 +21,7 @@ defaults:
 
 # Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
 permissions:
+  actions: read
   contents: read
   pages: write
   id-token: write
@@ -83,8 +84,17 @@ jobs:
         if: github.event_name == 'push'
         id: posts
         env:
-          BEFORE: ${{ github.event.before }}
-        run: python3 scripts/new_posts.py "$BEFORE" >> "$GITHUB_OUTPUT"
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # A pending push can be replaced. Only a successful run has finished
+          # both deployment and any releases it needed to publish.
+          if ! last_success=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/gh-pages.yml/runs" \
+            -f branch=main -f event=push -f status=success -F per_page=1 \
+            --jq '.workflow_runs[0].head_sha // empty'); then
+            echo "::warning::Run history unavailable. Checking posts since automatic releases began."
+            last_success=""
+          fi
+          python3 scripts/new_posts.py "$last_success" >> "$GITHUB_OUTPUT"
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:

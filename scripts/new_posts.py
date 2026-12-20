@@ -40,8 +40,31 @@ class Post(HTMLParser):
         }
 
 
-def new_posts(before):
-    if not before.strip("0"):  # No previous branch tip. Never backfill the archive.
+def release_base(last_success):
+    # Bound the first run and any recovery after Actions history expires to
+    # the push that introduced automation. Follow main even for merge commits.
+    parents = subprocess.check_output(
+        [
+            "git", "log", "--first-parent", "--diff-filter=A", "-1", "--format=%P",
+            "--", "scripts/new_posts.py",
+        ],
+        text=True,
+    ).split()
+    if not parents:
+        return None
+    start = parents[0]
+
+    def ancestor(a, b):
+        return subprocess.run(["git", "merge-base", "--is-ancestor", a, b]).returncode == 0
+
+    if last_success and ancestor(last_success, "HEAD") and ancestor(start, last_success):
+        return last_success
+    return start
+
+
+def new_posts(last_success):
+    before = release_base(last_success)
+    if not before:
         return
     changes = subprocess.check_output(
         [
