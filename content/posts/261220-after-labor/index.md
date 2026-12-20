@@ -3,6 +3,11 @@ date: '2026-12-20T18:20:15+08:00'
 title: '劳动之后'
 author:
   - Elliot Shichao Song
+cover:
+  image: "assets/across-the-furrows.webp"
+  relative: true
+  alt: "红衣人横穿金色的麦田，身后留下一道绿痕。"
+  caption: "横穿麦田（[ChatGPT Images](https://chatgpt.com/) 生成）"
 tags: ['reflection', 'personal-essay', 'future']
 ---
 
