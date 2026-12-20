@@ -3,7 +3,7 @@ date: '2026-11-17T14:00:00+08:00'
 title: 'State of the Art in Pixel-Level Text Segmentation'
 author:
   - Elliot Shichao Song
-summary: ''
+summary: 'GlyphPeel beats every open-source text segmentation model and Gemini Nano Banana 3, averaging 82.0 foreground IoU over 8 test sets.'
 tags:
   - text-segmentation
   - benchmark
@@ -31,8 +31,8 @@ height="640px"
 基于这一观察，我们提出 **GlyphPeel**：以文字框为锚点融合局部颜色先验与预训练分割专家，并引入「忽略」类隔离漏框与冲突噪声，无需新增人工笔画标注即可批量合成高质量三值伪标签，进而在高分辨率分割骨干 BiRefNet-V2 [^zheng_birefnet_v2] 上通过弱监督训出单次前向的跨领域通用文字分割模型。本文的主要贡献如下：
 
 1. **无需转录的弱监督笔画伪标签流程。** 仅需文字框即可在框内互补融合颜色聚类与预训练分割模型，并通过三值「忽略」掩码隔离框外漏检与框内噪声，将任意领域与语种的普通图片批量转化为高召回、低噪声的像素级监督。
-2. **跨领域通用像素级文字分割模型 GlyphPeel。** 仅凭 8 万张图片的弱监督信号训练，主版本 GlyphPeel 在 8 个全量测试集（5,897 张图）上单次前向（0.15 秒/张）即取得 **82.0 fgIoU**、**88.4 F-score** 与 **5.0% 漏词率**，35M 轻量版 GlyphPeel-Lite 亦达 **78.9 fgIoU**（0.10 秒/张），全面领先所有已开源模型、多模型教师流水线以及最新闭源生成式旗舰 Gemini Nano Banana 3（77.6 fgIoU，22.1 秒/张）。
-3. **开源多语言基准与统一评测套件。** 我们统一了 8 个测试集与对应验证集（共 7,421 张图）的数据格式与计分协议，构建了覆盖中、日、韩、阿拉伯、天城五种文字体系的多语言设计图精标基准 MLD-TS 与逐像素对齐补标的 Crello [^yamaguchi_canvasvae] 模板集，并将开源统一评测代码及可公开分发的数据与标注。
+2. **跨领域通用像素级文字分割模型 GlyphPeel。** 仅凭 8 万张图片的弱监督信号训练，主版本 GlyphPeel 在 8 个全量测试集以 0.15 秒/张的速度即取得 **82.0 fgIoU**、**88.4 F-score** 与 **5.0% 漏词率**，35M 轻量版 GlyphPeel-Lite 亦达 **78.9 fgIoU**（0.10 秒/张），全面领先所有已开源模型、多模型教师流水线以及最新闭源生成式旗舰 Gemini Nano Banana 3（77.6 fgIoU，22.1 秒/张）。
+3. **开源多语言基准与统一评测套件。** 我们统一了 8 个测试集与对应验证集（共 7,421 张图）的数据格式与计分协议，构建了覆盖中、日、韩、阿拉伯、天城五种文字体系的多语言设计图精标基准 MLD-TS 与逐像素对齐补标的 Crello [^yamaguchi_canvasvae] 模板集，并开源统一评测代码及可公开分发的数据与标注。
 
 ## 相关工作
 
