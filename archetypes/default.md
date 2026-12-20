@@ -4,6 +4,11 @@ title: '{{ replace .File.ContentBaseName "-" " " | title }}'
 author:
   - Elliot Shichao Song
 summary: ''
+cover:
+  image: ''
+  relative: true
+  alt: ''
+  caption: ''
 tags: []
 math: true
 ---
