@@ -34,16 +34,6 @@ height="640px"
 2. **跨领域通用像素级文字分割模型 GlyphPeel。** 仅凭 8 万张图片的弱监督信号训练，主版本 GlyphPeel 在 8 个全量测试集以 0.15 秒/张的速度即取得 **82.0 fgIoU**、**88.4 F-score** 与 **5.0% 漏词率**，35M 轻量版 GlyphPeel-Lite 亦达 **78.9 fgIoU**（0.10 秒/张），全面领先所有已开源模型、多模型教师流水线以及最新闭源生成式旗舰 Gemini Nano Banana 3（77.6 fgIoU，22.1 秒/张）。
 3. **开源多语言基准与统一评测套件。** 我们统一了 8 个测试集与对应验证集（共 7,421 张图）的数据格式与计分协议，构建了覆盖中、日、韩、阿拉伯、天城五种文字体系的多语言设计图精标基准 MLD-TS 与逐像素对齐补标的 Crello [^yamaguchi_canvasvae] 模板集，并开源统一评测代码及可公开分发的数据与标注。
 
-## 相关工作
-
-**专用文字分割模型与数据集。** 早期文字分割研究主要围绕英文场景文字基准展开，如 ICDAR 2013 FST [^karatzas_icdar13]、Total-Text [^chng_totaltext]、TextSeg [^xu_textseg] 与 HierText [^long_hiertext]；后续工作逐步向中文艺术标题（TextLogo3K [^wang_textlogo3k]）、艺术特效字（WAS-R [^xie_was]）以及双语、重叠文字与视频场景 [^xu_bts] [^liu_mots] [^zhang_sam2text] 拓展。在模型设计上，TexRNet [^xu_textseg]、PGTSNet [^xu_bts]、TextFormer [^wang_textformer]、TFT [^yu_tft]、EAFormer [^yu_eaformer] 与 WASNet [^xie_was] 通过字符分类器、检测引导、识别监督、边缘感知或骨架监督提升笔画边缘质量；Hi-SAM [^ye_hisam] 与 ST-SAM [^wei_stsam] 将基础分割模型 SAM 适配到层次化或场景文字分割；UPOCR [^peng_upocr] 与 ConText / ConTextV [^zhang_context] 则在统一像素级 OCR 接口或视觉上下文学习框架下联合处理文字擦除与分割。这些方法通常在某个基准自己的训练集上训练、在同一基准上测试；受像素级标注成本所限，开源权重主要集中在英文场景文字域，离开训练域后在多语言设计图、密集小字或艺术字上普遍大幅退化。
-
-**弱监督与自动伪标签。** 逐像素标注昂贵，少用甚至不用人工笔画标注，是这条线上反复出现的问题。通用分割很早就在用框做弱监督 [^dai_boxsup] [^tian_boxinst]：GrabCut [^rother_grabcut] 表明一个框加上框内的颜色统计就能切出前景，Simple Does It [^khoreva_simple] 还把拿不准的像素标为忽略、不计损失。文字领域里，COCO-TS [^bonechi_cocots] 与 MLT-S [^bonechi_mlts] 最早利用检测框自动生成掩码，但掩码普遍粗糙断裂，后续仍需人工重标修正 [^yu_eaformer]。此后的工作或用多边形级标注补充乃至替代像素标注 [^wang_mgnet] [^wang_selfsup]，或以检测框为提示让 SAM 批量造掩码，有的再加人工校正 [^he_samtext] [^ye_hisam]，或把文字擦除与弱监督结合起来 [^zhang_context] [^wang_tmim]。与我们思路最为接近的是 Char-SAM [^xie_charsam]：它从词框出发，结合文字转录、字符切分与字形模板生成点/框提示，因而强依赖可读转录与单字切分，在多语言连写、中文书法或复杂艺术字上难以稳定工作。相比之下，我们的造标签流程**无需文字转录、字符切分或字体模板**，仅凭廉价文字框结合语种无关的 CIELAB 局部颜色聚类、双参考图择优与三值「忽略」类即可规模化产出跨语种伪标签。用带噪的自动标签训练学生、并让学生反超教师，则延续了 Noisy Student [^xie_noisystudent] 的自训练思路，以及 SAM [^kirillov_sam] 与 Depth Anything [^yang_depthanything] 用模型自动标注来扩充数据的做法。
-
-**通用视觉分割、图像抠图与生成式图像编辑。** 开放词表概念分割模型（如 SAM 3 [^carion_sam3]）支持以文字概念提示直接定位文本，但缺乏字形级笔画先验，常将密集文字粘连成块。把物体级与像素级感知统一进视觉语言模型的通才模型（如 WeVisOne-VL [^liang_wevisone]）同样可以按一句文字描述输出掩码，但一次只列出少量实例，小字和密集文字大面积漏掉。面向精细边缘的扩散抠图模型 [^hu_diffmatte] [^huang_sdmatte] [^ren_rendermatte] 虽擅长发丝与半透明边缘，却缺少文字语义先验，对小字与细笔画漏检严重。相比之下，高分辨率二值分割架构 BiRefNet-V2 [^zheng_birefnet_v2] 通过冻结强视觉骨干（DINOv3）配合全分辨率细节注入，在细结构保真与训练效率上非常契合笔画分割任务。另一方面，前沿闭源图像编辑模型（GPT-Image 2.6 与 Gemini Nano Banana 系列）也开始支持按提示输出二值掩码甚至原生透明抠图。正如后文评测所示，即便是较前代大幅跃升的 Gemini Nano Banana 3 [^google_nb3]，其在密集小字上的像素漂移、数十秒级延迟与偶发内容拦截，仍使轻量、确定性、可本地部署的专用分割模型不可替代。
-
-**像素级文字掩码的下游需求。** 像素级文字掩码正在成为视觉文字生成与编辑的常用监督信号，而相关工作几乎都得自己先解决造掩码的问题：或训练、微调一个分割器，再给大批训练图标注掩码 [^chen_textdiffuser] [^wang_uniglyph] [^guan_tokenfd] [^hu_tadisr]，或直接以文字掩码、RGBA 文字前景为数据 [^jiang_controltext] [^zhao_utdesign]。把栅格设计图还原成可编辑图层的工作同样绕不开文字层 [^suzuki_layerd] [^yin_qwenlayered] [^chen_creatiparser] [^yun_redesign]，文字擦除的评测也开始借助笔画掩码 [^zdenek_otr]。这些工作里的分割器大多是在英文或中英数据上临时微调出来的，多数没有公开，也没有在多语言与设计图上系统评测过；GlyphPeel 想补上的正是这样一个开箱即用的通用部件。
-
 ## 方法
 
 给定一张分辨率为 $H \times W$ 的输入图像 $I \in \mathbb{R}^{H \times W \times 3}$，像素级文字分割旨在学习一个逐像素映射：$f_\theta : I \longrightarrow \hat{M} \in \{0, 1\}^{H \times W}$，其中 $\hat{M}(u) = 1$ 表示像素 $u$ 属于文字笔画，$\hat{M}(u) = 0$ 表示背景、字间距或笔画空隙。
@@ -71,7 +61,7 @@ caption="图 3：12 个文字定位模型在 6 种文字系统（英、中、日
 有了文字框，剩下的问题是框里哪些像素属于字。如我们前文所述，这里有两种现成且互补的线索：
 
 - **颜色线索：** 字要让人看得见，就必须与底色区分开，这一点不分语种、字体和画风；并且文字框边缘的留白（padding）里出现文字的概率，远小于框内中央区域。在局部框内按颜色聚类，字和底自然分开，几乎不会整词漏掉；短处是不认识字，框内的下划线、小图标和同色花纹容易被一并划进来。
-- **预训练分割模型：** 它们在笔画标注上训练过，懂得字形结构、切出的边缘干净；短处是离开训练域就会成片漏字。我们用两个在训练域与推理尺度上互补的 Hi-SAM [^ye_hisam]：在 HierText 上训练的滑窗版 Hi-SAM-L 擅长密集小字，在 TextSeg 上训练的整图版 Hi-SAM-H 擅长大号艺术字。
+- **预训练分割模型：** 它们在笔画标注上训练过，懂得字形结构、切出的边缘干净；短处是离开训练域就会成片漏字。我们用两个在训练域与推理尺度上互补的 Hi-SAM [^ye_hisam]：在 HierText [^long_hiertext] 上训练的滑窗版 Hi-SAM-L 擅长密集小字，在 TextSeg 上训练的整图版 Hi-SAM-H 擅长大号艺术字。
 
 因此我们在每个框内让两者分工：预训练模型认得的字，边缘以它为准；它认不得的字，靠颜色兜底留下。这个阶段相应分成两部分：先做框内颜色聚类，把字找全，得到颜色掩码 $M_c$；再做参考图引导合并，把边缘修准，得到该框的教师掩码 $M_T$。图 2 下半部分放大了海报里的两个框：框 A 是茶杯上的「茶」字，两版 Hi-SAM 都没有响应，靠颜色聚类补回；框 B 是带投影的标题，颜色聚类把投影也圈了进来，由参考图修掉。
 
@@ -264,6 +254,16 @@ GlyphPeel 在 8 个测试集上的平均 fgIoU 为 82.0，平均漏词率为 5.0
 | *GlyphPeel（本文）* | 未用任何基准的训练集 | 85.8 | 85.5 | 74.7 |
 
 † 由 Hi-SAM 作者复现，输入短边 2048（短边 1024 时为 55.5）；‡ 由 WAS 作者用官方代码在 WAS-R 上重训；§ 分别为使用检测多边形与真值多边形的结果。
+
+## 相关工作
+
+**专用文字分割模型与数据集。** 早期文字分割研究主要围绕英文场景文字基准展开，如 ICDAR 2013 FST [^karatzas_icdar13]、Total-Text [^chng_totaltext]、TextSeg [^xu_textseg] 与 HierText [^long_hiertext]；后续工作逐步向中文艺术标题（TextLogo3K [^wang_textlogo3k]）、艺术特效字（WAS-R [^xie_was]）以及双语、重叠文字与视频场景 [^xu_bts] [^liu_mots] [^zhang_sam2text] 拓展。在模型设计上，TexRNet [^xu_textseg]、PGTSNet [^xu_bts]、TextFormer [^wang_textformer]、TFT [^yu_tft]、EAFormer [^yu_eaformer] 与 WASNet [^xie_was] 通过字符分类器、检测引导、识别监督、边缘感知或骨架监督提升笔画边缘质量；Hi-SAM [^ye_hisam] 与 ST-SAM [^wei_stsam] 将基础分割模型 SAM 适配到层次化或场景文字分割；UPOCR [^peng_upocr] 与 ConText / ConTextV [^zhang_context] 则在统一像素级 OCR 接口或视觉上下文学习框架下联合处理文字擦除与分割。这些方法通常在某个基准自己的训练集上训练、在同一基准上测试；受像素级标注成本所限，开源权重主要集中在英文场景文字域，离开训练域后在多语言设计图、密集小字或艺术字上普遍大幅退化。
+
+**弱监督与自动伪标签。** 逐像素标注昂贵，少用甚至不用人工笔画标注，是这条线上反复出现的问题。通用分割很早就在用框做弱监督 [^dai_boxsup] [^tian_boxinst]：GrabCut [^rother_grabcut] 表明一个框加上框内的颜色统计就能切出前景，Simple Does It [^khoreva_simple] 还把拿不准的像素标为忽略、不计损失。文字领域里，COCO-TS [^bonechi_cocots] 与 MLT-S [^bonechi_mlts] 最早利用检测框自动生成掩码，但掩码普遍粗糙断裂，后续仍需人工重标修正 [^yu_eaformer]。此后的工作或用多边形级标注补充乃至替代像素标注 [^wang_mgnet] [^wang_selfsup]，或以检测框为提示让 SAM 批量造掩码，有的再加人工校正 [^he_samtext] [^ye_hisam]，或把文字擦除与弱监督结合起来 [^zhang_context] [^wang_tmim]。与我们思路最为接近的是 Char-SAM [^xie_charsam]：它从词框出发，结合文字转录、字符切分与字形模板生成点/框提示，因而强依赖可读转录与单字切分，在多语言连写、中文书法或复杂艺术字上难以稳定工作。相比之下，我们的造标签流程**无需文字转录、字符切分或字体模板**，仅凭廉价文字框结合语种无关的 CIELAB 局部颜色聚类、双参考图择优与三值「忽略」类即可规模化产出跨语种伪标签。用带噪的自动标签训练学生、并让学生反超教师，则延续了 Noisy Student [^xie_noisystudent] 的自训练思路，以及 SAM [^kirillov_sam] 与 Depth Anything [^yang_depthanything] 用模型自动标注来扩充数据的做法。
+
+**通用视觉分割、图像抠图与生成式图像编辑。** 开放词表概念分割模型（如 SAM 3 [^carion_sam3]）支持以文字概念提示直接定位文本，但缺乏字形级笔画先验，常将密集文字粘连成块。把物体级与像素级感知统一进视觉语言模型的通才模型（如 WeVisOne-VL [^liang_wevisone]）同样可以按一句文字描述输出掩码，但一次只列出少量实例，小字和密集文字大面积漏掉。面向精细边缘的扩散抠图模型 [^hu_diffmatte] [^huang_sdmatte] [^ren_rendermatte] 虽擅长发丝与半透明边缘，却缺少文字语义先验，对小字与细笔画漏检严重。相比之下，高分辨率二值分割架构 BiRefNet-V2 [^zheng_birefnet_v2] 通过冻结强视觉骨干（DINOv3）配合全分辨率细节注入，在细结构保真与训练效率上非常契合笔画分割任务。另一方面，前沿闭源图像编辑模型（GPT-Image 2.6 与 Gemini Nano Banana 系列）也开始支持按提示输出二值掩码甚至原生透明抠图。正如前文评测所示，即便是较前代大幅跃升的 Gemini Nano Banana 3 [^google_nb3]，其在密集小字上的像素漂移、数十秒级延迟与偶发内容拦截，仍使轻量、确定性、可本地部署的专用分割模型不可替代。
+
+**像素级文字掩码的下游需求。** 像素级文字掩码正在成为视觉文字生成与编辑的常用监督信号，而相关工作几乎都得自己先解决造掩码的问题：或训练、微调一个分割器，再给大批训练图标注掩码 [^chen_textdiffuser] [^wang_uniglyph] [^guan_tokenfd] [^hu_tadisr]，或直接以文字掩码、RGBA 文字前景为数据 [^jiang_controltext] [^zhao_utdesign]。把栅格设计图还原成可编辑图层的工作同样绕不开文字层 [^suzuki_layerd] [^yin_qwenlayered] [^chen_creatiparser] [^yun_redesign]，文字擦除的评测也开始借助笔画掩码 [^zdenek_otr]。这些工作里的分割器大多是在英文或中英数据上临时微调出来的，多数没有公开，也没有在多语言与设计图上系统评测过；GlyphPeel 想补上的正是这样一个开箱即用的通用部件。
 
 ## 结论
 
