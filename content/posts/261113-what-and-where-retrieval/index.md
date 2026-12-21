@@ -272,9 +272,10 @@ SPEC 用句子描述位置，而 BBox-SigLIP 用框接收位置，因此我们�
 | CLIP | 句子 | 12.6% | 12.3% |
 | SPEC 作者微调的 CLIP | 句子 | 30.6% | 34.2% |
 | 原版 SigLIP2 | 句子 | 12.0% | 11.9% |
+| Sub-region Search | 框 | 19.3% | 17.6% |
 | BBox-SigLIP | 框 | 95.4% | 95.1% |
 
-以框输入位置的 BBox-SigLIP 在两个方向上都超过 95%；以句子输入位置的模型中，CLIP 和原版 SigLIP2 接近随机水平，SPEC 作者专门微调的 CLIP 也只有三成左右。表中前两行取自 SPEC 论文，原版 SigLIP2 由我们按论文的做法测得，直接读 SPEC 的原句。
+以框输入位置的 BBox-SigLIP 在两个方向上都超过 95%。同样以框输入位置的 Sub-region Search 不到两成：与框有重叠的格子都参与打分，相邻位置因此难以区分。以句子输入位置的模型中，CLIP 和原版 SigLIP2 接近随机水平，SPEC 作者专门微调的 CLIP 也只有三成左右。表中前两行取自 SPEC 论文，原版 SigLIP2 由我们按论文的做法测得，直接读 SPEC 的原句。
 
 ## 结论
 
