@@ -3,7 +3,7 @@ date: '2026-11-13T11:28:01+08:00'
 title: 'BBox-SigLIP: A Better Way to Find Images by What and Where'
 author:
   - Elliot Shichao Song
-summary: ''
+summary: 'BBox-SigLIP 按内容和位置一起找图，图库中每张图只存一个向量；在 WhatWhereBench 上的 nDCG@10 为 0.600，是原版 SigLIP2 的两倍。'
 tags:
   - retrieval
   - siglip
@@ -39,7 +39,7 @@ caption="图 1：BBox-SigLIP 是一个双塔模型。查询是一个框加一段
 
 BBox-SigLIP 以 SigLIP2 为基座，只在查询一侧简单改动，描述照常送进文本编码器，框由一个很小的网络单独编码，再作为修正量加到文本向量上；这个修正量从零开始，所以训练的起点就是 SigLIP2 本身。分数是两个向量的点积（图 1）。训练时我们用带框的数据把两个编码器一起微调，让图像编码器把「什么东西在哪儿」压进一个向量。损失就是 SigLIP 的 sigmoid 损失，只多了一种负样本：同一张图、同一段描述，把框挪到别处。
 
-本文的贡献有四点：
+本文的贡献有三点：
 
 - **提出 BBox-SigLIP**，一个按内容和位置一起找图的图文表征模型，图库中每张图只存一个向量。它只在 SigLIP2 的查询一侧加了一个很小的框编码器，参数不到全模型的 1%；在 WhatWhereBench 上的 nDCG@10 为 0.600，是原版 SigLIP2（0.299）的两倍，也高于每张图存 9 个向量的 Sub-region Search（0.416）。同一个模型还能用于另外两个方向：给定图和描述找框，给定图和框找描述（图 2）。
 - **构建评测集 WhatWhereBench。** 六个图库（Flickr30k、COCO 和一个内部的混合图库，各有验证集和测试集），共 1,800 道题。每道题对图库中的每张图都标注了等级，用 nDCG@10 计分；每张出题的图都配有把东西挪出框的干扰图，不看框的模型拿不到高分。三人盲测中，它与人的一致程度不低于人与人之间。
