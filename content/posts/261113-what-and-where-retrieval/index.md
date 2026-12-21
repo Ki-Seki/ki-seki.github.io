@@ -256,6 +256,13 @@ src="assets/score-vs-steps.svg"
 caption="图 8：BBox-SigLIP 的分数随训练步数的变化（六个图库平均的 nDCG@10）。两条虚线是不训练的两个做法。"
 >}}
 
+图 9 是几个真实查询的例子。
+
+{{< media
+src="assets/query-examples.svg"
+caption="图 9：每句描述各用三张容易混淆的图，换框前后两个模型给出的排序和分数。BBox-SigLIP 的结果跟着框变，原版 SigLIP2 的不变。"
+>}}
+
 ### 公开基准：SPEC 绝对位置（CVPR 2024）
 
 - 数据：SPEC [^peng_spec] 的绝对位置部分。合成图，每张图一个物体，放在 3×3 九个位置之一；500 组，每组 9 张图配 9 句话。
