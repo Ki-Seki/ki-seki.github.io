@@ -1,0 +1,29 @@
+{{- /* A moment's note for the feed: pictures that follow one another go into
+  one grid. A picture is a media figure with a lightbox link. $inside is
+  anything but the end of a figure, so that a match stays inside the figure
+  it began in.
+
+  The note is put together from left to right, each run of pictures wrapped
+  where it stands: a note may show a picture twice, and one run may then read
+  the same as a part of another. $mark stands for a run meanwhile; no note
+  can hold that character.
+
+  The grid is told its shape (--ratio, its width over its height), so that it
+  is fitted to the screen like a single picture. The styles lay the squares
+  out three to a row, and where that leaves one or two over, the first rows
+  take two each: a row of two is three sixths of the width tall, a row of
+  three two sixths. */ -}}
+{{- $inside := `(?:[^<]|<[^/]|</[^f]|</f[^i]|</fi[^g]|</fig[^u])*` -}}
+{{- $picture := printf `<figure class="media-figure">%sclass="media-lightbox-trigger%s</figure>\s*` $inside $inside -}}
+{{- $run := printf `(?:%s){2,}` $picture -}}
+{{- $mark := "\x00" -}}
+{{- $between := split (replaceRE $run $mark .) $mark -}}
+{{- $note := index $between 0 -}}
+{{- range $i, $pictures := findRE $run . -}}
+  {{- $count := len (findRE $picture $pictures) -}}
+  {{- $twos := index (slice 0 2 1) (mod $count 3) -}}
+  {{- $threes := div (sub $count (mul 2 $twos)) 3 -}}
+  {{- $sixths := add (mul 3 $twos) (mul 2 $threes) -}}
+  {{- $note = printf `%s<div class="moment-grid" style="--ratio: 6 / %d">%s</div>%s` $note $sixths $pictures (index $between (add $i 1)) -}}
+{{- end -}}
+{{- return ($note | safeHTML) -}}

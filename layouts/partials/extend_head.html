@@ -5,7 +5,13 @@
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.46/dist/katex.min.js" integrity="sha384-FVvsvR4UzyIP8Y5hVvHjOfjVh+LWV78ll63SYx1t+nuuMPGMAihB8dJ2YsYyg1Wb" crossorigin="anonymous"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.46/dist/contrib/auto-render.min.js" integrity="sha384-bjyGPfbij8/NDKJhSGZNP/khQVgtHUE5exjm4Ydllo42FwIgYsdLO2lXGmRBf5Mz" crossorigin="anonymous" onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}, {left: '\\\\[', right: '\\\\]', display: true}, {left: '\\\\(', right: '\\\\)', display: false}]});"></script>
   {{- else }}
-    {{- /* MathJax */ -}}
+    {{- /* MathJax. The margin is larger than any page, so the lazy extension
+      typesets every formula right after load, not as it scrolls into view:
+      typesetting on scroll changes the page height, and a jump from the
+      table of contents or a footnote then stops in the wrong place. The
+      extension itself stays: without it MathJax.startup.promise, which
+      translate.js waits for, resolves only once every formula has its
+      speech text, seconds later on a long post */ -}}
     <script>
       window.MathJax = {
         tex: {
@@ -15,7 +21,8 @@
           processEnvironments: true
         },
         options: {
-          skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+          skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+          lazyMargin: '1000000px'
         },
         loader: {load: ['ui/lazy']}
       };
@@ -57,6 +64,15 @@
 {{ if eq .Section "moments" }}
   {{- $momentsJS := resources.Get "js/moments.js" | minify | fingerprint -}}
   <script defer src="{{ $momentsJS.RelPermalink }}"></script>
+  {{- /* Without the script nothing can unfold a note, and no lightbox shows
+    what a picture in a grid is called: show the notes whole, and the
+    captions under the pictures */ -}}
+  <noscript><style>.moment-content:not(.is-whole) { max-height: none; } .moment-grid figcaption { display: block; }</style></noscript>
+{{ end }}
+
+{{ if eq .Section "gallery" }}
+  {{- $galleryJS := resources.Get "js/gallery.js" | minify | fingerprint -}}
+  <script defer src="{{ $galleryJS.RelPermalink }}"></script>
 {{ end }}
 
 {{- /* Load Mermaid for diagrams */ -}}

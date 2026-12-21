@@ -8,7 +8,7 @@ cover:
   image: "assets/billion-image-download-cover.png"
   caption: "An AI-coordinated image hub (generated with [GPT Image 2.6 Sunburst](https://openai.com/index/introducing-images-2-6/))"
 tags:
-  - AI
+  - ai
   - large-scale
   - web-crawling
 math: false

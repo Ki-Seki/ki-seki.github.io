@@ -17,6 +17,15 @@ pygmentsUseClasses: true
 mainsections:
   - posts
   - archives
+# No pages that only list a taxonomy's terms: the tags are on the search page,
+# which /tags/ now leads to (content/search.md). Each tag keeps its own page.
+disableKinds:
+  - taxonomy
+# A tag reads as it is written, in lower case, wherever it is shown: on its own
+# page, at the foot of a post and on the search page. Without this Hugo
+# capitalizes the titles it makes up itself ("Ann", "Ivf-Pq"); the posts
+# section, the only other one, has its title in content/posts/_index.md.
+capitalizeListTitles: false
 
 
 minify:
@@ -43,14 +52,14 @@ languages:
         - name: Moments
           url: moments/
           weight: 3
+        - name: Gallery
+          url: gallery/
+          weight: 4
         - name: Archive
           url: archives/
           weight: 5
         - name: Search
           url: search/
-          weight: 10
-        - name: Tags
-          url: tags/
           weight: 10
 outputFormats:
   llms:
@@ -130,8 +139,6 @@ params:
       url: https://scholar.google.com/citations?user=6t4_yXMAAAAJ
     - name: github
       url: https://github.com/Ki-Seki
-    - name: gallery
-      url: https://ki-seki.github.io/gallery/
     - name: X
       url: https://x.com/songsc_
     - name: huggingface
@@ -153,6 +160,12 @@ params:
   siteHosts:
     - ki-seki.github.io
 
+  # Where the gallery page (content/gallery) gets its photos, thumbnails and
+  # photos.json: the Pages site of the photo repo (Ki-Seki/gallery-data), which
+  # optimizes uploaded photos and builds the manifest.
+  gallery:
+    data: https://ki-seki.github.io/gallery-data/
+
   assets:
     disableHLJS: true
     favicon: favicons/icons8-capybara-32.png
@@ -168,7 +181,7 @@ params:
       distance: 1000
       threshold: 0.4
       minMatchCharLength: 0
-      keys: ["title", "permalink", "summary", "content", "translation"]
+      keys: ["title", "permalink", "summary", "content", "translation", "tags"]
 
 # Hugo's default content types without text/html: an .html file in a post
 # bundle, such as an interactive figure for the media shortcode, is then
