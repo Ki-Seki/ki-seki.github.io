@@ -363,7 +363,7 @@
           return null;
         }
         const parts = [];
-        const title = titleText(element.querySelector(".entry-header h2, .archive-entry-title, .moment-title"));
+        const title = titleText(element.querySelector(".entry-header h2, .archive-entry-title, .moment-title a"));
         if (title) {
           const set = swappable(() => title.textContent, (text) => { title.textContent = text; });
           parts.push((item) => set(item?.title));

@@ -1,6 +1,9 @@
 {{- /* PaperMod's search index, plus each page's DeepSeek translation (title,
-  summary and text) so search also finds pages by their translation. Built in
-  a variable rather than PaperMod's .Scratch, which piles up duplicates across
+  summary and text) so search also finds pages by their translation, its tags,
+  which the search page filters by (#tag), and its date and kind (Post,
+  Moment), which a result shows. The text and the summary are plain, with no
+  entities left in them: a result shows a piece of them. Built in a variable
+  rather than PaperMod's .Scratch, which piles up duplicates across
   `hugo server` rebuilds. */ -}}
 {{- $index := slice -}}
 {{- range site.RegularPages -}}
@@ -9,7 +12,7 @@
     {{- with partialCached "translation.html" . .RelPermalink -}}
     {{- $translation = printf "%s\n%s\n%s" .title .summary (.content | plainify | htmlUnescape) -}}
     {{- end -}}
-    {{- $index = $index | append (dict "title" .Title "content" .Plain "permalink" .Permalink "summary" .Summary "translation" $translation) -}}
+    {{- $index = $index | append (dict "title" .Title "content" (.Plain | htmlUnescape) "permalink" .Permalink "summary" (.Summary | plainify | htmlUnescape) "translation" $translation "tags" (.Params.tags | default slice) "date" (.Date | time.Format (default "January 2, 2006" site.Params.DateFormat)) "kind" (.Section | singularize | title)) -}}
     {{- end }}
 {{- end -}}
 {{- $index | jsonify -}}

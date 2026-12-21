@@ -10,9 +10,9 @@ cover:
 tags:
   - text-to-image
   - training-data
-  - ANN
+  - ann
   - retrieval
-  - IVF-PQ
+  - ivf-pq
   - large-scale
 math: false
 ---
