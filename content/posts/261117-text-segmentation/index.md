@@ -425,6 +425,10 @@ Gemini Nano Banana 3 在黑白掩码提示下达到 80.8 fgIoU，远高于上一
 | Gemini Nano Banana 2.1 | 200 | 62.5 | 74.6 | 5.6% | 21.4 | $0.137 |
 | GPT-Image 2.6 Flare | 197 | 40.4 | 49.6 | 25.4% | 7.5 | $0.052 |
 
+## Citation
+
+{{< bibtex >}}
+
 ## References
 
 [^bonechi_cocots]: **Bonechi, Simone, et al.** *COCO_TS Dataset: Pixel-level Annotations Based on Weak Supervision for Scene Text Segmentation*. 2019. *ICANN*, https://arxiv.org/abs/1904.00818.
