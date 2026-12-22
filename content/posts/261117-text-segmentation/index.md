@@ -11,14 +11,14 @@ tags:
 math: true
 ---
 
-<!-- TODO
-glyphpeel的训练，推理，评测代码，模型，教师流水线生产出来的数据，教师流水线的代码，涉及到的各类实验（可以是非正式的 self-contained 代码），实验的评测结果，训练曲线，评估曲线等 -->
-
 {{< media
 src="assets/seg-compare.html"
 caption="图 1：各方法在同一张图上的 pixel-level 文字分割结果。fgIoU 是指预测文字前景与真值前景的交并比。"
 height="724px"
 >}}
+
+- **代码：** <https://github.com/Ki-Seki/glyphpeel>
+- **模型与数据：** [GlyphPeel 合集](https://huggingface.co/collections/Ki-Seki/glyphpeel-6b295354ed58f48838b85e29)
 
 ## 引言
 
