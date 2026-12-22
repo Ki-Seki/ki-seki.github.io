@@ -18,7 +18,7 @@ height="724px"
 >}}
 
 - **代码：** <https://github.com/Ki-Seki/glyphpeel>
-- **模型与数据：** [GlyphPeel 合集](https://huggingface.co/collections/Ki-Seki/glyphpeel-6b295354ed58f48838b85e29)
+- **模型与数据：** [GlyphPeel 合集](https://huggingface.co/collections/Ki-Seki/glyphpeel)
 
 ## 引言
 
