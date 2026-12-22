@@ -13,28 +13,26 @@ math: true
 
 {{< media
 src="assets/seg-compare.html"
-caption="图 1：各方法在同一张图上的 pixel-level 文字分割结果。fgIoU 是指预测文字前景与真值前景的交并比。"
+caption="Figure 1: Pixel-level text segmentation of the same image by each method. fgIoU is the intersection over union of the predicted and the ground-truth text foreground."
 height="724px"
 >}}
 
-- **代码：** <https://github.com/Ki-Seki/glyphpeel>
-- **模型与数据：** [GlyphPeel 合集](https://huggingface.co/collections/Ki-Seki/glyphpeel)
+## Introduction
 
-## 引言
-
-像素级文字分割（Pixel-Level Text Segmentation）要逐像素分出图像中属于文字笔画的前景，同时排除字间距与笔画空隙里的背景。许多应用都以它为基础：做翻译、本地化和文字擦除时，逐像素的笔画掩码比词框更能在抹掉字迹的同时保住字缝里的底纹与材质 [^xu_textseg] [^yu_eaformer] [^zhang_context]；编辑设计图时，先要把文字干净地剥成独立图层，才能调色、换字体和重新排版 [^xie_was]；文生图模型（如 Ideogram 4 [^ideogram_4]、MOSS-Image [^mosi_moss]、Reve 2.1 [^reve_2] 与 Canva Craft [^canva_craft]）把文字交给参数化渲染、让扩散模型专注非文字画面的做法 [^yang_glyphcontrol] [^chen_textdiffuser] [^qu_igd]，也需要大规模的像素级文字图层作监督。这些场景要求边缘逐像素贴合，召回也必须完整：哪怕漏掉一个小词，剥离后的底图里就会残留显眼的脏字。
+像素级文字分割（Pixel-Level Text Segmentation）要逐像素分出图像中属于文字笔画的前景，同时排除字间距与笔画空隙里的背景。许多应用都以它为基础：做翻译、本地化和文字擦除时，逐像素的笔画掩码比词框更能在抹掉字迹的同时保住字缝里的底纹与材质 [^xu_textseg] [^yu_eaformer] [^zhang_context]；编辑设计图时，先要把文字干净地剥成独立图层，才能调色、换字体和重新排版 [^xie_was]；文生图模型把文字交给参数化渲染、让扩散模型专注非文字画面的做法 [^yang_glyphcontrol] [^chen_textdiffuser] [^qu_igd]，也需要大规模的像素级文字图层作监督。这些场景要求边缘逐像素贴合，召回也必须完整：哪怕漏掉一个小词，剥离后的底图里就会残留显眼的脏字。
 
 然而，现有的三类方法都还做不到跨领域、多语言通用。专用的文字分割模型大多只在英文场景文字集上训练，换到其他语种、艺术字或平面设计图上，就容易成片漏字、边缘变差。开放词表的视觉分割模型和扩散图像抠图模型不了解文字的笔画，前者常把整个词糊成一团，后者认不出细碎的字符。前沿的生成式图像编辑模型能按提示画出掩码，但在密集小字上位置对不准，每张图还要几十秒、按次收费，并且会被内容审核拦截。要训练一个各领域、各语种都能用的专用模型，缺的是标注：逐像素描笔画的成本极高，公开训练集规模有限，并且高度偏向英文场景。
 
-笔画标注很贵，文字框却很便宜：为了训练文字渲染和排版控制，如今的图像生成与视觉语言数据流程本来就会产出大量准确的文字框标注。更重要的是，一旦把字框住，框内就有两种便宜而互补的线索：按颜色聚类不挑语种、字体和画风，几乎不会整词漏字，只是会混进同色的底纹和装饰；预训练的分割模型懂字形、边缘干净，只是离开训练域就会漏字，在框外还常把色块和图标当成字。
+笔画标注很贵，文字框却很便宜。为了训练文字渲染和排版控制，如今的图像生成与视觉语言数据流程本来就会产出大量准确的文字框标注。更重要的是，一旦把字框住，框内就有两种便宜而互补的线索：按颜色聚类不挑语种、字体和画风，几乎不会整词漏字，只是会混进同色的底纹和装饰；预训练的分割模型懂字形、边缘干净，只是离开训练域就会漏字，在框外还常把色块和图标当成字。
 
-基于这一观察，我们提出 **GlyphPeel**：用文字框、框内的颜色聚类和预训练分割模型自动生成带「忽略」类的三值伪标签，不需要新增人工笔画标注；再用这些伪标签在高分辨率分割骨干 BiRefNet-V2 [^zheng_birefnet_v2] 上做弱监督训练，得到一个单次前向、跨领域通用的文字分割模型。本文的主要贡献如下：
+基于这一观察，我们提出 **GlyphPeel**：用文字框、框内的颜色聚类和预训练分割模型自动生成带「忽略」类的三值伪标签，不需要新增人工笔画标注；再用这些伪标签在高分辨率分割骨干 BiRefNet-V2 [^zheng_birefnet_v2] 上做弱监督训练，得到一个跨领域通用的文字分割模型。本文的主要贡献如下：
 
-1. **无需转录的弱监督笔画伪标签流程。** 仅需文字框，即可在框内合并颜色聚类与预训练分割模型的结果，并用「忽略」类隔离框外漏检与框内噪声，将任意领域与语种的普通图片批量转化为高召回、低噪声的像素级监督。
-2. **跨领域通用像素级文字分割模型 GlyphPeel。** 只用 8 万张图片的弱监督信号训练，GlyphPeel 在 8 个全量测试集上的平均 fgIoU 为 82.0、漏词率为 5.0%，两项都超过全部开源模型、多模型教师流水线和两个闭源模型（其中较强的 Gemini Nano Banana 3 为 77.6 fgIoU，22.1 秒/张），每张图只需 0.15 秒；35M 参数的轻量版 GlyphPeel-Lite 也有 78.9。
-3. **开源多语言基准与统一评测套件。** 我们统一了 8 个测试集与对应验证集（共 7,421 张图）的数据格式与计分协议，构建了覆盖中、日、韩、阿拉伯、天城五种文字体系的多语言设计图精标基准 MLD-TS 与逐像素对齐补标的 Crello [^yamaguchi_canvasvae] 模板集，并开源统一评测代码及可公开分发的数据与标注。
+- **无需转录的弱监督笔画伪标签流程，<https://github.com/Ki-Seki/glyphpeel>。** 仅需文字框，即可在框内合并颜色聚类与预训练分割模型的结果，并用「忽略」类隔离框外漏检与框内噪声，将任意领域与语种的普通图片批量转化为高召回、低噪声的像素级监督。
+- **跨领域通用像素级文字分割模型，[GlyphPeel](https://huggingface.co/collections/Ki-Seki/glyphpeel)。** 只用 8 万张图片的弱监督信号训练，GlyphPeel 在 8 个全量测试集上的平均 fgIoU 为 82.0、漏词率为 5.0%，两项都超过全部开源模型、多模型教师流水线和通用闭源模型（其中较强的 Gemini Nano Banana 3 为 77.6 fgIoU，22.1 秒/张），每张图只需 0.15 秒；35M 参数的轻量版 GlyphPeel-Lite 也有 78.9。
+- **开源多语言基准与统一评测套件，[Union-TS](https://huggingface.co/datasets/Ki-Seki/Union-TS)。** 我们统一了 8 个测试集与对应验证集（共 7,421 张图）的数据格式与计分协议，构建了覆盖中、日、韩、阿拉伯、天城五种文字体系的多语言设计图精标基准 MLD-TS 与逐像素对齐补标的 Crello [^yamaguchi_canvasvae] 模板集，并开源统一评测代码及可公开分发的数据与标注。
 
-## 方法
+
+## Method
 
 给定一张分辨率为 $H \times W$ 的输入图像 $I \in \mathbb{R}^{H \times W \times 3}$，像素级文字分割旨在学习一个逐像素映射：$f_\theta : I \longrightarrow \hat{M} \in \{0, 1\}^{H \times W}$，其中 $\hat{M}(u) = 1$ 表示像素 $u$ 属于文字笔画，$\hat{M}(u) = 0$ 表示背景、字间距或笔画空隙。
 
@@ -42,10 +40,10 @@ height="724px"
 
 {{< media
 src="assets/method-overview.svg"
-caption="图 2：GlyphPeel 流程示意，以一张自制海报为例。下半部分两个规则模块的细节见图 4 和图 5，阶段三的规则见图 6。"
+caption="Figure 2: Overview of GlyphPeel. The two rule-based modules in the lower half are detailed in Figures 4 and 5, and the Stage 3 rule in Figure 6."
 >}}
 
-### 阶段一：文字框定位
+### Stage 1: Text Box Localization
 
 先把字框出来有两个直接好处：框内通常只剩字和它的底色，分割退化成一个局部的前背景分离问题；框外最容易引起误报的色块、箭头和装饰图标，一开始就被挡在了外面。
 
@@ -53,10 +51,10 @@ caption="图 2：GlyphPeel 流程示意，以一张自制海报为例。下半�
 
 {{< media
 src="assets/box-locator-scatter.svg"
-caption="图 3：12 个文字定位模型在 6 种文字系统（英、中、日、韩、阿拉伯文与天城文）共 100 张测试图上的框区域 mIoU（含 95% 区间）与单图中位延迟。"
+caption="Figure 3: Box-region mIoU and median latency per image of 12 text locators."
 >}}
 
-### 阶段二：框内笔画提取
+### Stage 2: In-Box Stroke Extraction
 
 有了文字框，剩下的问题是框里哪些像素属于字。如我们前文所述，这里有两种现成且互补的线索：
 
@@ -65,7 +63,7 @@ caption="图 3：12 个文字定位模型在 6 种文字系统（英、中、日
 
 因此我们在每个框内让两者分工，分两步做：先做框内颜色聚类，把字找全，得到颜色掩码 $M_c$；再做参考图引导合并，预训练模型认得的字边缘以它为准，认不得的字靠颜色留下，得到该框的教师掩码 $M_T$。图 2 下半部分是两个例子：框 A 的「茶」字两版 Hi-SAM 都没有响应，靠颜色聚类补回；框 B 的标题带投影，颜色聚类把投影也圈了进来，由参考图修掉。
 
-#### 框内颜色聚类
+#### In-Box Color Clustering
 
 设单个文字框对应的像素集合为 $B$，其最外圈宽为 $b$ 像素的内边缘环为 $R \subset B$。将框内裁剪图转到感知均匀的 CIELAB 色彩空间，做 $K$-means 聚类，把 $B$ 划分为互不相交的颜色集合 $\{\Omega_1, \dots, \Omega_K\}$。哪几类是字，就靠上面说的位置规律来判断。对每一类 $c \in \{1, \dots, K\}$，分别计算它在整框内的面积占比 $a_c$、在边缘环上的像素占比 $r_c$，以及二者的比值——边缘富集比 $e_c$：
 
@@ -91,11 +89,11 @@ $$
 
 {{< media
 src="assets/stage2-clustering.svg"
-caption="图 4：框内颜色聚类的边缘环规则，对应图 2 下半部分的 In-box color clustering 模块，以框 A 为例。"
+caption="Figure 4: The border-ring rule of in-box color clustering on box A, the In-box color clustering module in the lower half of Figure 2."
 width="504px"
 >}}
 
-#### 参考图引导合并
+#### Reference-Guided Merging
 
 两版 Hi-SAM 各给整张图出一张文字概率图 $P_1, P_2 \in [0, 1]^{H \times W}$，二值化后在框 $B$ 内的前景记为 $Q_1, Q_2 \subseteq B$。它们各有擅长的字，所以每个框只取一版作参考，由不带语种偏见的 $M_c$ 当裁判，挑选与它交并比更高的一版：
 
@@ -111,15 +109,15 @@ $$
 M_T = Q^* \,\cup\, \operatorname{Keep}(M_c;\, Q^*)
 $$
 
-其中 $\operatorname{Keep}(M_c; Q^*)$ 是 $M_c$ 的 8-连通块（大致对应单个字符或独立的色斑）里，参考图没有认出、却确实像字符的那些：颜色与参考图认出的字一致，不贴框边，大小与已认出的字符相当。图 5 以框 C 为例展示了这一过程。各框的 $M_T$ 拼回整图，就是教师流水线的输出。边缘的处理、各项判据的精确定义、阈值与伪代码见附录算法 1。
+其中 $\operatorname{Keep}(M_c; Q^*)$ 是 $M_c$ 的 8-连通块（大致对应单个字符或独立的色斑）里，参考图没有认出、却确实像字符的那些：颜色与参考图认出的字一致，不贴框边，大小与已认出的字符相当。图 5 以框 C 为例展示了这一过程。各框的 $M_T$ 拼回整图，就是教师流水线的输出。边缘的处理、各项判据的精确定义与伪代码见[附录 A](#a-method-details) 算法 1。
 
 {{< media
 src="assets/stage2-merging.svg"
-caption="图 5：参考图引导合并的过程，对应图 2 下半部分的 Reference-guided merging 模块，以框 C 为例。红色是被字色筛选去掉的分隔圆点，橙色圈是参考图漏掉、原样保留的点。"
+caption="Figure 5: Reference-guided merging on box C, the Reference-guided merging module in the lower half of Figure 2. Red marks the separator dot removed by the color filter; orange circles mark the dots the reference missed, kept as they are."
 width="504px"
 >}}
 
-### 阶段三：三值伪标签构造
+### Stage 3: Tri-State Pseudo-Labeling
 
 前两阶段拼起来是一条高精度的文字笔画分割流水线。为了大幅降低在线推理延迟，我们用这条流水线给 8 万张图片造伪标签，再用这批伪标签训练了我们的 GlyphPeel 学生模型。
 
@@ -142,16 +140,16 @@ $$
 
 {{< media
 src="assets/tristate-label-rule.svg"
-caption="图 6：阶段三逐像素构造三值伪标签的规则，对应图 2 的 Tri-state labeling 模块，以海报局部为例。"
+caption="Figure 6: The per-pixel rule that builds the tri-state pseudo-labels in Stage 3, the Tri-state labeling module of Figure 2."
 >}}
 
-框和「忽略」类缺一不可：跳过它们、直接拿两张 Hi-SAM 概率图取较大值当标签，训出的学生明显退化（见结果一节的消融实验）。
+框和「忽略」类缺一不可：跳过它们、直接拿两张 Hi-SAM 概率图取较大值当标签，训出的学生明显退化（见 [Ablation Study](#ablation-study)）。
 
-### 阶段四：弱监督学习
+### Stage 4: Weakly Supervised Learning
 
-训练数据就是上面这 8 万张带三值伪标签的图。它们是私有的通用领域图像，本身带有 Gemini 3.5 Flash 标注的文字框（与 Qwen3.5-2B-Box 的训练框同源），造标签时直接使用，免去重复推理；教师流水线在没有框的新图上运行时，包括实验中的全部测试集，一律由 Qwen3.5-2B-Box 出框。这批图在使用前与全部 8 个测试集做过近重复排查，没有发现重复图片（见附录）。
+训练数据就是上面这 8 万张带三值伪标签的图。它们是私有的通用领域图像，本身带有 Gemini 3.5 Flash 标注的文字框（与 Qwen3.5-2B-Box 的训练框同源），造标签时直接使用，免去重复推理；教师流水线在没有框的新图上运行时，包括实验中的全部测试集，一律由 Qwen3.5-2B-Box 出框。这批图在使用前与全部 8 个测试集做过近重复排查，没有发现重复图片（见[附录 A](#a-method-details)）。
 
-学生模型采用面向高分辨率精细分割的 BiRefNet-V2 [^zheng_birefnet_v2]：主版本 **GlyphPeel** 以 DINOv3-L 为骨干（总参数 0.3B），轻量版本 **GlyphPeel-Lite** 以 DINOv3-S+ 为骨干（总参数 35.4M）。两者均从作者公开的预训练权重初始化，只微调骨干的最后几层与全部解码器。训练时在原分辨率附近随机缩放并随机裁块（不足补零处同样标为忽略），配合温和的色彩抖动；全程不做翻转，因为镜像后的字不再是合法文字。在每个解码尺度 $l$ 上，仅对非忽略像素集合 $\mathcal{S} = \{u \mid Y(u) \neq 255\}$ 联合优化二元交叉熵（BCE）与软交并比（Soft IoU）：
+学生模型采用面向高分辨率精细分割的 BiRefNet-V2 [^zheng_birefnet_v2]：主版本 **GlyphPeel** 以 DINOv3-L 为骨干（总参数 0.3B），轻量版本 **GlyphPeel-Lite** 以 DINOv3-S+ 为骨干（总参数 35.4M）。两者均从作者公开的预训练权重初始化，只微调骨干的最后几层与全部解码器。训练时在原分辨率附近随机缩放并随机裁块（不足补零处同样标为忽略），配合温和的色彩抖动。在每个解码尺度 $l$ 上，仅对非忽略像素集合 $\mathcal{S} = \{u \mid Y(u) \neq 255\}$ 联合优化二元交叉熵（BCE）与软交并比（Soft IoU）：
 
 $$
 \mathcal{L} = \sum_{l} w_l \Big( \mathcal{L}_{\text{BCE}}^{\mathcal{S}}(z^{(l)}, Y) + \mathcal{L}_{\text{SoftIoU}}^{\mathcal{S}}(\sigma(z^{(l)}), Y) \Big)
@@ -159,11 +157,11 @@ $$
 
 其中 $z^{(l)}$ 是第 $l$ 个尺度输出的 logits，$\sigma$ 是 sigmoid 函数；权重 $w_l$ 在最终的全分辨率输出上最高，其余中间尺度按统一系数衰减。
 
-推理时只运行学生模型：把图像按原分辨率切成有重叠的窗口逐个预测，重叠处取平均。其余训练配置与推理设置见附录。
+推理时把图像按原分辨率切成有重叠的 1024×1024 大小窗口逐个预测，重叠处取平均。更多训练配置与推理设置见[附录 A](#a-method-details)。
 
-## 评测
+## Evaluation
 
-### 测试集
+### Datasets
 
 我们选择了六个公开测试集，加上我们自己标注的 Crello 和自建的 MLD-TS（共 5,897 张测试图），并为每个测试集配了互不重叠的验证集（共 1,524 张）：
 
@@ -178,27 +176,27 @@ $$
 | Crello [^yamaguchi_canvasvae] | 300/300 | 模板设计图 | 几乎全是英文 | 由设计图层渲染，再经 AI 标两轮、人工标一轮校正和补标 |
 | MLD-TS | 230/50 | 海报为主，另有广告、封面、传单等设计图 | 中文 110 张，日文、韩文、阿拉伯文、天城文各 30 张 | 笔画级，标全部文字；模型预标后，AI 标两轮，人工标三轮 |
 
-我们将全部 16 个划分（7,421 张图）整理为同一套数据格式；所有超参数、提示词、阈值与检查点均严格在这 8 个完整验证集上确定，测试集仅用于最终报告。有两个测试集的分数要结合标注方式来读。TextLogo3K 每张海报只标了中文标题，所以只在标题框各边外扩 10% 的范围内计分。ICDAR 2013 FST 有两处标注习惯和别的测试集不同：个别图里整块 logo 被标成了字，空心涂鸦字的内部也被填满；这几张图像素恰好很多，对 fgIoU 的影响很大，所以 FST 上要结合每张图权重相同的 F-score 一起看。各数据集的处理细节、验证集的来源和测试集的标注审计见附录。
+我们将全部 16 个划分（7,421 张图）整理为同一套数据格式；所有超参数、提示词、阈值与检查点均严格在这 8 个完整验证集上确定，测试集仅用于最终报告。有两个测试集的分数要结合标注方式来读。TextLogo3K 每张海报只标了中文标题，所以只在标题框各边外扩 10% 的范围内计分。ICDAR 2013 FST 有两处标注习惯和别的测试集不同：个别图里整块 logo 被标成了字，空心涂鸦字的内部也被填满；这几张图像素恰好很多，对 fgIoU 的影响很大，所以 FST 上要结合每张图权重相同的 F-score 一起看。各数据集的处理细节、验证集的来源和测试集的标注审计见[附录 B](#b-evaluation-details) 和[附录 C](#c-annotation-audit)。
 
-### 指标
+### Metrics
 
 主指标是 fgIoU，即文字像素的交并比：每个测试集把所有图片的交集像素和并集像素分别加总再相除，和领域里通行的算法一致；这种算法下大图的权重大。第二个指标是领域里同样通行的 F-score，即文字像素的精确率（precision）和召回率（recall）的调和平均。我们按 TexRNet [^xu_textseg] 官方代码的算法：每张图各算精确率和召回率，对所有图取平均，再合成 F-score；每张图的权重相同，和 fgIoU 互补。精确率低，说明把背景和装饰抠了进来；召回率低，说明有字没抠出来。
 
-这几个像素指标对整个词漏掉都不敏感：一张图里漏掉一个小词，丢的像素很少，几乎不扣分，但对用户来说就是一个词没抠出来。所以我们另外按词框统计漏词率：框内真值文字像素不少于 20 个的词才计入，模型分出的文字像素不到真值的 20%，就算漏掉。各项指标都报 95% 置信区间，按图片做配对自助抽样（paired bootstrap）得到。不计分的区域和其余计算细节见附录。
+这几个像素指标对整个词漏掉都不敏感：一张图里漏掉一个小词，丢的像素很少，几乎不扣分，但对用户来说就是一个词没抠出来。所以我们另外按词框统计漏词率：框内真值文字像素不少于 20 个的词才计入，模型分出的文字像素不到真值的 20%，就算漏掉。各项指标都报 95% 置信区间，按图片做配对自助抽样（paired bootstrap）得到。不计分的区域和其余计算细节见[附录 B](#b-evaluation-details)。
 
-### 对比方法
+### Baselines
 
-主对比包含 9 个公开发布权重的端到端模型与两个闭源生成式旗舰，在同样的测试集和规则下由我们统一重跑。公开权重的模型里，Hi-SAM [^ye_hisam]（按训练集和推理方式共四个版本）、ST-SAM [^wei_stsam]、ConTextV [^zhang_context] 和 UPOCR [^peng_upocr] 是文字专用模型，SAM 3 [^carion_sam3] 和 WeVisOne-VL [^liang_wevisone] 是按文字提示分割的通才模型。闭源模型方面，我们先在 200 张固定子集上测试了几款前沿的生成式图像编辑模型（结果见附录），再让其中最强的两个，Gemini Nano Banana 3 [^google_nb3] 和 GPT-Image 2.6 Sunburst，参加全量测试。此外还有两个多模型系统作为参照：将两个 Hi-SAM 版本的概率图逐像素取最大的组合，以及我们的教师流水线。需要选的提示词和阈值都在验证集上选，各模型用的权重和推理设置见附录。
+主对比包含 9 个公开发布权重的端到端模型与两个闭源生成式旗舰，在同样的测试集和规则下由我们统一重跑。公开权重的模型里，Hi-SAM [^ye_hisam]（按训练集和推理方式共四个版本）、ST-SAM [^wei_stsam]、ConTextV [^zhang_context] 和 UPOCR [^peng_upocr] 是文字专用模型，SAM 3 [^carion_sam3] 和 WeVisOne-VL [^liang_wevisone] 是按文字提示分割的通才模型。闭源模型方面，我们先在 200 张固定子集上测试了几款前沿的生成式图像编辑模型（结果见[附录 D](#d-closed-source-model-screening)），再让其中最强的两个，Gemini Nano Banana 3 [^google_nb3] 和 GPT-Image 2.6 Sunburst，参加全量测试。此外还有两个多模型系统作为参照：将两个 Hi-SAM 版本的概率图逐像素取最大的组合，以及我们的教师流水线。需要选的提示词和阈值都在验证集上选，各模型用的权重和推理设置见[附录 B](#b-evaluation-details)。
 
-没有放出权重的方法，比如 WASNet [^xie_was]、EAFormer [^yu_eaformer] 和 TexRNet [^xu_textseg]（权重链接已失效），只引用它们论文里的数字，取用的规则和数值见结果一节的「论文报告值」。
+没有放出权重的方法，比如 WASNet [^xie_was]、EAFormer [^yu_eaformer] 和 TexRNet [^xu_textseg]（权重链接已失效），只引用它们论文里的数字，取用的规则和数值见 [Published Results](#published-results)。
 
-## 结果
+## Results
 
-### 主对比
+### Main Results
 
 {{< media
 src="assets/pareto-frontier.html"
-caption="图 7：13 个端到端模型和两个参照系统在 8 个全量测试集（5,897 张图）上的结果（交互图，可切换三个视图）。分数表按各列与最优值的差距着色，每列第一名加实线框、第二名加虚线框。"
+caption="Figure 7: Results of 13 end-to-end models, the teacher pipeline and the Hi-SAM ensemble on the 8 full test sets. The best is in a solid box and the second best is in a dashed box."
 height="640px"
 >}}
 
@@ -208,7 +206,7 @@ GlyphPeel 在 8 个测试集上的平均 fgIoU 为 82.0，平均漏词率为 5.0
 
 两个通才模型 SAM 3 和 WeVisOne-VL-4B 的平均 fgIoU 只有 44.4 和 42.6，按概念提示或一句话描述来分割，目前还替代不了专门的笔画分割模型。速度方面（图 7 的时间视图），GlyphPeel 每张图 0.15 秒，GlyphPeel-Lite 0.10 秒（按全部 5,897 张图逐张平均，分别为 0.11 秒和 0.06 秒）；对比模型里只有 ST-SAM-B 更快（0.09 秒，平均 fgIoU 65.8），其余模型在精度、漏词率和耗时三项上都不如 GlyphPeel。
 
-### 论文报告值
+### Published Results
 
 下表列出没有放出可用权重、因而无法由我们重跑的方法。数字直接取自原论文，并且只取测试集划分与本文一致的三个集（HierText、WAS-R 与 ICDAR 2013 FST 的官方测试集）。除单独注明的一行外，这些方法都在对应数据集自己的训练集上做全监督训练，而 GlyphPeel 的训练没有用到任何基准的训练集。
 
@@ -229,7 +227,7 @@ GlyphPeel 在三个测试集上都高于表中已报告的最好成绩：WAS-R �
 
 † 由 Hi-SAM 作者复现，输入短边 2048（短边 1024 时为 55.5）；‡ 由 WAS 作者用官方代码在 WAS-R 上重训；§ 分别为使用检测多边形与真值多边形的结果。
 
-### 参照系统
+### Teacher and Ensemble
 
 这里看另外两个系统（图 7 的 Ensemble & pipeline 组）：生成训练标签的教师流水线，以及把两版 Hi-SAM 的概率图逐像素取最大的多模型集成，教师流水线参考的也是这两版 Hi-SAM。
 
@@ -237,7 +235,7 @@ GlyphPeel 在三个测试集上都高于表中已报告的最好成绩：WAS-R �
 
 两版 Hi-SAM 取最大的漏词率是 4.8%，与 GlyphPeel 的 5.0% 没有显著差别，因为两个模型只要有一个认出来就算数。代价是多出不少不属于文字的像素：它的像素精确率为 84.3%，GlyphPeel 为 91.1%，平均 fgIoU 因此低 4.7 分（3.4–6.0），并且要跑两个模型，每张图 1.29 秒。
 
-### 消融实验
+### Ablation Study
 
 {{< media
 src="assets/ablation-max2-mechanism.svg"
@@ -253,7 +251,7 @@ caption="图 8：直接拿两版 Hi-SAM 概率图取最大当伪标签训出的�
 | 训练图：8 万张减到 2 万张 | 81.3 | 87.8 | 5.8% |
 | 骨干：DINOv3-L 换成 DINOv3-S+（**GlyphPeel-Lite**） | 78.9 | 86.4 | 6.4% |
 
-### 单域训练与微调
+### Single-Domain Training
 
 为了排除骨干架构的影响，我们在同一个 BiRefNet-V2（DINOv3-L）上，分别用 HierText 和 WAS-R 的训练集做两种训练：从头训练（初始权重与 GlyphPeel 相同），以及从 GlyphPeel 出发继续微调。四种设置都训 4,000 步，batch size 为 8，按各自的验证集选检查点。
 
@@ -269,7 +267,7 @@ caption="图 8：直接拿两版 Hi-SAM 概率图取最大当伪标签训出的�
 | 仅 WAS-R 从头训 | 72.8 | 78.3 | 23.3% | 77.6 | 87.3 | 65.4 | 72.9 | 43.9 | 75.1 | 92.9 | 67.4 |
 | GlyphPeel + WAS-R 微调 | 80.8 | 86.8 | 10.9% | 82.8 | **87.6** | **83.6** | **74.8** | 57.6 | 81.6 | 93.9 | 84.5 |
 
-## 相关工作
+## Related Work
 
 **专用文字分割模型与数据集。** 早期文字分割研究主要围绕英文场景文字基准展开，如 ICDAR 2013 FST [^karatzas_icdar13]、Total-Text [^chng_totaltext]、TextSeg [^xu_textseg] 与 HierText [^long_hiertext]；后续工作逐步向中文艺术标题（TextLogo3K [^wang_textlogo3k]）、艺术特效字（WAS-R [^xie_was]）以及双语、重叠文字与视频场景 [^xu_bts] [^liu_mots] [^zhang_sam2text] 拓展。在模型设计上，TexRNet [^xu_textseg]、PGTSNet [^xu_bts]、TextFormer [^wang_textformer]、TFT [^yu_tft]、EAFormer [^yu_eaformer] 与 WASNet [^xie_was] 通过字符分类器、检测引导、识别监督、边缘感知或骨架监督提升笔画边缘质量；Hi-SAM [^ye_hisam] 与 ST-SAM [^wei_stsam] 将基础分割模型 SAM 适配到层次化或场景文字分割；UPOCR [^peng_upocr] 与 ConText / ConTextV [^zhang_context] 则在统一像素级 OCR 接口或视觉上下文学习框架下联合处理文字擦除与分割。这些方法通常在某个基准自己的训练集上训练、在同一基准上测试；受像素级标注成本所限，开源权重主要集中在英文场景文字域，离开训练域后在多语言设计图、密集小字或艺术字上普遍大幅退化。
 
@@ -279,15 +277,15 @@ caption="图 8：直接拿两版 Hi-SAM 概率图取最大当伪标签训出的�
 
 **像素级文字掩码的下游需求。** 像素级文字掩码正在成为视觉文字生成与编辑的常用监督信号，而相关工作几乎都得自己先解决造掩码的问题：或训练、微调一个分割器，再给大批训练图标注掩码 [^chen_textdiffuser] [^wang_uniglyph] [^guan_tokenfd] [^hu_tadisr]，或直接以文字掩码、RGBA 文字前景为数据 [^jiang_controltext] [^zhao_utdesign]。把栅格设计图还原成可编辑图层的工作同样绕不开文字层 [^suzuki_layerd] [^yin_qwenlayered] [^chen_creatiparser] [^yun_redesign]，文字擦除的评测也开始借助笔画掩码 [^zdenek_otr]。这些工作里的分割器大多是在英文或中英数据上临时微调出来的，多数没有公开，也没有在多语言与设计图上系统评测过；GlyphPeel 想补上的正是这样一个开箱即用的通用部件。
 
-## 结论
+## Conclusion
 
 本文提出 GlyphPeel，一个不需要人工笔画标注的像素级文字分割模型。它用文字框定位、框内颜色聚类和参考引导的合并组成教师流水线，为 8 万张图生成带忽略类的三值伪标签，再用这些标签训练一个单次前向的学生模型。在 8 个完整测试集共 5,897 张图上，GlyphPeel 的平均 fgIoU 为 82.0，平均漏词率为 5.0%，高于全部公开权重的模型和闭源的 Gemini Nano Banana 3，也高于教它的教师流水线，每张图只需 0.15 秒；35M 参数的 GlyphPeel-Lite 平均 fgIoU 为 78.9。我们还整理了 8 个测试集和各自的验证集，其中包括自建的多语言设计图测试集 MLD-TS。
 
 GlyphPeel 目前的主要不足在很粗的笔画上。按笔画粗细统计，全部测试集上 8–64 像素的笔画召回率为 94%，64–128 像素为 85%，128–256 像素降到 76%，256 像素以上只有 23%。原因是 8 万张训练图的伪标签里几乎没有 128 像素以上的粗笔画，为训练集补充大字号的样本是最直接的改进方向。
 
-## 附录
+## Appendix
 
-### 方法细节
+### A. Method Details
 
 所有阶段二与阶段三的阈值均在验证集上一次选定，生成 8 万张训练伪标签与全部 8 个测试集上的教师流水线评测全程冻结不变；最终交付的学生模型 GlyphPeel 推理时不依赖以下任何规则或阈值。
 
@@ -358,7 +356,7 @@ height="380px"
 | 硬件与训练耗时 | 单卡算力与实测墙钟时间 | 单卡 NVIDIA RTX PRO 6000 Blackwell（98 GB），主版约 $6.5$ 小时（稳态 $0.96\text{ s/step}$），Lite 版约 $3.2$ 小时（稳态 $0.47\text{ s/step}$） |
 | 推理 | 原分辨率滑窗 | $1024 \times 1024$ 窗口，步长 $768$，重叠处取平均 |
 
-### 评测细节
+### B. Evaluation Details
 
 数据集方面，HierText 和 WAS-R 用官方测试集的全部图片。TextLogo3K 的海报上，副标题、英文译名和日期都没标；计分范围里如果有没标的英文或日期，模型把它们分出来会被算作错误，这是这个测试集的已知偏差。ICDAR 2013 FST 来自 ICDAR 2013 Robust Reading Competition 的文字分割任务。分割标注里每个字符一种颜色，我们把所有非白色像素当作字；词框取自同一挑战的文字检测标注。
 
@@ -383,7 +381,7 @@ Crello 是 CyberAgent 公开的模板设计数据集，每个设计都带完整�
 | Gemini Nano Banana 3（黑白掩码）[^google_nb3] | 最新闭源图像编辑旗舰，以 2K 分辨率与黑白掩码提示词在全部 8 个完整测试集（5,897 张图）上单路实测（内容安全或版权复述拦截未出图的样本按空掩码计）。 |
 | GPT-Image 2.6 Sunburst | 闭源图像编辑模型，以高质量档与同一条黑白掩码提示词在全部 8 个完整测试集上单路实测；因内容安全拦截未出图的 35 张按空掩码计。 |
 
-### 标注审计
+### C. Annotation Audit
 
 {{< media
 src="assets/annotation-audit-examples.svg"
@@ -407,7 +405,7 @@ caption="图 10：标注审计在公开测试集上标出的典型样例。"
 | COCO-TS | 100 | 2 | 0 | 3 | 7.0% | 22.0% | 3.0% | 2.3% |
 | MLT-S | 100 | 0 | 0 | 0 | 13.0% | 17.0% | 1.1% | 3.4% |
 
-### 闭源模型初筛
+### D. Closed-Source Model Screening
 
 我们在 8 个测试集各随机抽取 25 张组成的 200 张固定子集上，评测了几款闭源图像编辑模型，Nano Banana 系列都以 2K 分辨率调用。分数在全部 200 张图上统一计算，因内容安全或版权复述（如 `RECITATION`）被拦截、没有出图的样本按空掩码计；Gemini Nano Banana 3 的黑白掩码模式另外列出只计 198 张有效图的成绩。
 
