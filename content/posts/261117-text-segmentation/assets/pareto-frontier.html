@@ -45,12 +45,13 @@ html.embedded main{padding:4px 0 6px}
 .gp-plot::before,.gp-plot::after{content:"";position:absolute;top:var(--ft,0px);bottom:var(--fb,13px);z-index:3;width:30px;pointer-events:none;opacity:0;transition:opacity .15s}
 .gp-plot::after{right:var(--fr,0px);background:linear-gradient(to right,transparent,var(--surf))}
 .gp-plot::before{left:var(--fl,0px);background:linear-gradient(to left,transparent,var(--surf))}
-.gp-plot.is-table::before{left:calc(var(--fl,0px) + var(--nw,178px));width:11px;background:linear-gradient(to right,var(--shade),transparent)}   /* a shadow beside the name column once the numbers have moved under it */
+.gp-plot.is-table::before{left:calc(var(--fl,0px) + var(--nw,194px));width:11px;background:linear-gradient(to right,var(--shade),transparent)}   /* a shadow beside the name column once the numbers have moved under it */
 .gp-plot.more-right::after,.gp-plot.more-left::before{opacity:1}
+.gp-plot.is-table.more-right::after{opacity:0}      /* the table ends on a column edge, so nothing is faded there: the bar under it says there is more */
 
 /* ---- table view: a real table at a readable size; the name column stays in place ---- */
-.gt{--rh:23px;border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;min-width:976px;color:var(--ink);font-size:13px;line-height:1.25;font-variant-numeric:tabular-nums}
-.gt col.c-n{width:178px}.gt col.c-v{width:64px}.gt col.c-g{width:14px}.gt col.c-e{width:16px}     /* the twelve number columns are all one width; with this tail, a 720 px frame scrolled to its end shows exactly the eight sets */
+.gt{--rh:27px;border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;min-width:978px;color:var(--ink);font-size:13px;line-height:1.25;font-variant-numeric:tabular-nums}
+.gt col.c-n{width:194px}.gt col.c-v{width:64px}.gt col.c-g{width:14px}.gt col.c-e{width:2px}      /* the twelve number columns are all one width; with these widths a 720 px frame ends exactly after the fourth set at its start (194 + 4 x 64 + 14 + 4 x 64 = 720), and shows exactly the eight sets when scrolled to its end */
 .gt th,.gt td{padding:1.5px;font-weight:400;text-align:center;white-space:nowrap}
 .gt .gap,.gt .end{padding-left:0;padding-right:0}
 .gt .cn,.gt .nm,.gt .ga{position:sticky;left:0;z-index:2;background:var(--surf)}
@@ -58,7 +59,7 @@ html.embedded main{padding:4px 0 6px}
 .gt thead th{vertical-align:top;padding-bottom:4px}
 .gt .hg{padding-bottom:3px;text-align:left}
 .gt .hg span{display:block;margin:0 2px;padding:0 0 3px 5px;border-bottom:1px solid var(--frame);font-size:12px;font-weight:700}
-.gt .hg em{position:sticky;left:calc(var(--nw,178px) + 8px);display:inline-block;font-style:normal}      /* a block's name stays in view while its columns scroll */
+.gt .hg em{position:sticky;left:calc(var(--nw,194px) + 8px);display:inline-block;font-style:normal}      /* a block's name stays in view while its columns scroll */
 .gt .hg small{font-size:11px;font-weight:400;color:var(--ink2)}
 .gt .hc b{display:flex;justify-content:center;font-size:11px;font-weight:600;line-height:1.3}
 .gt .hc small{display:block;margin-top:2px;font-size:10.5px;line-height:1.2;color:var(--ink2)}
@@ -209,7 +210,7 @@ const svg = document.getElementById('svg'), tip = document.getElementById('tip')
 const cw = document.getElementById('cw'), tw = document.getElementById('tw'), expBtn = document.getElementById('exp');
 // The charts' canvas. In the post it is as tall as the table is in a 720 px column, so switching views keeps the height;
 // the larger copy takes the shape of its frame instead (see chartH).
-const W = 900, H_POST = 724, H_MIN = 600, H_MAX = 720, MIN_W = 620;      // MIN_W: the chart's least width on screen, as in the style sheet
+const W = 900, H_POST = 799, H_MIN = 600, H_MAX = 720, MIN_W = 620;      // MIN_W: the chart's least width on screen, as in the style sheet
 let H = H_POST;
 const VIEWS = ['table', 'miss', 'time'];
 const flags = location.hash.slice(1).split('&');          // #miss opens a view; #miss&expanded is the larger copy
@@ -248,7 +249,7 @@ const r1 = v => Math.round(v * 10) / 10;
 const MEANS = [
   { kind: 'fg', val: d => d.fg, txt: v => v.toFixed(1), head: '<b>fgIoU ↑</b>', mean: true },
   { kind: 'fg', val: d => d.f, txt: v => v.toFixed(1), head: '<b>F-score ↑</b>' },
-  { kind: 'miss', val: d => d.miss, txt: v => v.toFixed(1) + '%', head: '<b>Word miss</b><b>rate ↓</b>' },
+  { kind: 'miss', val: d => d.miss, txt: v => v.toFixed(1) + '%', head: '<b>Miss rate ↓</b><small>of words</small>' },
   { kind: 'time', val: d => d.sec, txt: (v, d) => d.time + ' s', head: '<b>Time ↓</b><small>per image</small>' },
 ];
 const BYSET = SETS.map(([name, n], k) => ({ kind: 'fg', val: d => d.sets[k], txt: v => v.toFixed(1), head: `<b>${name}</b><small>${n}</small>` }));
@@ -274,7 +275,7 @@ function renderTable() {
   tw.innerHTML = `<table class="gt" aria-label="For ${DATA.length} systems in ${GROUPS.length} groups: the 8-set mean fgIoU, F-score, word miss rate and time per image, then fgIoU on each of the eight full test sets; each cell is shaded by its gap to the best value of its column, which is in a solid ring; the second best is in a dashed ring">` +
     '<colgroup><col class="c-n"><col class="c-v" span="4"><col class="c-g"><col class="c-v" span="8"><col class="c-e"></colgroup>' +
     '<thead><tr><th class="cn" rowspan="2"></th><th class="hg" colspan="4" scope="colgroup"><span><em>8-set mean</em></span></th><th class="gap" rowspan="2"></th>' +
-    '<th class="hg" colspan="8" scope="colgroup"><span><em>fgIoU ↑ on each test set <small>(number of images)</small></em></span></th><th class="end" rowspan="2"></th></tr>' +
+    '<th class="hg" colspan="8" scope="colgroup"><span><em>fgIoU ↑ on each test set <small>(image count)</small></em></span></th><th class="end" rowspan="2"></th></tr>' +
     '<tr>' + MEANS.map(head).join('') + BYSET.map(head).join('') + '</tr></thead>' +
     BLOCKS.map((g, i) => `<tbody class="tb-${g.k}${BLOCKS[i + 1] && BLOCKS[i + 1].k === 'ours' ? ' before-ours' : ''}">` +
       `<tr class="gl"><th class="ga" scope="rowgroup"><span><i class="mk ${g.k}"></i>${g.name}</span></th><td class="gb" colspan="14"><i></i></td></tr>` +

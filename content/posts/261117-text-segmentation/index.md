@@ -51,7 +51,7 @@ caption="Figure 2: Overview of GlyphPeel. The two rule-based modules in the lowe
 
 {{< media
 src="assets/box-locator-scatter.svg"
-caption="Figure 3: Box-region mIoU and median latency per image of 12 text locators."
+caption="Figure 3: Box-region mIoU and median latency per image of 13 text locators."
 >}}
 
 ### Stage 2: In-Box Stroke Extraction
@@ -197,7 +197,7 @@ $$
 {{< media
 src="assets/pareto-frontier.html"
 caption="Figure 7: Results of 13 end-to-end models, the teacher pipeline and the Hi-SAM ensemble on the 8 full test sets. The best is in a solid box and the second best is in a dashed box."
-height="640px"
+height="700px"
 >}}
 
 GlyphPeel 在 8 个测试集上的平均 fgIoU 为 82.0，平均漏词率为 5.0%，两项都是全部端到端模型里最好的（图 7）。它在 5 个测试集上排第一；其余 3 个测试集的第一名各不相同，GlyphPeel 与它们相差 1.9 到 3.3 分。与最强的开源模型 Hi-SAM-H（HierText）相比，GlyphPeel 的平均 fgIoU 高 9.1 分（95% 置信区间 7.7–10.4），漏词率从 10.4% 降到 5.0%。与闭源的 Gemini Nano Banana 3 相比高 4.4 分（3.0–5.9）；后者每张图要 22 秒、约 0.066 美元，并且有 2.9% 的图因内容审核没有返回结果，即使只在正常返回的 5,724 张图上计分，它的平均 fgIoU 也只有 78.8。另一个闭源模型 GPT-Image 2.6 Sunburst 的平均 fgIoU 为 63.9，比 GlyphPeel 低 18.0 分（17.0–19.2）。轻量版 GlyphPeel-Lite 只有 35M 参数，平均 fgIoU 为 78.9，同样高于全部对比模型。
