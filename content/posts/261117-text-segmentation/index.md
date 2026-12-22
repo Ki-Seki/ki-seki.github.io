@@ -307,7 +307,7 @@ height="383px"
 
 {{< media
 src="assets/stage2-merging-detail.svg"
-caption="图 9：参考图引导合并在框 C 上的全过程，是图 5 的展开版。每一栏上方是该步的规则，下方是框 C 的实际数值。"
+caption="Figure 9: Reference-guided merging on box C in full, an expanded version of Figure 5. Each column gives the rule of a step at the top and its actual values on box C below."
 >}}
 
 合并的第一步是清理 $M_c$ 里颜色不对的部分（算法 3）。颜色聚类只按位置挑类别，并不知道哪种颜色才是字，框内不贴边的异色图标也会留在 $M_c$ 里，比如框 C 中的橙色分隔点。参考图已经认出了框里的一部分字，正好用来确定字的颜色：对高置信笔画的颜色聚类，得到一组字色中心；对可靠背景连同框外一圈像素的颜色聚类，得到一组底色中心。记像素 $u$ 的颜色到最近的字色中心、最近的底色中心的 CIELAB 距离分别为 $d_t(u)$ 和 $d_b(u)$，$M_c$ 中只保留明显更接近字色的像素，得到同色掩码 $V$：
@@ -350,7 +350,7 @@ height="380px"
 | 框内不可信过滤 | 整框标忽略 `255`（多框重叠时忽略优先） | 框内前景占比 $< 1\%$ 或 $> 60\%$；或参考图检出 $\ge 1\%$ 且 $\max_i \operatorname{IoU}(M_T, Q_i) < 0.3$ |
 | 学生模型架构 | 骨干、参数量与初始化 | 主版 **GlyphPeel**：BiRefNet-V2（DINOv3-L，0.3B 总参数，冻结前 18 层，84.9M 可训），`BiRefNet-V2-DIS5K` 初始化；轻量版 **GlyphPeel-Lite**：BiRefNet-V2-Lite（DINOv3-S+，35.4M 总参数，冻结前 8 层，16.2M 可训），`BiRefNet-V2_lite-DIS5K` 初始化 |
 | 训练数据与增强 | 规模、裁块与色彩 | 80,000 张三值伪标签；对数均匀缩放 $0.5\times$–$1.25\times$、随机 $1024 \times 1024$ 裁块（补零处标 `255`）、轻度亮度/对比度/饱和度抖动、无翻转 |
-| 训练图的文字框与去重 | 框的来源；与测试集的近重复排查 | 训练图使用自带的 Gemini 3.5 Flash 文字框；与全部 8 个测试集（5,897 张）逐图比对 DINOv2-base 特征余弦相似度与 64 位 dHash，相似度 $\ge 0.88$ 或哈希距离 $\le 4$ 的 275 对逐对人工查看，未发现重复 |
+| 训练图的文字框与去重 | 框的来源；与测试集的近重复排查 | 训练图使用自带的文字框（HunyuanOCR-1.5 的行框经 Gemini 合并、补漏）；与全部 8 个测试集（5,897 张）逐图比对 DINOv2-base 特征余弦相似度与 64 位 dHash，相似度 $\ge 0.88$ 或哈希距离 $\le 4$ 的 275 对逐对人工查看，未发现重复 |
 | 优化器与精度 | 批量、权重衰减与精度 | AdamW（weight decay $10^{-2}$，梯度裁剪 $1.0$），batch size $8$，`bf16` 混合精度 |
 | 步数与学习率调度 | 差异化学习率与多尺度权重 | $24\text{k}$ 步（约 $2.4$ epochs，500 步 warmup + 余弦退火），解码器峰值学习率 $1 \times 10^{-4}$，解冻骨干层 $1 \times 10^{-5}$；全分辨率损失权重 $1.0$，3 个中间解码尺度 $0.5$；每 $2\text{k}$ 步在全部 8 个完整验证集（1,524 图）选定最佳检查点 |
 | 硬件与训练耗时 | 单卡算力与实测墙钟时间 | 单卡 NVIDIA RTX PRO 6000 Blackwell（98 GB），主版约 $6.5$ 小时（稳态 $0.96\text{ s/step}$），Lite 版约 $3.2$ 小时（稳态 $0.47\text{ s/step}$） |
@@ -385,7 +385,7 @@ Crello 是 CyberAgent 公开的模板设计数据集，每个设计都带完整�
 
 {{< media
 src="assets/annotation-audit-examples.svg"
-caption="图 10：标注审计在公开测试集上标出的典型样例。"
+caption="Figure 10: Typical cases flagged by the annotation audit on the public test sets."
 >}}
 
 测试集的标注质量直接影响分数是否可信，所以我们对 8 个测试集的真值做了一次自动审计。做法是让 8 个不同的系统逐像素投票，包括三个 Hi-SAM 版本、ConTextV、UPOCR、教师流水线的两个版本和一个早期的学生模型。至少 5 个系统都认为是字、真值却没有标的连通区域，记为疑似漏标；真值标了、却没有任何一个系统认为是字的区域，记为疑似多标。此外还检查真值是否为空、是否整体错位，以及真值与多数系统的结果是否几乎不重合。不计分区域不参与统计，TextLogo3K 只统计标题范围。
@@ -446,8 +446,6 @@ Gemini Nano Banana 3 在黑白掩码提示下达到 80.8 fgIoU，远高于上一
 
 [^dai_boxsup]: **Dai, Jifeng, et al.** *BoxSup: Exploiting Bounding Boxes to Supervise Convolutional Networks for Semantic Segmentation*. 2015. *ICCV*, https://arxiv.org/abs/1503.01640.
 
-[^google_gemini35]: **Google DeepMind.** *Gemini 3.5: frontier intelligence with action*. 2026, https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-3-5/.
-
 [^google_nb3]: **Google DeepMind.** *Nano Banana 3 brings precise creative control to your images*. 2026, https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/.
 
 [^guan_tokenfd]: **Guan, Tongkun, et al.** *A Token-level Text Image Foundation Model for Document Understanding*. 2025. *ICCV*, https://arxiv.org/abs/2503.02304.
@@ -471,6 +469,8 @@ Gemini Nano Banana 3 在黑白掩码提示下达到 80.8 fgIoU，远高于上一
 [^khoreva_simple]: **Khoreva, Anna, et al.** *Simple Does It: Weakly Supervised Instance and Semantic Segmentation*. 2017. *CVPR*, https://arxiv.org/abs/1603.07485.
 
 [^kirillov_sam]: **Kirillov, Alexander, et al.** *Segment Anything*. 2023. *ICCV*, https://arxiv.org/abs/2304.02643.
+
+[^li_hunyuanocr]: **Li, Gengluo, et al.** *HunyuanOCR-1.5: Making Lightweight OCR VLMs Faster and Better*. 2026. *arXiv*, https://arxiv.org/abs/2607.04884.
 
 [^liang_wevisone]: **Liang, Tianming, et al.** *WeVisOne-VL: Unified Visual Perception from Objects to Pixels*. 2026. *arXiv*, https://arxiv.org/abs/2610.31329.
 
