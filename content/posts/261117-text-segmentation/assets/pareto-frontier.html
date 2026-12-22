@@ -67,7 +67,7 @@ html.embedded main{padding:4px 0 6px}
 .gt .c.mean{font-weight:700}                                                                           /* the first number column, the 8-set mean fgIoU, is bold in every row */
 .gt .c.top{box-shadow:inset 0 0 0 1.7px currentColor}                                                  /* best of its column: in a solid ring */
 .gt .c.second{border:1.4px dashed currentColor;line-height:calc(var(--rh) - 2.8px)}                    /* second best: in a dashed ring */
-.gt .nm{padding-left:22px;padding-right:8px;text-align:left;font-size:12.5px;font-weight:500;overflow:hidden;text-overflow:ellipsis}
+.gt .nm{padding-left:22px;padding-right:2px;text-align:left;font-size:12.5px;font-weight:500;overflow:hidden;text-overflow:ellipsis}
 .gt .nm span{transition:opacity .12s}
 @media (hover:hover){.gt:has(tr.r:hover) tr.r:not(:hover) .c,.gt:has(tr.r:hover) tr.r:not(:hover) .nm span{opacity:.42}}
 /* the groups: a name with the group's mark from the charts, and a rule across the numbers */
@@ -182,6 +182,7 @@ html.expanded .gp-tw{flex:1;min-width:0}
 const SETS = [["HierText", "1,634"], ["WAS-R", "3,000"], ["TextLogo3K", "300"], ["FST", "233"], ["COCO-TS", "100"], ["MLT-S", "100"], ["Crello", "300"], ["MLD-TS", "230"]];
 const DATA = [
   {"n": "Nano Banana 3", "fam": "closed", "group": "Closed-source generative model (2K, black-and-white mask prompt, about $0.066 per image)", "sets": [67.2, 84.9, 85.5, 74.5, 55.2, 80.4, 91.4, 81.2], "fg": 77.6, "ci": [75.6, 79.6], "f": 85.0, "miss": 6.2, "sec": 22.1, "time": "22.1"},
+  {"n": "GPT-Image 2.6 Sunburst", "fam": "closed", "group": "Closed-source generative model (quality high, black-and-white mask prompt, about $0.052 per image)", "sets": [48.8, 77.0, 58.4, 68.1, 42.5, 76.0, 75.9, 64.8], "fg": 63.9, "ci": [62.1, 65.9], "f": 72.5, "miss": 9.5, "sec": 22.2, "time": "22.2"},
   {"n": "Hi-SAM-H (HierText)", "fam": "hisam", "group": "Hi-SAM", "sets": [79.4, 77.5, 49.5, 72.1, 63.0, 81.4, 89.1, 71.3], "fg": 72.9, "ci": [70.9, 75.0], "f": 82.5, "miss": 10.4, "sec": 0.17, "time": "0.17"},
   {"n": "UPOCR", "fam": "open", "group": "Open-source: text specialist", "sets": [76.3, 80.0, 66.2, 66.8, 50.3, 76.5, 86.5, 73.0], "fg": 72.0, "ci": [69.6, 74.2], "f": 82.8, "miss": 13.3, "sec": 0.46, "time": "0.46"},
   {"n": "ConTextV", "fam": "open", "group": "Open-source: text specialist", "sets": [78.0, 83.4, 46.1, 72.3, 47.8, 78.3, 89.6, 72.9], "fg": 71.0, "ci": [68.8, 73.4], "f": 78.5, "miss": 15.1, "sec": 2.34, "time": "2.34"},
@@ -208,7 +209,7 @@ const svg = document.getElementById('svg'), tip = document.getElementById('tip')
 const cw = document.getElementById('cw'), tw = document.getElementById('tw'), expBtn = document.getElementById('exp');
 // The charts' canvas. In the post it is as tall as the table is in a 720 px column, so switching views keeps the height;
 // the larger copy takes the shape of its frame instead (see chartH).
-const W = 900, H_POST = 691, H_MIN = 600, H_MAX = 720, MIN_W = 620;      // MIN_W: the chart's least width on screen, as in the style sheet
+const W = 900, H_POST = 724, H_MIN = 600, H_MAX = 720, MIN_W = 620;      // MIN_W: the chart's least width on screen, as in the style sheet
 let H = H_POST;
 const VIEWS = ['table', 'miss', 'time'];
 const flags = location.hash.slice(1).split('&');          // #miss opens a view; #miss&expanded is the larger copy
@@ -287,14 +288,14 @@ const PX1 = W - PAD.r, PW = W - PAD.l - PAD.r;
 // Label of every mark: [dx, dy, anchor] from the mark's center to the start of the text's baseline; a list of lines stacks downward.
 const POS = {
   miss: {
-    'GlyphPeel': [9, -12, 'start'], 'GlyphPeel-Lite': [10, -16, 'start'], 'Nano Banana 3': [11, 9, 'start'],
+    'GlyphPeel': [9, -12, 'start'], 'GlyphPeel-Lite': [10, -16, 'start'], 'Nano Banana 3': [11, 9, 'start'], 'GPT-Image 2.6 Sunburst': [11, 10, 'start'],
     'Teacher pipeline': [12, 4, 'start'], 'Hi-SAM max ensemble': [-12, -3, 'end', ['Hi-SAM max', 'ensemble']],
     'Hi-SAM-H (HierText)': [8, -10, 'start'], 'UPOCR': [-4, 21, 'end'], 'ConTextV': [11, 4, 'start'], 'Hi-SAM-L sliding': [11, 4, 'start'],
     'Hi-SAM-H (TextSeg)': [11, 4, 'start'], 'Hi-SAM-H (Total-Text)': [-11, 4, 'end'], 'ST-SAM-B (TextSeg)': [11, 4, 'start'],
     'SAM 3': [-11, 4, 'end'], 'WeVisOne-VL-4B': [-11, 4, 'end'],
   },
   time: {
-    'GlyphPeel': [9, -12, 'start'], 'GlyphPeel-Lite': [8, 23, 'start'], 'Nano Banana 3': [-11, 4, 'end'],
+    'GlyphPeel': [9, -12, 'start'], 'GlyphPeel-Lite': [8, 23, 'start'], 'Nano Banana 3': [-11, 4, 'end'], 'GPT-Image 2.6 Sunburst': [-11, 4, 'end'],
     'Teacher pipeline': [12, 4, 'start'], 'Hi-SAM max ensemble': [-12, 4, 'end'],
     'Hi-SAM-H (HierText)': [12, -5, 'start'], 'UPOCR': [11, 4, 'start'], 'ConTextV': [11, 4, 'start'], 'Hi-SAM-L sliding': [11, 4, 'start'],
     'Hi-SAM-H (TextSeg)': [12, 8, 'start'], 'Hi-SAM-H (Total-Text)': [12, 4, 'start'], 'ST-SAM-B (TextSeg)': [6, 22, 'start'],
