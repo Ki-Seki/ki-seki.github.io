@@ -13,11 +13,8 @@ tags:
 math: true
 ---
 
-- **模型：** [Ki-Seki/BBox-SigLIP](https://huggingface.co/Ki-Seki/BBox-SigLIP)
 - **代码：** <https://github.com/Ki-Seki/bbox-siglip>
-- **评测集：** [Ki-Seki/WhatWhereBench](https://huggingface.co/datasets/Ki-Seki/WhatWhereBench)（六个图库，1,800 道题）
-- **示例训练数据：** [Ki-Seki/bbox-siglip-train-examples](https://huggingface.co/datasets/Ki-Seki/bbox-siglip-train-examples)（100 张图及其标注）
-- **训练和评测曲线：** [Ki-Seki/BBox-SigLIP](https://huggingface.co/spaces/Ki-Seki/BBox-SigLIP)
+- **模型、数据和训练曲线：** [Hugging Face collection](https://huggingface.co/collections/Ki-Seki/bbox-siglip)
 
 ## 引言
 
