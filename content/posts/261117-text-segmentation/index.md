@@ -4,6 +4,11 @@ title: 'State of the Art in Pixel-Level Text Segmentation'
 author:
   - Elliot Shichao Song
 summary: 'GlyphPeel beats every open-source text segmentation model and Gemini Nano Banana 3, averaging 82.0 foreground IoU over 8 test sets.'
+cover:
+  image: "assets/glyphpeel-letterpress-cover.webp"
+  relative: true
+  alt: "The letters of GlyphPeel stand out in white against a tray of dark metal printing type."
+  caption: "GlyphPeel in movable type. (generated with [ChatGPT Images](https://chatgpt.com/))"
 tags:
   - text-segmentation
   - benchmark
