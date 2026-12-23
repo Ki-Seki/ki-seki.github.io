@@ -47,7 +47,7 @@ caption="Figure 2: Overview of GlyphPeel. The two rule-based modules in the lowe
 
 先把字框出来有两个直接好处：框内通常只剩字和它的底色，分割退化成一个局部的前背景分离问题；框外最容易引起误报的色块、箭头和装饰图标，一开始就被挡在了外面。
 
-相比逐像素描笔画，获取文字框要廉价得多。视觉语言模型（VLM），比如 Gemini 3.5 Flash [^google_gemini35]，已经能在多语言、复杂排版的图片上稳定且准确地框出所有文字区域，如图 2 阶段一的文字框所示。我们在约 20 万张由 Gemini 标注文字框的通用领域图像上微调了 Qwen3.5-2B [^qwen_3_5]，得到一个专职定位的轻量模型 Qwen3.5-2B-Box：输入整张图，输出所有文字区域的坐标。它超过许多参数量更大的 VLM，并且延迟极低，如图 3 所示。
+相比逐像素描笔画，获取文字框要廉价得多。现成的 OCR 模型与视觉语言模型（VLM）配合，已经能在多语言、复杂排版的图片上稳定且准确地框出所有文字区域，如图 2 阶段一的文字框所示。我们使用 HunyuanOCR-1.5 [^li_hunyuanocr] 与 Gemini 联合自动标注了约 20 万张文字框数据，并微调了 Qwen3.5-2B [^qwen_3_5]，得到一个专职定位的轻量模型 Qwen3.5-2B-Box：输入整张图，输出所有文字区域的坐标。它超过许多参数量更大的 VLM，并且延迟极低，如图 3 所示。
 
 {{< media
 src="assets/box-locator-scatter.svg"
@@ -147,7 +147,7 @@ caption="Figure 6: The per-pixel rule that builds the tri-state pseudo-labels in
 
 ### Stage 4: Weakly Supervised Learning
 
-训练数据就是上面这 8 万张带三值伪标签的图。它们是私有的通用领域图像，本身带有 Gemini 3.5 Flash 标注的文字框（与 Qwen3.5-2B-Box 的训练框同源），造标签时直接使用，免去重复推理；教师流水线在没有框的新图上运行时，包括实验中的全部测试集，一律由 Qwen3.5-2B-Box 出框。这批图在使用前与全部 8 个测试集做过近重复排查，没有发现重复图片（见[附录 A](#a-method-details)）。
+训练数据就是上面这 8 万张带三值伪标签的图，它们是私有的通用领域图像。这批图在使用前与全部 8 个测试集做过近重复排查，没有发现重复图片（见[附录 A](#a-method-details)）。
 
 学生模型采用面向高分辨率精细分割的 BiRefNet-V2 [^zheng_birefnet_v2]：主版本 **GlyphPeel** 以 DINOv3-L 为骨干（总参数 0.3B），轻量版本 **GlyphPeel-Lite** 以 DINOv3-S+ 为骨干（总参数 35.4M）。两者均从作者公开的预训练权重初始化，只微调骨干的最后几层与全部解码器。训练时在原分辨率附近随机缩放并随机裁块（不足补零处同样标为忽略），配合温和的色彩抖动。在每个解码尺度 $l$ 上，仅对非忽略像素集合 $\mathcal{S} = \{u \mid Y(u) \neq 255\}$ 联合优化二元交叉熵（BCE）与软交并比（Soft IoU）：
 
