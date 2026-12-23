@@ -4,6 +4,11 @@ title: 'BBox-SigLIP: A Better Way to Find Images by What and Where'
 author:
   - Elliot Shichao Song
 summary: 'BBox-SigLIP 按内容和位置一起找图，图库中每张图只存一个向量；在 WhatWhereBench 上的 nDCG@10 为 0.600，是原版 SigLIP2 的两倍。'
+cover:
+  image: "assets/dog-by-the-lake-cover.webp"
+  relative: true
+  alt: "A dark brown dog bounding through the shallows in the lower right of a woodblock landscape, framed by a red box."
+  caption: "A dog in the lower right corner. (generated with [ChatGPT Images](https://chatgpt.com/))"
 tags:
   - retrieval
   - siglip
@@ -28,16 +33,16 @@ math: true
 
 {{< media
 src="assets/query-and-scores.svg"
-caption="图 1：BBox-SigLIP 是一个双塔模型。查询是一个框加一段描述，进查询编码器得到一个向量 f(b, t)；图库里每张图进图像编码器，各得到一个向量 g(I)，可以离线算好。红色是查询给定的框：狗确实在框里的第一张图分最高；同一张图左右镜像、狗在别处、框里是别的东西，分数都更低。"
+caption="图 1：BBox-SigLIP 按内容和位置找图。查询是一个框加一段描述，图库里每张图只存一个向量；红框是查询的框在各张图上的位置。"
 >}}
 
-BBox-SigLIP 以 SigLIP2 为基座，只在查询一侧简单改动，描述照常送进文本编码器，框由一个很小的网络单独编码，再作为修正量加到文本向量上；这个修正量从零开始，所以训练的起点就是 SigLIP2 本身。分数是两个向量的点积（图 1）。训练时我们用带框的数据把两个编码器一起微调，让图像编码器把「什么东西在哪儿」压进一个向量。损失就是 SigLIP 的 sigmoid 损失，只多了一种负样本：同一张图、同一段描述，把框挪到别处。
+BBox-SigLIP 以 SigLIP2 为基座，只在查询一侧改动，描述照常送进文本编码器，框由一个很小的网络单独编码，再作为修正量残差式地加到文本向量上。训练时我们用带框的数据把两个编码器一起微调，让图像编码器把「什么东西在哪儿」压进一个向量。损失沿用 SigLIP 的 sigmoid 损失，只多了一种负样本：同一张图、同一段描述，把框挪到别处。
 
 本文的贡献有三点：
 
-- **提出 BBox-SigLIP**，一个按内容和位置一起找图的图文表征模型，图库中每张图只存一个向量。它只在 SigLIP2 的查询一侧加了一个很小的框编码器，参数不到全模型的 1%；在 WhatWhereBench 上的 nDCG@10 为 0.600，是原版 SigLIP2（0.300）的两倍，也高于每张图存 9 个向量的 Sub-region Search（0.417）。同一个模型还能用于另外两个方向：给定图和描述找框，给定图和框找描述（图 2）。
+- **提出 BBox-SigLIP。** 一个按内容和位置一起找图的图文表征模型，图库中每张图只存一个向量。它只在 SigLIP2 的查询一侧加了一个很小的框编码器，参数不到全模型的 1%。同一个模型还能用于另外两个方向：给定图和描述找框，给定图和框找描述（图 2）。
 - **构建评测集 WhatWhereBench。** 六个图库（Flickr30k、COCO 和一个内部的混合图库，各有验证集和测试集），共 1,800 道题。每道题对图库中的每张图都标注了等级，用 nDCG@10 计分；每张出题的图都配有把东西挪出框的干扰图，不看框的模型拿不到高分。三人盲测中，它与人的一致程度不低于人与人之间。
-- **在公开基准 SPEC 的绝对位置子集上，图找文 95.4%，文找图 94.9%**（九选一，随机水平 11.1%）。同样以框输入位置的 Sub-region Search 不到两成；以句子输入位置的模型中，SPEC 作者专门微调的 CLIP 最高，为 30.6% / 34.2%。
+- **在 WhatWhereBench 和 SPEC 上验证效果。** 在 WhatWhereBench 上，nDCG@10 为 0.600，是原版 SigLIP2（0.300）的两倍，也高于每张图存 9 个向量的 Sub-region Search（0.417）。在公开基准 SPEC 的绝对位置子集上（九选一，随机水平 11.1%），图找文 95.4%，文找图 94.9%；同样以框输入位置的 Sub-region Search 不到两成，以句子输入位置的模型中，SPEC 作者专门微调的 CLIP 最高，为 30.6% / 34.2%。
 
 ## 问题定义
 
@@ -66,18 +71,18 @@ $$u^\star = \arg\max_{u \in \mathcal{U}} s(I, b, t)$$
 
 $$s(I, b, t) := \langle f(b, t),\ g(I) \rangle$$
 
-{{% admonition type="tip" title="证明：任务结构与模型结构匹配时时空复杂度最优" open=true %}}
+{{% admonition type="tip" title="证明：任务结构与模型结构匹配时，时空复杂度最优" open=true %}}
 双塔模型把三个量分成不重叠的两组 $X$ 和 $Y$，各进一个编码器，分数是两个向量的点积：
 
 $$s(I, b, t) = \langle \phi(X),\ \psi(Y) \rangle$$
 
-记 $u$ 所在的一组为 $Y$。若 $Y = \{u\}$，所有候选的 $\psi(u)$ 都能提前算好，查询时只需把已知量编码一次，再做 $|\mathcal{U}|$ 次点积；否则 $u$ 要和已知量一起进编码器，每个候选都得重新编码一次：
+记未知量 $u$ 所在的那一组为 $Y$，它可能只含 $u$ 自己，也可能还带着一个已知量。以 what-and-where 这种找图任务为例（$u = I$）：若图独占一组，即 $Y = \{u\} = \{I\}$，每张图的向量 $\psi(I)$ 与查询无关，可以提前算好，查询时只需把已知量 $(b, t)$ 编码一次，再做 $|\mathcal{U}|$ 次点积；若图和框同组，即 $Y = \{I, b\} \neq \{u\}$，$\psi(I, b)$ 要等查询给出 $b$ 才能算，每个候选都得重新编码一次。一般地：
 
 $$\mathrm{cost}(u) = \begin{cases} C_{\mathrm{enc}} + |\mathcal{U}| \, C_{\mathrm{dot}}, & Y = \{u\} \\ |\mathcal{U}| \, C_{\mathrm{enc}}, & Y \neq \{u\} \end{cases}$$
 
 其中 $C_{\mathrm{enc}}$ 是一次编码，$C_{\mathrm{dot}}$ 是一次点积，并且 $C_{\mathrm{enc}} \gg C_{\mathrm{dot}}$。
 
-以 what-and-where 任务为例，$|\mathcal{I}|$ 可以有几百万甚至数十亿，只有 $Y = \{I\}$ 付得起。$Y = \{I, b\}$ 时也可以给每张图预存 $K$ 个候选框的 $\psi(I, b)$，但存储变成 $K$ 倍，查询的框也只能就近对上某个候选框。
+找图时 $|\mathcal{I}|$ 可以有几百万甚至数十亿，只有 $Y = \{I\}$ 付得起。$Y = \{I, b\}$ 时也可以给每张图预存 $K$ 个候选框的 $\psi(I, b)$，但存储变成 $K$ 倍，查询的框也只能就近对上某个候选框。
 {{% /admonition %}}
 
 ## 相关工作
