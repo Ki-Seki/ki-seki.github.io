@@ -196,21 +196,21 @@ $$
 
 {{< media
 src="assets/pareto-frontier.html"
-caption="Figure 7: Results of 13 end-to-end models, the teacher pipeline and the Hi-SAM ensemble on the 8 full test sets. The best is in a solid box and the second best is in a dashed box."
+caption="Figure 7: Results of 13 end-to-end models, the teacher pipeline and the Hi-SAM ensemble. The best is in a solid box and the second best is in a dashed box."
 height="700px"
 >}}
 
-GlyphPeel 在 8 个测试集上的平均 fgIoU 为 82.0，平均漏词率为 5.0%，两项都是全部端到端模型里最好的（图 7）。它在 5 个测试集上排第一；其余 3 个测试集的第一名各不相同，GlyphPeel 与它们相差 1.9 到 3.3 分。与最强的开源模型 Hi-SAM-H（HierText）相比，GlyphPeel 的平均 fgIoU 高 9.1 分（95% 置信区间 7.7–10.4），漏词率从 10.4% 降到 5.0%。与闭源的 Gemini Nano Banana 3 相比高 4.4 分（3.0–5.9）；后者每张图要 22 秒、约 0.066 美元，并且有 2.9% 的图因内容审核没有返回结果，即使只在正常返回的 5,724 张图上计分，它的平均 fgIoU 也只有 78.8。另一个闭源模型 GPT-Image 2.6 Sunburst 的平均 fgIoU 为 63.9，比 GlyphPeel 低 18.0 分（17.0–19.2）。轻量版 GlyphPeel-Lite 只有 35M 参数，平均 fgIoU 为 78.9，同样高于全部对比模型。
+GlyphPeel 在 8 个测试集上的平均 fgIoU 为 82.0，平均漏词率为 5.0%，两项都是全部端到端模型里最好的（图 7）。它在 5 个测试集上排第一；其余 3 个测试集的第一名各不相同，GlyphPeel 与它们相差 1.9 到 3.3 分。与最强的开源模型 Hi-SAM-H（HierText）相比，GlyphPeel 的平均 fgIoU 高 9.1 分（95% 置信区间 7.7–10.4），漏词率从 10.4% 降到 5.0%。与闭源最强的 Gemini Nano Banana 3 相比高 4.4 分（3.0–5.9）；后者每张图要 22 秒、约 0.066 美元，并且有 2.9% 的图因内容审核没有返回结果，即使只在正常返回的 5,724 张图上计分，它的平均 fgIoU 也只有 78.8。轻量版 GlyphPeel-Lite 只有 35M 参数，平均 fgIoU 为 78.9，同样高于全部对比模型。
 
 对比模型的表现很依赖各自的训练域，每一个都至少在一个测试集上明显失手：Hi-SAM-H（HierText）在中文海报 TextLogo3K 上只有 49.5，Hi-SAM-H（TextSeg）在小字密集的 HierText 上只有 52.1，滑窗推理的 Hi-SAM-L 在 HierText 上最高（89.0），在 MLT-S 上却只有 44.5。Nano Banana 3 在艺术字和设计图上接近 GlyphPeel，但在 HierText 的小字上落后 18.5 分。GlyphPeel 最低的一项是 COCO-TS 上的 61.1，而这个测试集上没有模型超过 63.0；领先最多的是多语言设计图 MLD-TS（88.5，开源模型里最高的 UPOCR 为 73.0）。在 FST 上，没有用过 FST 训练集的 GlyphPeel（74.7）也高于 ST-SAM 作者用 FST 训练集训练的版本（72.6）。
 
-两个通才模型 SAM 3 和 WeVisOne-VL-4B 的平均 fgIoU 只有 44.4 和 42.6，按概念提示或一句话描述来分割，目前还替代不了专门的笔画分割模型。速度方面（图 7 的时间视图），GlyphPeel 每张图 0.15 秒，GlyphPeel-Lite 0.10 秒（按全部 5,897 张图逐张平均，分别为 0.11 秒和 0.06 秒）；对比模型里只有 ST-SAM-B 更快（0.09 秒，平均 fgIoU 65.8），其余模型在精度、漏词率和耗时三项上都不如 GlyphPeel。
+两个通才模型 SAM 3 和 WeVisOne-VL-4B 的平均 fgIoU 只有 44.4 和 42.6，按概念提示或一句话描述来分割，目前还替代不了专门的笔画分割模型。速度方面（图 7 的时间视图），GlyphPeel 每张图 0.15 秒，GlyphPeel-Lite 0.10 秒；对比模型里只有 ST-SAM-B 更快（0.09 秒，平均 fgIoU 65.8），其余模型在精度、漏词率和耗时三项上都不如 GlyphPeel。
 
 ### Published Results
 
-下表列出没有放出可用权重、因而无法由我们重跑的方法。数字直接取自原论文，并且只取测试集划分与本文一致的三个集（HierText、WAS-R 与 ICDAR 2013 FST 的官方测试集）。除单独注明的一行外，这些方法都在对应数据集自己的训练集上做全监督训练，而 GlyphPeel 的训练没有用到任何基准的训练集。
+下表列出没有放出可用权重、因而无法由我们重跑的方法。数字直接取自原论文，并且只取测试集划分与本文一致的三个集（HierText、WAS-R 与 ICDAR 2013 FST 的官方测试集）。这些方法都在对应数据集自己的训练集上做全监督训练，而 GlyphPeel 的训练没有用到任何基准的训练集。
 
-GlyphPeel 在三个测试集上都高于表中已报告的最好成绩：WAS-R 上 85.5 对 84.2（额外用合成数据预训练的 WASNet），FST 上 74.7 对 73.4，HierText 上 85.8 对唯一可比的 TexRNet（70.8）。GlyphPeel-Lite 在 WAS-R 上（80.4）处在这些方法中间，在 FST 上（71.5）略低于它们。
+如表所示，GlyphPeel 在三个测试集上都高于表中已报告的最好成绩。
 
 | 方法 | 监督方式 | HierText | WAS-R | FST |
 |---|---|---:|---:|---:|
@@ -221,11 +221,10 @@ GlyphPeel 在三个测试集上都高于表中已报告的最好成绩：WAS-R �
 | EAFormer [^yu_eaformer] | 域内全监督 | – | – | 72.6 |
 | WASNet [^xie_was] | 域内全监督 | – | 82.1 | – |
 | WASNet（WAS-S 预训练）[^xie_was] | 域内全监督，另加合成数据预训练 | – | 84.2 | – |
-| Wang 等 [^wang_selfsup] | 无像素标注，测试时给定文字多边形 | – | – | 53.3 / 65.8§ |
 | *GlyphPeel-Lite（本文）* | 未用任何基准的训练集 | 82.6 | 80.4 | 71.5 |
 | *GlyphPeel（本文）* | 未用任何基准的训练集 | 85.8 | 85.5 | 74.7 |
 
-† 由 Hi-SAM 作者复现，输入短边 2048（短边 1024 时为 55.5）；‡ 由 WAS 作者用官方代码在 WAS-R 上重训；§ 分别为使用检测多边形与真值多边形的结果。
+† 由 Hi-SAM 作者复现，输入短边 2048（短边 1024 时为 55.5）；‡ 由 WAS 作者用官方代码在 WAS-R 上重训。
 
 ### Teacher and Ensemble
 
