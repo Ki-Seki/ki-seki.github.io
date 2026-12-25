@@ -4,7 +4,7 @@
 // A floating button opens a menu of three modes: 原文 (every page as
 // written), English or 中文 (pages written in the other language show their
 // translation). The mode is remembered and shared by every page; until a
-// reader picks one, the browser language decides. The address shows the mode
+// reader picks one, pages stay as written. The address shows the mode
 // (no parameter for the original, ?lang=en or ?lang=zh), so a link carries
 // it; a mode given that way applies to that page only, without changing the
 // reader's own. On a post or moment the
@@ -33,8 +33,7 @@
   const attributions = { zh: "由 DeepSeek 翻译", en: "Translated by DeepSeek" };
   const tags = { zh: "DeepSeek 译", en: "Translated by DeepSeek" };
 
-  // The mode this reader picked, else the first of their browser languages
-  // that is Chinese or English, else the original
+  // The mode this reader picked, otherwise the original
   const preferredMode = () => {
     try {
       const saved = localStorage.getItem(storageKey);
@@ -42,9 +41,9 @@
         return saved;
       }
     } catch (error) {
-      // Storage can be blocked; fall back to the browser languages
+      // Storage can be blocked; fall back to the original
     }
-    return browserLanguage() || "original";
+    return "original";
   };
 
   // The first of the reader's browser languages that is Chinese or English
