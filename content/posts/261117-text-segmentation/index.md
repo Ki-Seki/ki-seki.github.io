@@ -36,7 +36,6 @@ height="724px"
 - **跨领域通用像素级文字分割模型，[GlyphPeel](https://huggingface.co/collections/Ki-Seki/glyphpeel)。** 只用 8 万张图片的弱监督信号训练，GlyphPeel 在 8 个全量测试集上的平均 fgIoU 为 82.0、漏词率为 5.0%，两项都超过全部开源模型、多模型教师流水线和通用闭源模型（其中较强的 Gemini Nano Banana 3 为 77.6 fgIoU，22.1 秒/张），每张图只需 0.15 秒；35M 参数的轻量版 GlyphPeel-Lite 也有 78.9。
 - **开源多语言基准与统一评测套件，[Union-TS](https://huggingface.co/datasets/Ki-Seki/Union-TS)。** 我们统一了 8 个测试集与对应验证集（共 7,421 张图）的数据格式与计分协议，构建了覆盖中、日、韩、阿拉伯、天城五种文字体系的多语言设计图精标基准 MLD-TS 与逐像素对齐补标的 Crello [^yamaguchi_canvasvae] 模板集，并开源统一评测代码及可公开分发的数据与标注。
 
-
 ## Method
 
 给定一张分辨率为 $H \times W$ 的输入图像 $I \in \mathbb{R}^{H \times W \times 3}$，像素级文字分割旨在学习一个逐像素映射：$f_\theta : I \longrightarrow \hat{M} \in \{0, 1\}^{H \times W}$，其中 $\hat{M}(u) = 1$ 表示像素 $u$ 属于文字笔画，$\hat{M}(u) = 0$ 表示背景、字间距或笔画空隙。
@@ -436,45 +435,41 @@ Gemini Nano Banana 3 在黑白掩码提示下达到 80.8 fgIoU，远高于上一
 
 ## References
 
-[^bonechi_cocots]: **Bonechi, Simone, et al.** *COCO_TS Dataset: Pixel-level Annotations Based on Weak Supervision for Scene Text Segmentation*. 2019. *ICANN*, https://arxiv.org/abs/1904.00818.
+[^bonechi_cocots]: **Bonechi, Simone, et al.** *COCO_TS Dataset: Pixel-level Annotations Based on Weak Supervision for Scene Text Segmentation*. 2019. *ICANN*, https://doi.org/10.1007/978-3-030-30508-6_20.
 
-[^bonechi_mlts]: **Bonechi, Simone, et al.** *Weak Supervision for Generating Pixel-Level Annotations in Scene Text Segmentation*. 2020. *Pattern Recognition Letters*, https://arxiv.org/abs/1911.09026.
-
-[^canva_craft]: **Canva Research.** *Introducing Canva Craft*. 2026, https://www.canva.com/newsroom/news/canva-craft/.
+[^bonechi_mlts]: **Bonechi, Simone, et al.** *Weak Supervision for Generating Pixel-Level Annotations in Scene Text Segmentation*. 2020. *Pattern Recognition Letters*, https://doi.org/10.1016/j.patrec.2020.06.023.
 
 [^carion_sam3]: **Carion, Nicolas, et al.** *SAM 3: Segment Anything with Concepts*. 2026. *ICLR*, https://proceedings.iclr.cc/paper_files/paper/2026/hash/e0982cbc81401df3430ee1ff780dc7a2-Abstract-Conference.html.
 
-[^chen_creatiparser]: **Chen, Weidong, et al.** *CreatiParser: Generative Image Parsing of Raster Graphic Designs into Editable Layers*. 2026. *arXiv*, https://arxiv.org/abs/2604.19632.
+[^chen_creatiparser]: **Chen, Weidong, et al.** *CreatiParser: Generative Image Parsing of Raster Graphic Designs into Editable Layers*. 2026. *IEEE TMM*, https://doi.org/10.1109/TMM.2026.3741616.
 
-[^chen_textdiffuser]: **Chen, Jingye, et al.** *TextDiffuser: Diffusion Models as Text Painters*. 2023. *NeurIPS*, https://arxiv.org/abs/2305.10855.
+[^chen_textdiffuser]: **Chen, Jingye, et al.** *TextDiffuser: Diffusion Models as Text Painters*. 2023. *NeurIPS*, https://proceedings.neurips.cc/paper_files/paper/2023/hash/1df4afb0b4ebf492a41218ce16b6d8df-Abstract-Conference.html.
 
-[^chng_totaltext]: **Ch'ng, Chee Kheng, and Chee Seng Chan.** *Total-Text: A Comprehensive Dataset for Scene Text Detection and Recognition*. 2017. *ICDAR*, https://arxiv.org/abs/1710.10400.
+[^chng_totaltext]: **Ch'ng, Chee Kheng, and Chee Seng Chan.** *Total-Text: A Comprehensive Dataset for Scene Text Detection and Recognition*. 2017. *ICDAR*, https://doi.org/10.1109/ICDAR.2017.157.
 
-[^dai_boxsup]: **Dai, Jifeng, et al.** *BoxSup: Exploiting Bounding Boxes to Supervise Convolutional Networks for Semantic Segmentation*. 2015. *ICCV*, https://arxiv.org/abs/1503.01640.
+[^dai_boxsup]: **Dai, Jifeng, et al.** *BoxSup: Exploiting Bounding Boxes to Supervise Convolutional Networks for Semantic Segmentation*. 2015. *ICCV*, https://openaccess.thecvf.com/content_iccv_2015/html/Dai_BoxSup_Exploiting_Bounding_ICCV_2015_paper.html.
 
 [^google_nb3]: **Google DeepMind.** *Nano Banana 3 brings precise creative control to your images*. 2026, https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/.
 
-[^guan_tokenfd]: **Guan, Tongkun, et al.** *A Token-level Text Image Foundation Model for Document Understanding*. 2025. *ICCV*, https://arxiv.org/abs/2503.02304.
+[^guan_tokenfd]: **Guan, Tongkun, et al.** *A Token-level Text Image Foundation Model for Document Understanding*. 2025. *ICCV*, https://openaccess.thecvf.com/content/ICCV2025/html/Guan_A_Token-level_Text_Image_Foundation_Model_for_Document_Understanding_ICCV_2025_paper.html.
 
 [^he_samtext]: **He, Haibin, et al.** *Scalable Mask Annotation for Video Text Spotting*. 2023. *arXiv*, https://arxiv.org/abs/2305.01443.
 
-[^hu_diffmatte]: **Hu, Yihan, et al.** *Diffusion for Natural Image Matting*. 2024. *ECCV*, https://arxiv.org/abs/2312.05915.
+[^hu_diffmatte]: **Hu, Yihan, et al.** *Diffusion for Natural Image Matting*. 2024. *ECCV*, https://doi.org/10.1007/978-3-031-72998-0_11.
 
-[^hu_tadisr]: **Hu, Qiming, et al.** *Text-Aware Real-World Image Super-Resolution via Diffusion Model with Joint Segmentation Decoders*. 2025. *NeurIPS*, https://arxiv.org/abs/2506.04641.
+[^hu_tadisr]: **Hu, Qiming, et al.** *Text-Aware Real-World Image Super-Resolution via Diffusion Model with Joint Segmentation Decoders*. 2025. *NeurIPS*, https://proceedings.neurips.cc/paper_files/paper/2025/hash/58ce6a4b9c16d11975f11e4a23871041-Abstract-Conference.html.
 
-[^huang_sdmatte]: **Huang, Longfei, et al.** *SDMatte: Grafting Diffusion Models for Interactive Matting*. 2025. *ICCV*, https://arxiv.org/abs/2508.00443.
+[^huang_sdmatte]: **Huang, Longfei, et al.** *SDMatte: Grafting Diffusion Models for Interactive Matting*. 2025. *ICCV*, https://openaccess.thecvf.com/content/ICCV2025/html/Huang_SDMatte_Grafting_Diffusion_Models_for_Interactive_Matting_ICCV_2025_paper.html.
 
-[^ideogram_4]: **Ideogram.** *Ideogram 4.0*. 2026, https://ideogram.ai/models/4.0/.
+[^ji_ddp]: **Ji, Yuanfeng, et al.** *DDP: Diffusion Model for Dense Visual Prediction*. 2023. *ICCV*, https://openaccess.thecvf.com/content/ICCV2023/html/Ji_DDP_Diffusion_Model_for_Dense_Visual_Prediction_ICCV_2023_paper.html.
 
-[^ji_ddp]: **Ji, Yuanfeng, et al.** *DDP: Diffusion Model for Dense Visual Prediction*. 2023. *ICCV*, https://arxiv.org/abs/2303.17559.
+[^jiang_controltext]: **Jiang, Bowen, et al.** *ControlText: Unlocking Controllable Fonts in Multilingual Text Rendering without Font Annotations*. 2025. *Findings of EMNLP*, https://aclanthology.org/2025.findings-emnlp.1385/.
 
-[^jiang_controltext]: **Jiang, Bowen, et al.** *ControlText: Unlocking Controllable Fonts in Multilingual Text Rendering without Font Annotations*. 2025. *Findings of EMNLP*, https://arxiv.org/abs/2502.10999.
+[^karatzas_icdar13]: **Karatzas, Dimosthenis, et al.** *ICDAR 2013 Robust Reading Competition*. 2013. *ICDAR*, https://doi.org/10.1109/ICDAR.2013.221.
 
-[^karatzas_icdar13]: **Karatzas, Dimosthenis, et al.** *ICDAR 2013 Robust Reading Competition*. 2013. *ICDAR*, https://rrc.cvc.uab.es/?ch=2.
+[^khoreva_simple]: **Khoreva, Anna, et al.** *Simple Does It: Weakly Supervised Instance and Semantic Segmentation*. 2017. *CVPR*, https://openaccess.thecvf.com/content_cvpr_2017/html/Khoreva_Simple_Does_It_CVPR_2017_paper.html.
 
-[^khoreva_simple]: **Khoreva, Anna, et al.** *Simple Does It: Weakly Supervised Instance and Semantic Segmentation*. 2017. *CVPR*, https://arxiv.org/abs/1603.07485.
-
-[^kirillov_sam]: **Kirillov, Alexander, et al.** *Segment Anything*. 2023. *ICCV*, https://arxiv.org/abs/2304.02643.
+[^kirillov_sam]: **Kirillov, Alexander, et al.** *Segment Anything*. 2023. *ICCV*, https://openaccess.thecvf.com/content/ICCV2023/html/Kirillov_Segment_Anything_ICCV_2023_paper.html.
 
 [^li_hunyuanocr]: **Li, Gengluo, et al.** *HunyuanOCR-1.5: Making Lightweight OCR VLMs Faster and Better*. 2026. *arXiv*, https://arxiv.org/abs/2607.04884.
 
@@ -482,11 +477,9 @@ Gemini Nano Banana 3 在黑白掩码提示下达到 80.8 fgIoU，远高于上一
 
 [^liu_mots]: **Liu, Yang, et al.** *Multi-scenario Overlapping Text Segmentation with Depth Awareness*. 2025. *ICCV*, https://openaccess.thecvf.com/content/ICCV2025/html/Liu_Multi-scenario_Overlapping_Text_Segmentation_with_Depth_Awareness_ICCV_2025_paper.html.
 
-[^long_hiertext]: **Long, Shangbang, et al.** *Towards End-to-End Unified Scene Text Detection and Layout Analysis*. 2022. *CVPR*, https://arxiv.org/abs/2203.15143.
+[^long_hiertext]: **Long, Shangbang, et al.** *Towards End-to-End Unified Scene Text Detection and Layout Analysis*. 2022. *CVPR*, https://openaccess.thecvf.com/content/CVPR2022/html/Long_Towards_End-to-End_Unified_Scene_Text_Detection_and_Layout_Analysis_CVPR_2022_paper.html.
 
-[^mosi_moss]: **MOSI.AI.** *MOSS-Image Technical Report*. 2026. *arXiv*, https://arxiv.org/abs/2610.23374.
-
-[^nayef_mlt17]: **Nayef, Nibal, et al.** *ICDAR2017 Robust Reading Challenge on Multi-Lingual Scene Text Detection and Script Identification – RRC-MLT*. 2017. *ICDAR*, https://rrc.cvc.uab.es/?ch=8.
+[^nayef_mlt17]: **Nayef, Nibal, et al.** *ICDAR2017 Robust Reading Challenge on Multi-Lingual Scene Text Detection and Script Identification – RRC-MLT*. 2017. *ICDAR*, https://doi.org/10.1109/ICDAR.2017.237.
 
 [^peng_upocr]: **Peng, Dezhi, et al.** *UPOCR: Towards Unified Pixel-Level OCR Interface*. 2024. *ICML*, https://proceedings.mlr.press/v235/peng24e.html.
 
@@ -496,60 +489,58 @@ Gemini Nano Banana 3 在黑白掩码提示下达到 80.8 fgIoU，远高于上一
 
 [^ren_rendermatte]: **Ren, Zecheng, et al.** *RenderMatte: Exact-Alpha Rendering and Group-Relative Alignment for Image Matting*. 2026. *arXiv*, https://arxiv.org/abs/2608.08487.
 
-[^reve_2]: **Reve.** *Reve 2.1*. 2026, https://app.reve.com/model.
-
 [^rother_grabcut]: **Rother, Carsten, et al.** *"GrabCut": Interactive Foreground Extraction Using Iterated Graph Cuts*. 2004. *ACM Transactions on Graphics (SIGGRAPH)*, https://doi.org/10.1145/1015706.1015720.
 
-[^suzuki_layerd]: **Suzuki, Tomoyuki, et al.** *LayerD: Decomposing Raster Graphic Designs into Layers*. 2025. *ICCV*, https://arxiv.org/abs/2509.25134.
+[^suzuki_layerd]: **Suzuki, Tomoyuki, et al.** *LayerD: Decomposing Raster Graphic Designs into Layers*. 2025. *ICCV*, https://openaccess.thecvf.com/content/ICCV2025/html/Suzuki_LayerD_Decomposing_Raster_Graphic_Designs_into_Layers_ICCV_2025_paper.html.
 
-[^tian_boxinst]: **Tian, Zhi, et al.** *BoxInst: High-Performance Instance Segmentation with Box Annotations*. 2021. *CVPR*, https://arxiv.org/abs/2012.02310.
+[^tian_boxinst]: **Tian, Zhi, et al.** *BoxInst: High-Performance Instance Segmentation with Box Annotations*. 2021. *CVPR*, https://openaccess.thecvf.com/content/CVPR2021/html/Tian_BoxInst_High-Performance_Instance_Segmentation_With_Box_Annotations_CVPR_2021_paper.html.
 
 [^wang_mgnet]: **Wang, Chuan, et al.** *Semi-Supervised Pixel-Level Scene Text Segmentation by Mutually Guided Network*. 2021. *IEEE TIP*, https://ieeexplore.ieee.org/document/9541538.
 
-[^wang_selfsup]: **Wang, Yibo, et al.** *Self-supervised Scene Text Segmentation with Object-centric Layered Representations Augmented by Text Regions*. 2022. *ACM MM*, https://arxiv.org/abs/2308.13178.
+[^wang_selfsup]: **Wang, Yibo, et al.** *Self-supervised Scene Text Segmentation with Object-centric Layered Representations Augmented by Text Regions*. 2022. *ACM MM*, https://doi.org/10.1145/3503161.3548315.
 
 [^wang_textformer]: **Wang, Xiaocong, et al.** *TextFormer: Component-aware Text Segmentation with Transformer*. 2023. *ICME*, https://doi.org/10.1109/ICME55011.2023.00322.
 
-[^wang_textlogo3k]: **Wang, Yizhi, et al.** *Aesthetic Text Logo Synthesis via Content-aware Layout Inferring*. 2022. *CVPR*, https://arxiv.org/abs/2204.02701.
+[^wang_textlogo3k]: **Wang, Yizhi, et al.** *Aesthetic Text Logo Synthesis via Content-aware Layout Inferring*. 2022. *CVPR*, https://openaccess.thecvf.com/content/CVPR2022/html/Wang_Aesthetic_Text_Logo_Synthesis_via_Content-Aware_Layout_Inferring_CVPR_2022_paper.html.
 
-[^wang_tmim]: **Wang, Zixiao, et al.** *Leveraging Text Localization for Scene Text Removal via Text-aware Masked Image Modeling*. 2024. *ECCV*, https://arxiv.org/abs/2409.13431.
+[^wang_tmim]: **Wang, Zixiao, et al.** *Leveraging Text Localization for Scene Text Removal via Text-aware Masked Image Modeling*. 2024. *ECCV*, https://doi.org/10.1007/978-3-031-72848-8_21.
 
-[^wang_uniglyph]: **Wang, Yuanrui, et al.** *UniGlyph: Unified Segmentation-Conditioned Diffusion for Precise Visual Text Synthesis*. 2025. *ICCV*, https://arxiv.org/abs/2507.00992.
+[^wang_uniglyph]: **Wang, Yuanrui, et al.** *UniGlyph: Unified Segmentation-Conditioned Diffusion for Precise Visual Text Synthesis*. 2025. *ICCV*, https://openaccess.thecvf.com/content/ICCV2025/html/Wang_UniGlyph_Unified_Segmentation-Conditioned_Diffusion_for_Precise_Visual_Text_Synthesis_ICCV_2025_paper.html.
 
 [^wei_stsam]: **Wei, Jin, et al.** *ST-SAM: Multimodal Scene Text Segmentation with Dense Visual and Sparse Textual Prompts via SAM*. 2026. *AAAI*, https://ojs.aaai.org/index.php/AAAI/article/view/38025.
 
-[^xie_charsam]: **Xie, Enze, et al.** *Char-SAM: Turning Segment Anything Model into Scene Text Segmentation Annotator with Character-level Visual Prompts*. 2025. *ICASSP*, https://arxiv.org/abs/2412.19917.
+[^xie_charsam]: **Xie, Enze, et al.** *Char-SAM: Turning Segment Anything Model into Scene Text Segmentation Annotator with Character-level Visual Prompts*. 2025. *ICASSP*, https://doi.org/10.1109/ICASSP49660.2025.10888943.
 
-[^xie_noisystudent]: **Xie, Qizhe, et al.** *Self-Training with Noisy Student Improves ImageNet Classification*. 2020. *CVPR*, https://arxiv.org/abs/1911.04252.
+[^xie_noisystudent]: **Xie, Qizhe, et al.** *Self-Training with Noisy Student Improves ImageNet Classification*. 2020. *CVPR*, https://openaccess.thecvf.com/content_CVPR_2020/html/Xie_Self-Training_With_Noisy_Student_Improves_ImageNet_Classification_CVPR_2020_paper.html.
 
-[^xie_was]: **Xie, Xudong, et al.** *WAS: Dataset and Methods for Artistic Text Segmentation*. 2024. *ECCV*, https://arxiv.org/abs/2408.00106.
+[^xie_was]: **Xie, Xudong, et al.** *WAS: Dataset and Methods for Artistic Text Segmentation*. 2024. *ECCV*, https://doi.org/10.1007/978-3-031-73001-6_14.
 
 [^xu_bts]: **Xu, Xixi, et al.** *BTS: A Bi-Lingual Benchmark for Text Segmentation in the Wild*. 2022. *CVPR*, https://openaccess.thecvf.com/content/CVPR2022/html/Xu_BTS_A_Bi-Lingual_Benchmark_for_Text_Segmentation_in_the_Wild_CVPR_2022_paper.html.
 
-[^xu_textseg]: **Xu, Xingqian, et al.** *Rethinking Text Segmentation: A Novel Dataset and A Text-Specific Refinement Approach*. 2021. *CVPR*, https://arxiv.org/abs/2011.14021.
+[^xu_textseg]: **Xu, Xingqian, et al.** *Rethinking Text Segmentation: A Novel Dataset and A Text-Specific Refinement Approach*. 2021. *CVPR*, https://openaccess.thecvf.com/content/CVPR2021/html/Xu_Rethinking_Text_Segmentation_A_Novel_Dataset_and_a_Text-Specific_Refinement_CVPR_2021_paper.html.
 
-[^yamaguchi_canvasvae]: **Yamaguchi, Kota.** *CanvasVAE: Learning to Generate Vector Graphic Documents*. 2021. *ICCV*, https://arxiv.org/abs/2108.01249.
+[^yamaguchi_canvasvae]: **Yamaguchi, Kota.** *CanvasVAE: Learning to Generate Vector Graphic Documents*. 2021. *ICCV*, https://openaccess.thecvf.com/content/ICCV2021/html/Yamaguchi_CanvasVAE_Learning_To_Generate_Vector_Graphic_Documents_ICCV_2021_paper.html.
 
-[^yang_depthanything]: **Yang, Lihe, et al.** *Depth Anything: Unleashing the Power of Large-Scale Unlabeled Data*. 2024. *CVPR*, https://arxiv.org/abs/2401.10891.
+[^yang_depthanything]: **Yang, Lihe, et al.** *Depth Anything: Unleashing the Power of Large-Scale Unlabeled Data*. 2024. *CVPR*, https://openaccess.thecvf.com/content/CVPR2024/html/Yang_Depth_Anything_Unleashing_the_Power_of_Large-Scale_Unlabeled_Data_CVPR_2024_paper.html.
 
-[^yang_glyphcontrol]: **Yang, Yukang, et al.** *GlyphControl: Glyph Conditional Control for Visual Text Generation*. 2023. *NeurIPS*, https://arxiv.org/abs/2305.18259.
+[^yang_glyphcontrol]: **Yang, Yukang, et al.** *GlyphControl: Glyph Conditional Control for Visual Text Generation*. 2023. *NeurIPS*, https://proceedings.neurips.cc/paper_files/paper/2023/hash/8951bbdcf234132bcce680825e7cb354-Abstract-Conference.html.
 
-[^ye_hisam]: **Ye, Maoyuan, et al.** *Hi-SAM: Marrying Segment Anything Model for Hierarchical Text Segmentation*. 2025. *IEEE TPAMI*, https://arxiv.org/abs/2401.17904.
+[^ye_hisam]: **Ye, Maoyuan, et al.** *Hi-SAM: Marrying Segment Anything Model for Hierarchical Text Segmentation*. 2025. *IEEE TPAMI*, https://doi.org/10.1109/TPAMI.2024.3495831.
 
-[^yin_qwenlayered]: **Yin, Shengming, et al.** *Qwen-Image-Layered: Towards Inherent Editability via Layer Decomposition*. 2025. *arXiv*, https://arxiv.org/abs/2512.15603.
+[^yin_qwenlayered]: **Yin, Shengming, et al.** *Qwen-Image-Layered: Towards Inherent Editability via Layer Decomposition*. 2026. *CVPR*, https://openaccess.thecvf.com/content/CVPR2026/html/Yin_Qwen-Image-Layered_Towards_Inherent_Editability_via_Layer_Decomposition_CVPR_2026_paper.html.
 
-[^yu_eaformer]: **Yu, Haiyang, et al.** *EAFormer: Scene Text Segmentation with Edge-Aware Transformers*. 2024. *ECCV*, https://arxiv.org/abs/2407.17020.
+[^yu_eaformer]: **Yu, Haiyang, et al.** *EAFormer: Scene Text Segmentation with Edge-Aware Transformers*. 2024. *ECCV*, https://doi.org/10.1007/978-3-031-72698-9_24.
 
 [^yu_tft]: **Yu, Haiyang, et al.** *Scene Text Segmentation with Text-Focused Transformers*. 2023. *ACM MM*, https://dl.acm.org/doi/10.1145/3581783.3611755.
 
-[^yun_redesign]: **Yun, Jooyeol, et al.** *ReDesign: Recovering Editable Design Structures from Images via Agentic Decomposition*. 2026. *ECCV*, https://arxiv.org/abs/2607.25565.
+[^yun_redesign]: **Yun, Jooyeol, et al.** *ReDesign: Recovering Editable Design Structures from Images via Agentic Decomposition*. 2026. *ECCV*, https://doi.org/10.1007/978-3-032-37255-0_16.
 
-[^zdenek_otr]: **Zdenek, Jan, et al.** *OTR: Synthesizing Overlay Text Dataset for Text Removal*. 2025. *ACM MM*, https://arxiv.org/abs/2510.02787.
+[^zdenek_otr]: **Zdenek, Jan, et al.** *OTR: Synthesizing Overlay Text Dataset for Text Removal*. 2025. *ACM MM*, https://doi.org/10.1145/3746027.3758297.
 
 [^zhang_context]: **Zhang, Fei, et al.** *ConText: Driving In-context Learning for Text Removal and Segmentation*. 2025. *ICML*, https://proceedings.mlr.press/v267/zhang25dg.html.
 
-[^zhang_sam2text]: **Zhang, Jing-Yao, et al.** *SAM2Text: Towards Prompt-Free and Multi-Resolution Video Scene Text Segmentation*. 2026. *CVPR*, https://openaccess.thecvf.com/content/CVPR2026/html/Zhang_SAM2Text_Towards_Prompt-Free_and_Multi-Resolution_Video_Scene_Text_Segmentation_CVPR_2026_paper.html.
+[^zhang_sam2text]: **Zhang, Jing-Yao, et al.** *SAM2Text: Towards Prompt-Free and Multi-Resolution Video Scene Text Segmentation*. 2026. *CVPR*, https://cvpr.thecvf.com/virtual/2026/poster/38558.
 
-[^zhao_utdesign]: **Zhao, Yiming, et al.** *UTDesign: A Unified Framework for Stylized Text Editing and Generation in Graphic Design Images*. 2025. *SIGGRAPH Asia*, https://arxiv.org/abs/2512.20479.
+[^zhao_utdesign]: **Zhao, Yiming, et al.** *UTDesign: A Unified Framework for Stylized Text Editing and Generation in Graphic Design Images*. 2025. *SIGGRAPH Asia*, https://doi.org/10.1145/3757377.3763923.
 
 [^zheng_birefnet_v2]: **Zheng, Peng, et al.** *BiRefNet-V2: Rethinking Bilateral Reference for High-Resolution Dichotomous Image Segmentation*. 2026. *arXiv*, https://arxiv.org/abs/2611.11272.
