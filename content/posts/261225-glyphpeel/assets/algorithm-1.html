@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GlyphPeel: Algorithm 1, per-box stroke extraction</title>
+<style>
+:root{--theme:#fff;--primary:#1e1e1e;--secondary:#687480;--content:#1f2933;color-scheme:light}
+:root[data-theme="dark"]{--theme:#1d1e20;--primary:#dadadb;--secondary:#9b9c9d;--content:#c4c4c5;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--theme);color:var(--content);font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;font-size:15.5px;line-height:1.6}
+html.embedded,html.embedded body{background:transparent}
+main{margin:0;padding:12px 14px}
+html.embedded main{padding:2px 0 4px}
+.algo-box{border-top:2px solid var(--primary);border-bottom:2px solid var(--primary)}
+.algo-head{padding:.3em;border-bottom:1px solid var(--primary);color:var(--primary)}
+.algo-body{padding:.4em .3em .5em;overflow-x:auto;overflow-y:hidden}
+.algo-lines{display:inline-block;min-width:100%;vertical-align:top;counter-reset:algo-line}
+.al{display:flex;align-items:baseline;white-space:nowrap}
+.al>span{flex:0 0 auto}
+.al::before{counter-increment:algo-line;content:counter(algo-line) ":";flex:0 0 1.9em;margin-right:.7em;text-align:right;color:var(--secondary);font-size:.85em}
+.al.ph::before{counter-increment:none;content:""}
+.al.nn::before{display:none}
+.al.co>span{padding-left:3.4em}
+.al.d1>span{padding-left:1.6em}
+.al.d2>span{padding-left:3.2em}
+.al .cm{margin-left:auto;padding-left:2em;color:var(--secondary)}
+.al.ph{margin-top:.2em;color:var(--secondary)}
+</style>
+<script>
+window.MathJax = {
+  tex: {inlineMath: [['$', '$']], processEscapes: true},
+  options: {skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']}
+};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js"></script>
+</head>
+<body>
+<main>
+<div class="algo-box">
+<div class="algo-head"><b>Algorithm 1</b>&emsp;Per-box stroke extraction</div>
+<div class="algo-body"><div class="algo-lines">
+<div class="al nn"><span><b>Input:</b> CIELAB crop $X_B$ of text box $B$ (size $H_B \times W_B$; $x(u)$ is the color of pixel $u$);</span></div>
+<div class="al nn co"><span>pixels $X_{\text{out}}$ of a band around the box, 6% of its shorter side wide (at least 2 px);</span></div>
+<div class="al nn co"><span>probability maps $P_1, P_2$ of the two references</span></div>
+<div class="al nn"><span><b>Parameters:</b> $\tau_d = 0.005$</span></div>
+<div class="al nn"><span><b>Output:</b> teacher mask $M_T \subseteq B$ of the box</span></div>
+<div class="al"><span>$M_c \leftarrow \operatorname{ColorCluster}(X_B)$</span><span class="cm">▷ Algorithm 2</span></div>
+<div class="al"><span>$Q_i \leftarrow \{\, u \in B \mid P_i(u) &gt; 0.5 \,\}$, $\ i = 1, 2$</span></div>
+<div class="al"><span>$\mathcal{I} \leftarrow \{\, i \mid |Q_i| / |B| \ge \tau_d \,\}$</span><span class="cm">▷ references that detect text in the box</span></div>
+<div class="al"><span><b>if</b> $\mathcal{I} = \varnothing$ <b>then return</b> $M_T = M_c$</span><span class="cm">▷ neither detects text: fall back to color</span></div>
+<div class="al"><span>$i^* \leftarrow \arg\max_{i \in \mathcal{I}} \operatorname{IoU}(Q_i, M_c)$, $\ P^* \leftarrow P_{i^*}\big|_B$, $\ Q^* \leftarrow Q_{i^*}$</span><span class="cm">▷ the referee</span></div>
+<div class="al"><span>$V \leftarrow \operatorname{ColorFilter}(M_c, P^*, Q^*)$</span><span class="cm">▷ Algorithm 3</span></div>
+<div class="al"><span><b>return</b> $M_T = \operatorname{MergeComponents}(V, P^*, Q^*)$</span><span class="cm">▷ Algorithm 4</span></div>
+</div></div>
+</div>
+</main>
+<script>
+// follow the blog's theme and size the frame (same protocol as the other embedded pages of the post)
+(() => {
+  const root = document.documentElement;
+  let host = null;
+  try { if (window.parent !== window) { host = window.parent.document.documentElement; root.classList.add('embedded'); } } catch (e) {}
+  const apply = () => { root.dataset.theme = host ? (host.dataset.theme === 'dark' ? 'dark' : 'light') : 'light'; };
+  apply();
+  if (host) new MutationObserver(apply).observe(host, { attributes: true, attributeFilter: ['data-theme'] });
+  const main = document.querySelector('main');
+  const fit = () => { if (window.frameElement) window.frameElement.style.height = Math.ceil(main.getBoundingClientRect().height) + 'px'; };
+  new ResizeObserver(fit).observe(main);
+  addEventListener('load', fit);
+})();
+</script>
+</body>
+</html>
