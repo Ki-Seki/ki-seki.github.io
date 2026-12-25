@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="380" viewBox="0 0 760 380" role="img" aria-label="Benchmark score, nDCG@10 averaged over six galleries, against training steps. BBox-SigLIP starts from SigLIP2 at 0.300, reaches 0.448 after 2,500 steps, above Sub-region Search at 0.417, then 0.531 at 20,000 steps, 0.587 at 100,000 steps and 0.600 at 200,000 steps, where the curve is flat.">
+<rect width="760" height="380" fill="white"/>
+<g font-family="'Helvetica Neue', Helvetica, Arial, 'PingFang SC', sans-serif">
+<line x1="72" y1="281.0" x2="734" y2="281.0" stroke="#e6ebf0" stroke-width="1"/>
+<text x="62" y="285.5" text-anchor="end" font-size="13" fill="#5b6b78">0.3</text>
+<line x1="72" y1="207.0" x2="734" y2="207.0" stroke="#e6ebf0" stroke-width="1"/>
+<text x="62" y="211.5" text-anchor="end" font-size="13" fill="#5b6b78">0.4</text>
+<line x1="72" y1="133.0" x2="734" y2="133.0" stroke="#e6ebf0" stroke-width="1"/>
+<text x="62" y="137.5" text-anchor="end" font-size="13" fill="#5b6b78">0.5</text>
+<line x1="72" y1="59.0" x2="734" y2="59.0" stroke="#e6ebf0" stroke-width="1"/>
+<text x="62" y="63.5" text-anchor="end" font-size="13" fill="#5b6b78">0.6</text>
+<line x1="86.0" y1="318" x2="86.0" y2="323" stroke="#c9d3db" stroke-width="1.2"/>
+<text x="86.0" y="339" text-anchor="middle" font-size="13" fill="#5b6b78">0</text>
+<line x1="244.5" y1="318" x2="244.5" y2="323" stroke="#c9d3db" stroke-width="1.2"/>
+<text x="244.5" y="339" text-anchor="middle" font-size="13" fill="#5b6b78">50k</text>
+<line x1="403.0" y1="318" x2="403.0" y2="323" stroke="#c9d3db" stroke-width="1.2"/>
+<text x="403.0" y="339" text-anchor="middle" font-size="13" fill="#5b6b78">100k</text>
+<line x1="561.5" y1="318" x2="561.5" y2="323" stroke="#c9d3db" stroke-width="1.2"/>
+<text x="561.5" y="339" text-anchor="middle" font-size="13" fill="#5b6b78">150k</text>
+<line x1="720.0" y1="318" x2="720.0" y2="323" stroke="#c9d3db" stroke-width="1.2"/>
+<text x="720.0" y="339" text-anchor="middle" font-size="13" fill="#5b6b78">200k</text>
+<rect x="72" y="22" width="662" height="296" fill="none" stroke="#c9d3db" stroke-width="1.3"/>
+<text x="403.0" y="368" text-anchor="middle" font-size="14" fill="#1f2d3a">Training steps</text>
+<text x="20" y="170.0" transform="rotate(-90 20 170.0)" text-anchor="middle" font-size="14" fill="#1f2d3a">nDCG@10</text>
+<line x1="72" y1="194.7" x2="734" y2="194.7" stroke="#5b6b78" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="722" y="186.7" text-anchor="end" font-size="13.5" fill="#5b6b78">Sub-region Search (3×3 grid)  <tspan font-weight="700" fill="#1f2d3a">0.417</tspan></text>
+<line x1="72" y1="281.3" x2="734" y2="281.3" stroke="#5b6b78" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="722" y="273.3" text-anchor="end" font-size="13.5" fill="#5b6b78">SigLIP2, not fine-tuned  <tspan font-weight="700" fill="#1f2d3a">0.300</tspan></text>
+<polygon points="86.0,318 86.0,281.3 93.9,171.3 101.8,148.8 109.8,136.5 117.7,131.9 125.6,124.7 133.6,116.7 141.5,114.4 149.4,109.7 157.3,103.7 165.2,100.5 173.2,99.8 181.1,96.4 189.0,94.6 196.9,93.1 204.9,89.5 212.8,89.0 220.7,89.3 228.7,87.1 236.6,88.6 244.5,84.7 252.4,84.1 260.4,82.1 268.3,80.8 276.2,80.4 284.1,79.8 292.1,80.0 300.0,78.0 307.9,77.6 315.8,77.1 323.8,74.3 331.7,75.0 339.6,73.8 347.5,73.4 355.4,72.0 363.4,71.6 371.3,70.6 379.2,72.5 387.1,69.9 395.1,71.3 403.0,68.6 410.9,69.0 418.9,67.7 426.8,65.0 434.7,66.3 442.6,66.1 450.6,64.3 458.5,64.5 466.4,63.8 474.3,63.8 482.2,63.1 490.2,61.9 498.1,61.9 506.0,61.7 514.0,62.2 521.9,61.9 529.8,61.9 537.7,61.9 545.6,62.4 553.6,60.3 561.5,60.6 569.4,60.8 577.4,60.5 585.3,60.8 593.2,61.4 601.1,59.3 609.0,59.1 617.0,60.5 624.9,61.0 632.8,59.4 640.8,59.7 648.7,60.2 656.6,58.7 664.5,58.7 672.5,59.8 680.4,58.7 688.3,59.3 696.2,59.2 704.1,58.9 712.1,59.0 720.0,59.2 720.0,318" fill="#4f8fe8" fill-opacity="0.07"/>
+<polyline points="86.0,281.3 93.9,171.3 101.8,148.8 109.8,136.5 117.7,131.9 125.6,124.7 133.6,116.7 141.5,114.4 149.4,109.7 157.3,103.7 165.2,100.5 173.2,99.8 181.1,96.4 189.0,94.6 196.9,93.1 204.9,89.5 212.8,89.0 220.7,89.3 228.7,87.1 236.6,88.6 244.5,84.7 252.4,84.1 260.4,82.1 268.3,80.8 276.2,80.4 284.1,79.8 292.1,80.0 300.0,78.0 307.9,77.6 315.8,77.1 323.8,74.3 331.7,75.0 339.6,73.8 347.5,73.4 355.4,72.0 363.4,71.6 371.3,70.6 379.2,72.5 387.1,69.9 395.1,71.3 403.0,68.6 410.9,69.0 418.9,67.7 426.8,65.0 434.7,66.3 442.6,66.1 450.6,64.3 458.5,64.5 466.4,63.8 474.3,63.8 482.2,63.1 490.2,61.9 498.1,61.9 506.0,61.7 514.0,62.2 521.9,61.9 529.8,61.9 537.7,61.9 545.6,62.4 553.6,60.3 561.5,60.6 569.4,60.8 577.4,60.5 585.3,60.8 593.2,61.4 601.1,59.3 609.0,59.1 617.0,60.5 624.9,61.0 632.8,59.4 640.8,59.7 648.7,60.2 656.6,58.7 664.5,58.7 672.5,59.8 680.4,58.7 688.3,59.3 696.2,59.2 704.1,58.9 712.1,59.0 720.0,59.2" fill="none" stroke="#4f8fe8" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="491.8" y="91.9" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1f2d3a">BBox-SigLIP</text>
+<circle cx="93.9" cy="171.3" r="4.6" fill="#4f8fe8" stroke="white" stroke-width="2"/>
+<text x="105.9" y="177.3" text-anchor="start" font-size="13.5" font-weight="700" fill="#1f2d3a">0.448<tspan font-weight="400" fill="#5b6b78"> at 2.5k</tspan></text>
+<circle cx="149.4" cy="109.7" r="4.6" fill="#4f8fe8" stroke="white" stroke-width="2"/>
+<text x="161.4" y="126.7" text-anchor="start" font-size="13.5" font-weight="700" fill="#1f2d3a">0.531<tspan font-weight="400" fill="#5b6b78"> at 20k</tspan></text>
+<circle cx="244.5" cy="84.7" r="4.6" fill="#4f8fe8" stroke="white" stroke-width="2"/>
+<text x="244.5" y="72.7" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1f2d3a">0.565</text>
+<circle cx="403.0" cy="68.6" r="4.6" fill="#4f8fe8" stroke="white" stroke-width="2"/>
+<text x="403.0" y="56.6" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1f2d3a">0.587</text>
+<circle cx="720.0" cy="59.2" r="4.6" fill="#4f8fe8" stroke="white" stroke-width="2"/>
+<text x="722.0" y="47.2" text-anchor="end" font-size="13.5" font-weight="700" fill="#1f2d3a">0.600</text>
+<circle cx="86.0" cy="281.3" r="4.6" fill="white" stroke="#4f8fe8" stroke-width="2.2"/>
+</g></svg>
