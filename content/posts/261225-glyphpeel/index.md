@@ -1,5 +1,5 @@
 ---
-date: '2026-11-17T14:00:00+08:00'
+date: '2026-12-25T16:09:24+08:00'
 title: 'GlyphPeel: State of the Art in Pixel-Level Text Segmentation'
 author:
   - Elliot Shichao Song
