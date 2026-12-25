@@ -1,9 +1,9 @@
 ---
-date: '2026-12-25T16:09:24+08:00'
+date: '2026-12-25T18:11:33+08:00'
 title: 'GlyphPeel: State of the Art in Pixel-Level Text Segmentation'
 author:
   - Elliot Shichao Song
-summary: 'GlyphPeel beats every open-source text segmentation model and Gemini Nano Banana 3, averaging 82.0 foreground IoU over 8 test sets.'
+summary: 'GlyphPeel beats every open-source text segmentation model and Gemini Nano Banana 3, averaging 82.0 foreground IoU over eight test sets.'
 cover:
   image: "assets/glyphpeel-letterpress-cover.webp"
   relative: true
