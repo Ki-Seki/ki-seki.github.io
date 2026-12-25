@@ -14,7 +14,7 @@ tags:
   - weak-supervision
   - pseudo-labeling
   - benchmark
-  - ocr
+  - distillation
 math: true
 ---
 
@@ -125,7 +125,7 @@ width="504px"
 
 ### Stage 3: Tri-State Pseudo-Labeling
 
-前两阶段拼起来是一条高精度的文字笔画分割流水线。为了大幅降低在线推理延迟，我们用这条流水线给 8 万张图片造伪标签，再用这批伪标签训练了我们的 GlyphPeel 学生模型。
+前两阶段拼起来是一条高精度的文字笔画分割流水线。为了大幅降低在线推理延迟，我们用这条流水线给 8 万张图片造伪标签，再用这批伪标签训练了我们的 GlyphPeel 学生模型；学生不只更快，分割也比教师流水线更准、漏掉的词更少（见 [Ablation Study](#ablation-study)）。
 
 但流水线的输出不能原样当成二值标签去训，因为它会出两种错：定位漏框时，框外的真字会被误当成背景惩罚；个别框内底纹太复杂时，提取结果可能全空、涂满整框，或在复杂底纹上画出大片误报。直接把这些错标签喂给学生，学生会学着把真字当成背景。好在这两类错大多可以事先识别：识别出来的区域不给标签，而是标为第三类「忽略」（$255$），训练时不计入损失。令 $P_{\max} = \max(P_1, P_2)$，训练标签 $Y \in \{0, 1, 255\}^{H \times W}$ 按像素所在的区域构造（如图 6 所示）：
 
@@ -194,7 +194,7 @@ $$
 
 主对比包含 9 个公开发布权重的端到端模型与两个闭源生成式旗舰，在同样的测试集和规则下由我们统一重跑。公开权重的模型里，Hi-SAM [^ye_hisam]（按训练集和推理方式共四个版本）、ST-SAM [^wei_stsam]、ConTextV [^zhang_context] 和 UPOCR [^peng_upocr] 是文字专用模型，SAM 3 [^carion_sam3] 和 WeVisOne-VL [^liang_wevisone] 是按文字提示分割的通才模型。闭源模型方面，我们先在 200 张固定子集上测试了几款前沿的生成式图像编辑模型（结果见[附录 E](#e-closed-source-model-screening)），再让其中最强的两个，Gemini Nano Banana 3 [^google_nb3] 和 GPT-Image 2.6 Sunburst [^openai_gpt_image]，参加全量测试。此外还有两个多模型系统作为参照：将两个 Hi-SAM 版本的概率图逐像素取最大的组合，以及我们的教师流水线。需要选的提示词和阈值都在验证集上选，各模型用的权重和推理设置见[附录 C](#c-evaluation-details)。
 
-没有放出权重的方法，比如 WASNet [^xie_was]、EAFormer [^yu_eaformer] 和 TexRNet [^xu_textseg]（权重链接已失效），只引用它们论文里的数字，取用的规则和数值见 [Published Results](#published-results)。
+没有放出权重的方法，比如 WASNet [^xie_was]、EAFormer [^yu_eaformer] 和 TexRNet [^xu_textseg]（权重链接已失效），只引用它们论文里的数字，取用的规则和数值见 [Reported Results](#reported-results)。
 
 ## Results
 
@@ -212,7 +212,7 @@ GlyphPeel 在 8 个测试集上的平均 fgIoU 为 82.0，平均漏词率为 5.0
 
 两个通才模型 SAM 3 和 WeVisOne-VL-4B 的平均 fgIoU 只有 44.4 和 42.6，按概念提示或一句话描述来分割，目前还替代不了专门的笔画分割模型。速度方面（图 7 的时间视图），GlyphPeel 每张图 0.15 秒，GlyphPeel-Lite 0.10 秒；对比模型里只有 ST-SAM-B 更快（0.09 秒，平均 fgIoU 65.8），其余端到端模型在精度、漏词率和耗时三项上都不如 GlyphPeel。
 
-### Published Results
+### Reported Results
 
 下表列出没有放出可用权重、因而无法由我们重跑的方法。数字直接取自原论文，并且只取测试集划分与本文一致的三个集（HierText、WAS-R 与 ICDAR 2013 FST 的官方测试集）。这些方法都在对应数据集自己的训练集上做全监督训练，而 GlyphPeel 的训练没有直接用到任何基准的训练集。
 
