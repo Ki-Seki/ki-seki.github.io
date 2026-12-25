@@ -1,6 +1,6 @@
 ---
 date: '2026-11-17T14:00:00+08:00'
-title: 'State of the Art in Pixel-Level Text Segmentation'
+title: 'GlyphPeel: State of the Art in Pixel-Level Text Segmentation'
 author:
   - Elliot Shichao Song
 summary: 'GlyphPeel beats every open-source text segmentation model and Gemini Nano Banana 3, averaging 82.0 foreground IoU over 8 test sets.'
@@ -11,8 +11,10 @@ cover:
   caption: "GlyphPeel in movable type. (generated with [ChatGPT Images](https://chatgpt.com/))"
 tags:
   - text-segmentation
+  - weak-supervision
+  - pseudo-labeling
   - benchmark
-  - evaluation
+  - ocr
 math: true
 ---
 
@@ -190,7 +192,7 @@ $$
 
 ### Baselines
 
-主对比包含 9 个公开发布权重的端到端模型与两个闭源生成式旗舰，在同样的测试集和规则下由我们统一重跑。公开权重的模型里，Hi-SAM [^ye_hisam]（按训练集和推理方式共四个版本）、ST-SAM [^wei_stsam]、ConTextV [^zhang_context] 和 UPOCR [^peng_upocr] 是文字专用模型，SAM 3 [^carion_sam3] 和 WeVisOne-VL [^liang_wevisone] 是按文字提示分割的通才模型。闭源模型方面，我们先在 200 张固定子集上测试了几款前沿的生成式图像编辑模型（结果见[附录 E](#e-closed-source-model-screening)），再让其中最强的两个，Gemini Nano Banana 3 [^google_nb3] 和 GPT-Image 2.6 Sunburst，参加全量测试。此外还有两个多模型系统作为参照：将两个 Hi-SAM 版本的概率图逐像素取最大的组合，以及我们的教师流水线。需要选的提示词和阈值都在验证集上选，各模型用的权重和推理设置见[附录 C](#c-evaluation-details)。
+主对比包含 9 个公开发布权重的端到端模型与两个闭源生成式旗舰，在同样的测试集和规则下由我们统一重跑。公开权重的模型里，Hi-SAM [^ye_hisam]（按训练集和推理方式共四个版本）、ST-SAM [^wei_stsam]、ConTextV [^zhang_context] 和 UPOCR [^peng_upocr] 是文字专用模型，SAM 3 [^carion_sam3] 和 WeVisOne-VL [^liang_wevisone] 是按文字提示分割的通才模型。闭源模型方面，我们先在 200 张固定子集上测试了几款前沿的生成式图像编辑模型（结果见[附录 E](#e-closed-source-model-screening)），再让其中最强的两个，Gemini Nano Banana 3 [^google_nb3] 和 GPT-Image 2.6 Sunburst [^openai_gpt_image]，参加全量测试。此外还有两个多模型系统作为参照：将两个 Hi-SAM 版本的概率图逐像素取最大的组合，以及我们的教师流水线。需要选的提示词和阈值都在验证集上选，各模型用的权重和推理设置见[附录 C](#c-evaluation-details)。
 
 没有放出权重的方法，比如 WASNet [^xie_was]、EAFormer [^yu_eaformer] 和 TexRNet [^xu_textseg]（权重链接已失效），只引用它们论文里的数字，取用的规则和数值见 [Published Results](#published-results)。
 
@@ -204,15 +206,15 @@ caption="Figure 7: Results of 13 end-to-end models, the teacher pipeline and the
 height="700px"
 >}}
 
-GlyphPeel 在 8 个测试集上的平均 fgIoU 为 82.0，平均漏词率为 5.0%，两项都是全部端到端模型里最好的（图 7）。它在 5 个测试集上排第一；其余 3 个测试集的第一名各不相同，GlyphPeel 与它们相差 1.9 到 3.3 分。与最强的开源模型 Hi-SAM-H（HierText）相比，GlyphPeel 的平均 fgIoU 高 9.1 分（95% 置信区间 7.7–10.4），漏词率从 10.4% 降到 5.0%。与闭源最强的 Gemini Nano Banana 3 相比高 4.4 分（3.0–5.9）；后者每张图要 22 秒、约 0.066 美元，并且有 2.9% 的图因内容审核没有返回结果，即使只在正常返回的 5,724 张图上计分，它的平均 fgIoU 也只有 78.8。轻量版 GlyphPeel-Lite 只有 35M 参数，平均 fgIoU 为 78.9，同样高于全部对比模型。
+GlyphPeel 在 8 个测试集上的平均 fgIoU 为 82.0，平均漏词率为 5.0%，两项都是全部端到端模型里最好的（图 7）。它在 5 个测试集上排第一；其余 3 个测试集的第一名各不相同，GlyphPeel 与它们相差 1.9 到 3.3 分。与最强的开源模型 Hi-SAM-H（HierText）相比，GlyphPeel 的平均 fgIoU 高 9.1 分（95% 置信区间 7.7–10.4），漏词率从 10.4% 降到 5.0%。与闭源最强的 Gemini Nano Banana 3 相比高 4.4 分（3.0–5.9）；后者每张图要 22 秒、约 0.066 美元，并且有 2.9% 的图因内容审核没有返回结果，即使只在正常返回的 5,724 张图上计分，它的平均 fgIoU 也只有 78.8。轻量版 GlyphPeel-Lite 只有 35M 参数，平均 fgIoU 为 78.9，同样高于全部端到端的对比模型。
 
 对比模型的表现很依赖各自的训练域，每一个都至少在一个测试集上明显失手：Hi-SAM-H（HierText）在中文海报 TextLogo3K 上只有 49.5，Hi-SAM-H（TextSeg）在小字密集的 HierText 上只有 52.1，滑窗推理的 Hi-SAM-L 在 HierText 上最高（89.0），在 MLT-S 上却只有 44.5。Nano Banana 3 在艺术字和设计图上接近 GlyphPeel，但在 HierText 的小字上落后 18.5 分。GlyphPeel 最低的一项是 COCO-TS 上的 61.1，而这个测试集上没有模型超过 63.0；领先最多的是多语言设计图 MLD-TS（88.5，开源模型里最高的 UPOCR 为 73.0）。在 FST 上，没有用过 FST 训练集的 GlyphPeel（74.7）也高于 ST-SAM 作者用 FST 训练集训练的版本（72.6）。
 
-两个通才模型 SAM 3 和 WeVisOne-VL-4B 的平均 fgIoU 只有 44.4 和 42.6，按概念提示或一句话描述来分割，目前还替代不了专门的笔画分割模型。速度方面（图 7 的时间视图），GlyphPeel 每张图 0.15 秒，GlyphPeel-Lite 0.10 秒；对比模型里只有 ST-SAM-B 更快（0.09 秒，平均 fgIoU 65.8），其余模型在精度、漏词率和耗时三项上都不如 GlyphPeel。
+两个通才模型 SAM 3 和 WeVisOne-VL-4B 的平均 fgIoU 只有 44.4 和 42.6，按概念提示或一句话描述来分割，目前还替代不了专门的笔画分割模型。速度方面（图 7 的时间视图），GlyphPeel 每张图 0.15 秒，GlyphPeel-Lite 0.10 秒；对比模型里只有 ST-SAM-B 更快（0.09 秒，平均 fgIoU 65.8），其余端到端模型在精度、漏词率和耗时三项上都不如 GlyphPeel。
 
 ### Published Results
 
-下表列出没有放出可用权重、因而无法由我们重跑的方法。数字直接取自原论文，并且只取测试集划分与本文一致的三个集（HierText、WAS-R 与 ICDAR 2013 FST 的官方测试集）。这些方法都在对应数据集自己的训练集上做全监督训练，而 GlyphPeel 的训练没有用到任何基准的训练集。
+下表列出没有放出可用权重、因而无法由我们重跑的方法。数字直接取自原论文，并且只取测试集划分与本文一致的三个集（HierText、WAS-R 与 ICDAR 2013 FST 的官方测试集）。这些方法都在对应数据集自己的训练集上做全监督训练，而 GlyphPeel 的训练没有直接用到任何基准的训练集。
 
 如表所示，GlyphPeel 在三个测试集上都高于表中已报告的最好成绩。
 
@@ -225,8 +227,8 @@ GlyphPeel 在 8 个测试集上的平均 fgIoU 为 82.0，平均漏词率为 5.0
 | EAFormer [^yu_eaformer] | 域内全监督 | – | – | 72.6 |
 | WASNet [^xie_was] | 域内全监督 | – | 82.1 | – |
 | WASNet（WAS-S 预训练）[^xie_was] | 域内全监督，另加合成数据预训练 | – | 84.2 | – |
-| *GlyphPeel-Lite（本文）* | 未用任何基准的训练集 | 82.6 | 80.4 | 71.5 |
-| *GlyphPeel（本文）* | 未用任何基准的训练集 | 85.8 | 85.5 | 74.7 |
+| *GlyphPeel-Lite（本文）* | 未直接使用任何基准的训练集 | 82.6 | 80.4 | 71.5 |
+| *GlyphPeel（本文）* | 未直接使用任何基准的训练集 | 85.8 | 85.5 | 74.7 |
 
 † 由 Hi-SAM 作者复现，输入短边 2048（短边 1024 时为 55.5）；‡ 由 WAS 作者用官方代码在 WAS-R 上重训。
 
@@ -254,7 +256,7 @@ height="262px"
 
 为了排除骨干架构的影响，我们在同一个 BiRefNet-V2（DINOv3-L）上，分别用 HierText 和 WAS-R 的训练集做两种训练：从头训练（初始权重与 GlyphPeel 相同），以及从 GlyphPeel 出发继续微调。四种设置都训 4,000 步，batch size 为 8，按各自的验证集选检查点。
 
-只在单域上从头训练，不如没有用人工笔画标注的 GlyphPeel：只用 HierText，8 个测试集的平均 fgIoU 低 2.50 分（95% 置信区间 1.75–3.40），连 HierText 自己的测试集也低 0.8 分；只用 WAS-R，平均低 9.16 分（8.00–10.38），MLD-TS 上的漏词率达到 48.4%（GlyphPeel 为 5.8%）。
+只在单域上从头训练，不如用伪标签训练的 GlyphPeel：只用 HierText，8 个测试集的平均 fgIoU 低 2.50 分（95% 置信区间 1.75–3.40），连 HierText 自己的测试集也低 0.8 分；只用 WAS-R，平均低 9.16 分（8.00–10.38），MLD-TS 上的漏词率达到 48.4%（GlyphPeel 为 5.8%）。
 
 从 GlyphPeel 出发微调，结果因训练集而异。在 WAS-R 上微调，WAS-R 的分数升到 87.6，其他领域却明显变差：平均 fgIoU 低 1.19 分（0.79–1.57），平均漏词率升高 5.93 个百分点，MLD-TS 上升到 18.6%。在 HierText 上轻度微调（取第 1,000 步）则没有这种遗忘：平均 fgIoU 持平（+0.07，区间 −0.06 到 +0.20），平均漏词率再降 0.92 个百分点（0.66–1.20），HierText 上从 5.7% 降到 3.1%。可见 GlyphPeel 可以作为通用的预训练起点，再吸收域内的精细标注。
 
@@ -272,13 +274,13 @@ height="262px"
 
 **弱监督与自动伪标签。** 逐像素标注昂贵，少用甚至不用人工笔画标注，是这条线上反复出现的问题。通用分割很早就在用框做弱监督 [^dai_boxsup] [^tian_boxinst]：GrabCut [^rother_grabcut] 表明一个框加上框内的颜色统计就能切出前景，Simple Does It [^khoreva_simple] 还把拿不准的像素标为忽略、不计损失。文字领域里，COCO-TS [^bonechi_cocots] 与 MLT-S [^bonechi_mlts] 最早利用检测框自动生成掩码，但掩码普遍粗糙断裂，后续仍需人工重标修正 [^yu_eaformer]。此后的工作或用多边形级标注补充乃至替代像素标注 [^wang_mgnet] [^wang_selfsup]，或以检测框为提示让 SAM 批量造掩码，有的再加人工校正 [^he_samtext] [^ye_hisam]，或把文字擦除与弱监督结合起来 [^zhang_context] [^wang_tmim]。与我们思路最为接近的是 Char-SAM [^xie_charsam]：它从词框出发，结合文字转录、字符切分与字形模板生成点/框提示，因而强依赖可读转录与单字切分，在多语言连写、中文书法或复杂艺术字上难以稳定工作。相比之下，我们的造标签流程**无需文字转录、字符切分或字体模板**，仅凭廉价文字框结合语种无关的 CIELAB 局部颜色聚类、双参考图择优与三值「忽略」类即可规模化产出跨语种伪标签。用带噪的自动标签训练学生、并让学生反超教师，则延续了 Noisy Student [^xie_noisystudent] 的自训练思路，以及 SAM [^kirillov_sam] 与 Depth Anything [^yang_depthanything] 用模型自动标注来扩充数据的做法。
 
-**通用视觉分割、图像抠图与生成式图像编辑。** 开放词表概念分割模型（如 SAM 3 [^carion_sam3]）支持以文字概念提示直接定位文本，但缺乏字形级笔画先验，常将密集文字粘连成块。把物体级与像素级感知统一进视觉语言模型的通才模型（如 WeVisOne-VL [^liang_wevisone]）同样可以按一句文字描述输出掩码，但一次只列出少量实例，小字和密集文字大面积漏掉。面向精细边缘的扩散抠图模型 [^hu_diffmatte] [^huang_sdmatte] [^ren_rendermatte] 虽擅长发丝与半透明边缘，却缺少文字语义先验，对小字与细笔画漏检严重。相比之下，高分辨率二值分割架构 BiRefNet-V2 [^zheng_birefnet_v2] 通过冻结强视觉骨干（DINOv3）配合全分辨率细节注入，在细结构保真与训练效率上非常契合笔画分割任务。另一方面，前沿闭源图像编辑模型（GPT-Image 2.6 与 Gemini Nano Banana 系列）也开始支持按提示输出二值掩码甚至原生透明抠图。正如前文评测所示，即便是较前代大幅跃升的 Gemini Nano Banana 3 [^google_nb3]，其在密集小字上的像素漂移、数十秒级延迟与偶发内容拦截，仍使轻量、确定性、可本地部署的专用分割模型不可替代。
+**通用视觉分割、图像抠图与生成式图像编辑。** 开放词表概念分割模型（如 SAM 3 [^carion_sam3]）支持以文字概念提示直接定位文本，但缺乏字形级笔画先验，常将密集文字粘连成块。把物体级与像素级感知统一进视觉语言模型的通才模型（如 WeVisOne-VL [^liang_wevisone]）同样可以按一句文字描述输出掩码，但一次只列出少量实例，小字和密集文字大面积漏掉。面向精细边缘的扩散抠图模型 [^hu_diffmatte] [^huang_sdmatte] [^ren_rendermatte] 虽擅长发丝与半透明边缘，却缺少文字语义先验，对小字与细笔画漏检严重。相比之下，高分辨率二值分割架构 BiRefNet-V2 [^zheng_birefnet_v2] 通过冻结强视觉骨干（DINOv3）配合全分辨率细节注入，在细结构保真与训练效率上非常契合笔画分割任务。另一方面，前沿闭源图像编辑模型（GPT-Image 2.6 [^openai_gpt_image] 与 Gemini Nano Banana 系列）也开始支持按提示输出二值掩码甚至原生透明抠图。正如前文评测所示，即便是较前代大幅跃升的 Gemini Nano Banana 3 [^google_nb3]，其在密集小字上的像素漂移、数十秒级延迟与偶发内容拦截，仍使轻量、确定性、可本地部署的专用分割模型不可替代。
 
 **像素级文字掩码的下游需求。** 像素级文字掩码正在成为视觉文字生成与编辑的常用监督信号，而相关工作几乎都得自己先解决造掩码的问题：或训练、微调一个分割器，再给大批训练图标注掩码 [^chen_textdiffuser] [^wang_uniglyph] [^guan_tokenfd] [^hu_tadisr]，或直接以文字掩码、RGBA 文字前景为数据 [^jiang_controltext] [^zhao_utdesign]。把栅格设计图还原成可编辑图层的工作同样绕不开文字层 [^suzuki_layerd] [^yin_qwenlayered] [^chen_creatiparser] [^yun_redesign]，文字擦除的评测也开始借助笔画掩码 [^zdenek_otr]。这些工作里的分割器大多是在英文或中英数据上临时微调出来的，多数没有公开，也没有在多语言与设计图上系统评测过；GlyphPeel 想补上的正是这样一个开箱即用的通用部件。
 
 ## Conclusion
 
-本文提出 GlyphPeel，一个不需要人工笔画标注的像素级文字分割模型。它用文字框定位、框内颜色聚类和参考引导的合并组成教师流水线，为 8 万张图生成带忽略类的三值伪标签，再用这些标签训练一个单次前向的学生模型。在 8 个完整测试集共 5,897 张图上，GlyphPeel 的平均 fgIoU 为 82.0，平均漏词率为 5.0%，高于全部公开权重的模型和闭源的 Gemini Nano Banana 3，也高于教它的教师流水线，每张图只需 0.15 秒；35M 参数的 GlyphPeel-Lite 平均 fgIoU 为 78.9。我们还整理了 8 个测试集和各自的验证集，其中包括自建的多语言设计图测试集 MLD-TS。
+本文提出 GlyphPeel，一个不需要新增人工笔画标注的像素级文字分割模型。它用文字框定位、框内颜色聚类和参考引导的合并组成教师流水线，为 8 万张图生成带忽略类的三值伪标签，再用这些标签训练一个单次前向的学生模型。在 8 个完整测试集共 5,897 张图上，GlyphPeel 的平均 fgIoU 为 82.0，平均漏词率为 5.0%，都优于全部公开权重的端到端模型和闭源的 Gemini Nano Banana 3，也优于教它的教师流水线，每张图只需 0.15 秒；35M 参数的 GlyphPeel-Lite 平均 fgIoU 为 78.9。我们还整理了 8 个测试集和各自的验证集，其中包括自建的多语言设计图测试集 MLD-TS。
 
 ## Appendix
 
@@ -384,7 +386,7 @@ fgIoU 的算法用公开权重核对过：我们用 ST-SAM [^wei_stsam] 作者�
 | SAM 3 [^carion_sam3] | 用文字概念作提示词，提示词和置信度阈值都在验证集上选。 |
 | WeVisOne-VL [^liang_wevisone] | 开源的通才视觉语言模型，按一句文字描述输出像素掩码。用作者放出的最大权重 4B，提示词和阈值同样在验证集上选。 |
 | Gemini Nano Banana 3（黑白掩码）[^google_nb3] | 最新闭源图像编辑旗舰，以 2K 分辨率与黑白掩码提示词在全部 8 个完整测试集（5,897 张图）上单路实测（内容安全或版权复述拦截未出图的样本按空掩码计）。 |
-| GPT-Image 2.6 Sunburst | 闭源图像编辑模型，以高质量档与同一条黑白掩码提示词在全部 8 个完整测试集上单路实测；因内容安全拦截未出图的 35 张按空掩码计。 |
+| GPT-Image 2.6 Sunburst [^openai_gpt_image] | 闭源图像编辑模型，以高质量档与同一条黑白掩码提示词在全部 8 个完整测试集上单路实测；因内容安全拦截未出图的 35 张按空掩码计。 |
 
 ### D. Annotation Audit
 
@@ -418,16 +420,16 @@ Gemini Nano Banana 3 在黑白掩码提示下达到 80.8 fgIoU，远高于上一
 
 它主打的原生透明抠图模式（`background="TRANSPARENT"`）反而只有 62.8 fgIoU：输出透明背景时，模型倾向于把孤立的标题当成贴纸素材，居中放大 2–3 倍并保留一整圈粗描边，逐像素的位置就对不上了。
 
-| 模型 | 有效图 | 平均 fgIoU | 平均 F | 漏词率 | 速度（秒/张） | 费用（$/张） |
+| 模型 | 有效图 | 平均 fgIoU | 平均 F | 漏词率 | 速度（秒/张） | 费用（美元/张） |
 |---|---:|---:|---:|---:|---:|---:|
 | **GlyphPeel** | 200 | **83.6** | **88.3** | 3.6% | 0.15 | 本地 |
 | GlyphPeel-Lite | 200 | 82.3 | 86.9 | 5.2% | **0.10** | 本地 |
-| Gemini Nano Banana 3（黑白掩码） | 198 | 80.8 | 87.0 | 2.4% | 24.3 | $0.067 |
-| Gemini Nano Banana 3（黑白掩码，仅有效图） | 198 | 81.0 | 87.9 | **1.6%** | 24.3 | $0.067 |
-| GPT-Image 2.6 Sunburst | 198 | 65.3 | 70.5 | 7.7% | 21.7 | $0.052 |
-| Gemini Nano Banana 3（原生透明抠图） | 199 | 62.8 | 78.7 | 12.4% | 27.8 | $0.066 |
-| Gemini Nano Banana 2.1 | 200 | 62.6 | 74.6 | 5.6% | 21.4 | $0.137 |
-| GPT-Image 2.6 Flare | 197 | 40.4 | 49.6 | 25.4% | 7.5 | $0.052 |
+| Gemini Nano Banana 3（黑白掩码） | 198 | 80.8 | 87.0 | 2.4% | 24.3 | 0.067 |
+| Gemini Nano Banana 3（黑白掩码，仅有效图） | 198 | 81.0 | 87.9 | **1.6%** | 24.3 | 0.067 |
+| GPT-Image 2.6 Sunburst | 198 | 65.3 | 70.5 | 7.7% | 21.7 | 0.052 |
+| Gemini Nano Banana 3（原生透明抠图） | 199 | 62.8 | 78.7 | 12.4% | 27.8 | 0.066 |
+| Gemini Nano Banana 2.1 | 200 | 62.6 | 74.6 | 5.6% | 21.4 | 0.137 |
+| GPT-Image 2.6 Flare | 197 | 40.4 | 49.6 | 25.4% | 7.5 | 0.052 |
 
 ## Citation
 
@@ -480,6 +482,8 @@ Gemini Nano Banana 3 在黑白掩码提示下达到 80.8 fgIoU，远高于上一
 [^long_hiertext]: **Long, Shangbang, et al.** *Towards End-to-End Unified Scene Text Detection and Layout Analysis*. 2022. *CVPR*, https://openaccess.thecvf.com/content/CVPR2022/html/Long_Towards_End-to-End_Unified_Scene_Text_Detection_and_Layout_Analysis_CVPR_2022_paper.html.
 
 [^nayef_mlt17]: **Nayef, Nibal, et al.** *ICDAR2017 Robust Reading Challenge on Multi-Lingual Scene Text Detection and Script Identification – RRC-MLT*. 2017. *ICDAR*, https://doi.org/10.1109/ICDAR.2017.237.
+
+[^openai_gpt_image]: **OpenAI.** *Introducing Images 2.6*. 2026, https://openai.com/index/introducing-images-2-6/.
 
 [^peng_upocr]: **Peng, Dezhi, et al.** *UPOCR: Towards Unified Pixel-Level OCR Interface*. 2024. *ICML*, https://proceedings.mlr.press/v235/peng24e.html.
 
