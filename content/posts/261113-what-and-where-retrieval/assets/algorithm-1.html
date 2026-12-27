@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BBox-SigLIP: Algorithm 1, moved window</title>
+<style>
+:root{--theme:#fff;--primary:#1e1e1e;--secondary:#687480;--content:#1f2933;color-scheme:light}
+:root[data-theme="dark"]{--theme:#1d1e20;--primary:#dadadb;--secondary:#9b9c9d;--content:#c4c4c5;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--theme);color:var(--content);font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;font-size:15.5px;line-height:1.6}
+html.embedded,html.embedded body{background:transparent}
+main{margin:0;padding:12px 14px}
+html.embedded main{padding:2px 0 4px}
+.algo-box{border-top:2px solid var(--primary);border-bottom:2px solid var(--primary)}
+.algo-head{padding:.3em;border-bottom:1px solid var(--primary);color:var(--primary)}
+.algo-body{padding:.4em .3em .5em;overflow-x:auto;overflow-y:hidden}
+.algo-lines{display:inline-block;min-width:100%;vertical-align:top;counter-reset:algo-line}
+.al{display:flex;align-items:baseline;white-space:nowrap}
+.al>span{flex:0 0 auto}
+.al::before{counter-increment:algo-line;content:counter(algo-line) ":";flex:0 0 1.9em;margin-right:.7em;text-align:right;color:var(--secondary);font-size:.85em}
+.al.ph::before{counter-increment:none;content:""}
+.al.nn::before{display:none}
+.al.co>span{padding-left:3.4em}
+.al.d1>span{padding-left:1.6em}
+.al.d2>span{padding-left:3.2em}
+.al .cm{margin-left:auto;padding-left:2em;color:var(--secondary)}
+.al.ph{margin-top:.2em;color:var(--secondary)}
+</style>
+<script>
+window.MathJax = {
+  tex: {inlineMath: [['$', '$']], processEscapes: true},
+  options: {skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']}
+};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js"></script>
+</head>
+<body>
+<main>
+<div class="algo-box">
+<div class="algo-head"><b>Algorithm 1</b>&emsp;MoveWindow: the moved window of one query</div>
+<div class="algo-body"><div class="algo-lines">
+<div class="al nn"><span><b>Input:</b> window $b$ of the query, of size $w \times h$; label $\ell$ and tight box $b^\star$ of its element;</span></div>
+<div class="al nn co"><span>labels and tight boxes $\{(\ell_j, b_j^\star)\}$ of all elements of the image</span></div>
+<div class="al nn"><span><b>Parameters:</b> $T = 48$</span></div>
+<div class="al nn"><span><b>Output:</b> moved window $b^-$, or none</span></div>
+<div class="al"><span>$\mathcal{F} \leftarrow \{b^\star\} \cup \{\, b_j^\star \mid \operatorname{Words}(\ell_j) \cap \operatorname{Words}(\ell) \neq \varnothing \,\}$</span><span class="cm">▷ boxes to avoid</span></div>
+<div class="al"><span><b>for</b> $k = 1, \dots, T$ <b>do</b></span></div>
+<div class="al d1"><span>$b^- \leftarrow$ a window of size $w \times h$ at a uniformly random position in the image</span></div>
+<div class="al d1"><span><b>if</b> $b^-$ overlaps no box of $\mathcal{F}$ <b>then return</b> $b^-$</span></div>
+<div class="al"><span><b>end for</b></span></div>
+<div class="al"><span><b>return</b> none</span></div>
+<div class="al ph"><span>▷ $\operatorname{Words}(\ell)$: the lowercase words of $\ell$ without 11 function words (a, the, of, …)</span></div>
+<div class="al ph"><span>&ensp;&nbsp;and without the final s of words longer than 3 letters</span></div>
+</div></div>
+</div>
+</main>
+<script>
+// follow the blog's theme and size the frame (same protocol as the other embedded pages)
+(() => {
+  const root = document.documentElement;
+  let host = null;
+  try { if (window.parent !== window) { host = window.parent.document.documentElement; root.classList.add('embedded'); } } catch (e) {}
+  const apply = () => { root.dataset.theme = host ? (host.dataset.theme === 'dark' ? 'dark' : 'light') : 'light'; };
+  apply();
+  if (host) new MutationObserver(apply).observe(host, { attributes: true, attributeFilter: ['data-theme'] });
+  const main = document.querySelector('main');
+  const fit = () => { if (window.frameElement) window.frameElement.style.height = Math.ceil(main.getBoundingClientRect().height) + 'px'; };
+  new ResizeObserver(fit).observe(main);
+  addEventListener('load', fit);
+})();
+</script>
+</body>
+</html>
