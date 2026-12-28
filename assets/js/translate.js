@@ -250,6 +250,18 @@
       return texts;
     };
 
+    // A Markdown link to another place on the page is written with the page's
+    // path. With ?lang= in the address the browser would take it for another
+    // page and load that, so such links keep only their fragment.
+    const keepInPage = (content) => {
+      content.querySelectorAll("a[href*='#']").forEach((link) => {
+        if (link.origin === location.origin && link.pathname === location.pathname && !link.search && link.hash.length > 1) {
+          link.setAttribute("href", link.hash);
+        }
+      });
+    };
+    keepInPage(original);
+
     const load = async () => {
       const data = await fetchJSON(script.dataset.src);
       const content = document.createElement("div");
@@ -261,7 +273,9 @@
       content.querySelectorAll("iframe").forEach((frame) => {
         frame.loading = "lazy";
       });
-      return { content, title: data.title, caption: data.caption, headings: alignHeadings(content) };
+      const headings = alignHeadings(content);
+      keepInPage(content);
+      return { content, title: data.title, caption: data.caption, headings };
     };
 
     // Where the reader is: the block at the top of the viewport, by its
