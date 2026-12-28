@@ -13,7 +13,15 @@
 {{- end }}
 
 {{- if (.Param "ShowReadingTime") -}}
-{{- $scratch.Add "meta" (slice (i18n "read_time" .ReadingTime | default (printf "%d min" .ReadingTime))) }}
+{{- /* With hasCJKLanguage on, Hugo times a whole page at the CJK rate as soon as
+       it holds one CJK character. A page whose CJK characters are under a tenth
+       of its words is timed at the rate for other languages instead. */ -}}
+{{- $readingTime := .ReadingTime -}}
+{{- $cjk := len (findRE `[\p{Han}\p{Hiragana}\p{Katakana}\p{Hangul}]` .Plain) -}}
+{{- if and (gt $cjk 0) (lt (mul $cjk 10) .WordCount) -}}
+{{- $readingTime = add (div .WordCount 213) 1 -}}
+{{- end -}}
+{{- $scratch.Add "meta" (slice (i18n "read_time" $readingTime | default (printf "%d min" $readingTime))) }}
 {{- end }}
 
 {{- if (.Param "ShowWordCount") -}}
