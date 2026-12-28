@@ -3,7 +3,7 @@ date: '2026-11-13T11:28:01+08:00'
 title: 'BBox-SigLIP: What-and-Where Image Retrieval with One Vector per Image'
 author:
   - Elliot Shichao Song
-summary: 'BBox-SigLIP 按内容和位置一起找图，图库中每张图只 需要存一个向量；在 WhatWhereBench 上的 nDCG@10 为 0.597，是原版 SigLIP2 的两倍。'
+summary: 'BBox-SigLIP 按内容和位置一起找图，图库中每张图只需要存一个向量；在 WhatWhereBench 上的 nDCG@10 为 0.597，是原版 SigLIP2 的两倍。'
 cover:
   image: "assets/dog-by-the-lake-cover.webp"
   relative: true
