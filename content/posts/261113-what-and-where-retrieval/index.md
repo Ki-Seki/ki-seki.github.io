@@ -27,7 +27,7 @@ math: true
 
 一些图库网站曾做过类似的功能，但都没有开源实现。比如 iStock 可以在 3×3 的格子里指定哪里要留白 [^istock_copyspace]，Shutterstock 试过把关键词拖到版面上的某个位置再搜 [^petapixel_shutterstock]，Adobe Stock 能在示例图里拖动一个物体再找相似的图 [^adobe_findsimilar]。
 
-学术上，这个问题探索得还不多。已有的方法通常在图像一侧下功夫：要么给每张图存一张空间特征图 [^xu_conceptmap][^mai_spatialsemantic][^kilickaya_cal]，要么给每个候选框各存一个向量 [^xie_fgclip][^chen_cloc][^fu_objembed]。用这样的表示建近似最近邻（ANN）索引，索引要比一图一向量大一到两个数量级。
+学术上，这个问题探索得还不多。已有的方法通常在图像一侧下功夫：要么给每张图存一张空间特征图 [^xu_conceptmap][^mai_spatialsemantic]，要么给每个候选框各存一个向量 [^xie_fgclip][^chen_cloc][^fu_objembed]。用这样的表示建近似最近邻（ANN）索引，索引要比一图一向量大一到两个数量级。
 
 因此我们提出 BBox-SigLIP，一个按精细内容和精确位置一起找图的图文表征模型。用它建库，**每张图只需要存一个向量**，和普通的 SigLIP 检索完全一样，IVF-PQ 这类 ANN 索引照常能用。位置和描述都放在查询里：一个框 $[x_1, y_1, x_2, y_2]$；一段描述，说框里应该有什么。图 1 是一个例子：查询给出狗的精确位置和一段细致的描述，狗确实在框里的那张图分最高。
 
@@ -46,9 +46,9 @@ BBox-SigLIP 以 SigLIP2 为基座，只在查询一侧改动，描述照常送�
 
 ## Problem Definition
 
-我们把图像、区域和描述放在一起，看成一个三元组 $(I, b, t)$：图 $I$ 里，框 $b$ 框住的地方是 $t$。框通常可以用四元组表示 $b = [x_1, y_1, x_2, y_2]$ ，本文我们选择将坐标归一化到 0–1000；$t$ 是一段自由文本，可以是一个词，也可以是几句细致的描述。
+我们把图像、区域和描述看成一个三元组 $(I, b, t)$：在图 $I$ 里，框 $b$ 框住的内容是 $t$。框用四元组 $b = [x_1, y_1, x_2, y_2]$ 表示，坐标归一化到 0–1000；$t$ 是一段自由文本，可以是一个词，也可以是几句细致的描述。
 
-记 $t$ 所说的东西的紧框为 $b^\star$，只要 $b^\star \subseteq b$，三元组就算匹配；图里没有这个东西，或者 $b \cap b^\star = \varnothing$，就算不匹配。只部分重叠的框介于两者之间属于部分匹配。我们希望模型要学会一个打分函数 $s(I, b, t)$：三元组匹配时分高，不匹配时分低，部分匹配时分居中。现实世界中，如果三个量里已知两个、找第三个，恰好可以划分出来真实的三类任务（图 2）。
+记 $t$ 所指内容的紧框为 $b^\star$。若 $b^\star \subseteq b$，三元组匹配；若图中没有这一内容，或 $b \cap b^\star = \varnothing$，三元组不匹配；只部分重叠的情况介于两者之间，属于部分匹配。我们要学习一个打分函数 $s(I, b, t)$，使匹配的三元组得分高，不匹配的得分低，部分匹配的居中。三个量中已知两个、求第三个，对应三类实际任务（图 2）。
 
 {{< media
 src="assets/three-tasks.svg"
@@ -63,11 +63,11 @@ caption="Figure 2: One triple (image I, box b, description t) gives three tasks:
 
 $$u^\star = \arg\max_{u \in \mathcal{U}} s(I, b, t)$$
 
-所以同一个 $s$ 能做全部三类任务，区别只在代价。如果能尽可能地离线编码未知量的候选，就能降低在线检索时的时延。能够实现这样检索方式的只能是类似 CLIP [^radford_clip]、SigLIP [^zhai_siglip]、DPR [^karpukhin_dpr]的双塔模型，即把查询和候选分开编码，候选可以提前离线计算。显而易见，对于 what-and-where 图像检索任务，我们最好也用双塔模型，并且把 $(b, t)$ 放在查询一侧，$I$ 放在候选一侧，即：
+同一个 $s$ 原则上能完成全部三类任务，区别在于代价：候选能离线编码的部分越多，在线检索的时延越低。CLIP [^radford_clip]、SigLIP [^zhai_siglip]、DPR [^karpukhin_dpr] 这类双塔模型把查询和候选分开编码，候选的向量可以提前算好，因此适合大规模检索。对 what-and-where 图像检索，我们同样采用双塔模型，把 $(b, t)$ 放在查询一侧，$I$ 放在候选一侧：
 
 $$s(I, b, t) := \langle f(b, t),\ g(I) \rangle$$
 
-{{% admonition type="tip" title="Proof: Time and Space Costs Are Lowest When the Model Structure Matches the Task Structure" open=false %}}
+{{% admonition type="tip" title="Cost Analysis: Time and Space Costs Are Lowest When the Model Structure Matches the Task Structure" open=false %}}
 双塔模型把三个量分成不重叠的两组 $X$ 和 $Y$，各进一个编码器，分数是两个向量的点积：
 
 $$s(I, b, t) = \langle \phi(X),\ \psi(Y) \rangle$$
@@ -81,9 +81,9 @@ $$\mathrm{cost}(u) = \begin{cases} C_{\mathrm{enc}} + |\mathcal{U}| \, C_{\mathr
 
 ## Related Work
 
-根据任务和模型结构我们可以非常清晰的分出来12 种方法。下表的列是三类任务；行是模型结构，也就是三个量怎样分组编码，竖线右边是单独成组的量：$(b, t) \mid I$ 是框和描述一起编码、图单独编码，以此类推；$(I, b, t)$ 是单塔，三个量在同一个网络里一起算，比如多模态大模型。并且我们知道只有对角线上的方法是在对应任务上高效的。
+按任务和模型结构两个维度，已有的方法可以归入下表的 12 个格子。表的列是三类任务；行是模型结构，即三个量怎样分组编码，竖线右边是单独成组的量：$(b, t) \mid I$ 表示框和描述一起编码、图单独编码，依此类推；$(I, b, t)$ 是单塔，三个量在同一个网络里一起计算，比如多模态大模型。按 [Problem Definition](#problem-definition) 里的代价分析，对角线上的结构在对应的任务上代价最低。
 
-实际上第二三列的任务，detection，classfication，caption 都是研究很充分的领域，完整的梳理也有相关综述 [^xiao_vgsurvey] [^wu_ovsurvey]。而第一种目前还没有充分的研究。而据我们所知，第一列的 what-and-where 任务尚只有这列出的 7 份工作。
+第二、三列的任务，即检测与 grounding、区域分类与描述，已有充分的研究和综述 [^xiao_vgsurvey] [^wu_ovsurvey]，表中只列出各格的代表方法。第一列的 what-and-where 检索研究得相对少，表中列出有代表性的几项。
 
 | | $(b, t) \to I$ | $(I, t) \to b$ | $(I, b) \to t$ |
 |---|---|---|---|
@@ -92,16 +92,16 @@ $$\mathrm{cost}(u) = \begin{cases} C_{\mathrm{enc}} + |\mathcal{U}| \, C_{\mathr
 | ${(I, b) \mid t}$ | <small>Concept&nbsp;Map&nbsp;<small>SIGIR'10</small>&nbsp;[^xu_conceptmap]<br>FCN&#8209;based&nbsp;Retrieval&nbsp;<small>MMM'18</small>&nbsp;[^furuta_segretrieval]<br>Shutterstock&nbsp;<small>US&nbsp;Patent'19</small>&nbsp;[^ranzinger_patent]<br>Sub&#8209;region&nbsp;Search&nbsp;<small>Inf.&nbsp;Syst.&#39;26</small>&nbsp;[^kloda_subregion]</small> | <small>OWL&#8209;ViT&nbsp;<small>ECCV'22</small>&nbsp;[^minderer_owlvit]<br>RegionCLIP&nbsp;<small>CVPR'22</small>&nbsp;[^zhong_regionclip]<br>ObjEmbed&nbsp;<small>ICML'26</small>&nbsp;[^fu_objembed]</small> | <small>Alpha&#8209;CLIP&nbsp;<small>CVPR'24</small>&nbsp;[^sun_alphaclip]<br>CLOC&nbsp;<small>ICML'25</small>&nbsp;[^chen_cloc]<br>FG&#8209;CLIP&nbsp;2&nbsp;<small>ICML'26</small>&nbsp;[^xie_fgclip2]</small> |
 | ${(I, b, t)}$ | <small>Infeasible</small> | <small>Kosmos&#8209;2&nbsp;<small>ICLR'24</small>&nbsp;[^peng_kosmos2]<br>Rex&#8209;Thinker&nbsp;<small>ICLR'26</small>&nbsp;[^jiang_rexthinker]</small> | <small>UniRef&nbsp;<small>EMNLP'22</small>&nbsp;[^zheng_uniref]<br>Ferret&nbsp;<small>ICLR'24</small>&nbsp;[^you_ferret]<br>GAR&nbsp;<small>ICLR'26</small>&nbsp;[^wang_gar]</small> |
 
-第一列中以找图为目标的七个方法，差别在查询长什么样、框进了哪一侧、每张图要存什么（图 3）。和我们结构相同、都是 $(b, t) \mid I$ 的有两项。**Text+Trace Model** [^changpinyo_whatwhere] 最接近，「what+where 检索」这个叫法就出自这篇，图库一侧也和我们一样，每张图只存一个向量。但它的查询不是为找图设计的，而是沿用 Localized Narratives 的标注方式，是对整张图的口述加上同步的鼠标轨迹：位置只是说话时鼠标恰好停在哪里，不是用户有意圈出的范围，用户想找一只在右下角的狗，也得先把整张图用语音讲一遍，甚至不能通过文本搜索。**Spatial-Semantic Search** [^mai_spatialsemantic] 把画布上的词合成一张查询特征图，和图库里每张图的空间特征图整张比；结构对得上，但每张图要存一整张特征图，比一个 SigLIP2 向量大一个数量级以上，查询也只能是单个词。
+第一列中以找图为目标的七个方法，差别在查询长什么样、框进了哪一侧、每张图要存什么（图 3）。和我们结构相同、都是 $(b, t) \mid I$ 的有两项。**Text+Trace Model** [^changpinyo_whatwhere] 最接近，「what+where 检索」这个叫法就出自这篇，图库一侧也和我们一样，每张图只存一个向量。但它的查询不是为找图设计的，而是沿用 Localized Narratives [^ponttuset_localized] 的标注方式，是对整张图的口述加上同步的鼠标轨迹：位置只是说话时鼠标恰好停在哪里，不是用户有意圈出的范围，用户想找一只在右下角的狗，也得先把整张图用语音讲一遍，甚至不能通过文本搜索。**Spatial-Semantic Search** [^mai_spatialsemantic] 把画布上的词合成一张查询特征图，和图库里每张图的空间特征图整张比；结构对得上，但每张图要存一整张特征图，比一个 SigLIP2 向量大一个数量级以上，查询也只能是单个词。**TASK-former** [^sangkloy_taskformer] 也是一图一向量的双塔模型，但位置由一张手绘的草图给出：草图同时表达形状和位置，而不是每个描述各配一个框。
 
 {{< media
 src="assets/where-the-box-goes.svg"
 caption="Figure 3: The seven methods that find images. In the top three rows the box and the description enter the query encoder together, (b, t) | I in the table; in the bottom four the box only acts on the cells or regions of the image at scoring time, (I, b) | t in the table."
 >}}
 
-其余四项要找的是图，模型结构却是 $(I, b) \mid t$，任务和结构从一开始就对不上：框到打分时才作用在图上，每张图要存一整张网格或一组区域的特征，查询时逐块比较，计算和存储都是块数的倍数。**Concept Map** [^xu_conceptmap] 和 **Shutterstock 构图检索** [^ranzinger_patent] 离线把每张图切成网格、每格存一份特征，查询时先算关键词和每个格子的匹配度，再按用户给的位置读出分数，框只能对齐到格子边界。**FCN-based Retrieval** [^furuta_segretrieval] 每格存的是类别概率，用户直接画一张语义分割图来查；区域可以是任意形状，但查询只能用固定的 60 个类别。**Sub-region Search** [^kloda_subregion] 把每块的特征换成了现成的 SigLIP 向量，描述因此可以是任意一句话：每张图切成 3×3 的重叠格子或分割出的若干区域，每块存一个向量 [^jackl_static] [^jackl_dynamic]，查询时在和框有重叠的块里取描述的最高相似度，模型都是现成的，没有训练。
+其余四项要找的是图，模型结构却是 $(I, b) \mid t$，任务和结构并不匹配：框到打分时才作用在图上，每张图要存一整张网格或一组区域的特征，查询时逐块比较，计算和存储都是块数的倍数。**Concept Map** [^xu_conceptmap] 和 **Shutterstock 构图检索** [^ranzinger_patent] 离线把每张图切成网格、每格存一份特征，查询时先算关键词和每个格子的匹配度，再按用户给的位置读出分数，框只能对齐到格子边界。**FCN-based Retrieval** [^furuta_segretrieval] 每格存的是类别概率，用户直接画一张语义分割图来查；区域可以是任意形状，但查询只能用固定的 60 个类别。**Sub-region Search** [^kloda_subregion] 把每块的特征换成了现成的 SigLIP 向量，描述因此可以是任意一句话：每张图切成 3×3 的重叠格子或分割出的若干区域，每块存一个向量 [^jackl_static] [^jackl_dynamic]，查询时在和框有重叠的块里取描述的最高相似度，模型都是现成的，没有训练。
 
-以上工作训练出来的模型都没有公开。评测方面，公开的数据有两份。一份是 Text+Trace Model 用的 Localized Narratives，但是由于他的方法设定过于奇怪，我们不打算在本文中采用。另一份是 Sub-region Search 的水下视频标注 [^kloda_data]，但没有附带图片，我们同样不采用。
+以上工作训练的模型都没有公开。可用于评测的公开数据有两份。一份是 Text+Trace Model 所用的 Localized Narratives，它的查询是对整张图的口述和鼠标轨迹，不是用户圈出的框和对应的描述，和本文的任务设定不同，因此不采用。另一份是 Sub-region Search 的水下视频标注 [^kloda_data]，没有附带图片，同样无法采用。
 
 ## Method: BBox-SigLIP
 
@@ -172,28 +172,36 @@ $z_{ij}$ 是第 $i$ 条查询和第 $j$ 张图的 logit，$s$ 是 [Problem Defin
 
 前两种对和普通的图文对比学习一样，教模型分辨图里有没有查询说的东西。第三种对是专门为位置设的：它和第一种对用的是同一张图、同一段描述，只有框不同，标签却相反，要同时满足两者，模型只能去读框。[Problem Definition](#problem-definition) 里部分重叠的情况在训练里不出现，原窗口总是包含 $b^\star$，挪开的窗口总是和它不相交；我们不直接监督部分重叠，只约束这两端，希望它的分数自然落在两者之间。
 
-## Evaluation
+## WhatWhereBench
 
-### Benchmark: WhatWhereBench
+WhatWhereBench 评测 [Problem Definition](#problem-definition) 里的找图任务：给定一个图库和一道题，模型给图库里的每张图打分，评测看排在最前面的 10 张图是否符合。它的设计围绕三点要求。其一，位置必须起作用，只看内容、不看框的模型不能得高分。其二，符合程度要分等级，因为图库里符合一道题的图往往不止一张，也有图只符合一部分。其三，等级要标到整个图库，这样的规模只能由模型来标，标注是否可信还要经过人的检验。
 
-我们为这个任务建了一个评测集 WhatWhereBench。它考的就是 [Problem Definition](#problem-definition) 里的找图：给定一个图库和一道题，模型给图库里的每张图打一个分，我们看排在最前面的 10 张对不对。
+### Galleries and Questions
 
 图库有六个，来自三个来源，每个来源各有一个验证集和一个测试集，两者不共享图片；验证集留作调参用，本文的分数都在测试集上算。Flickr30k [^young_flickr30k] 和按 Karpathy 划分 [^karpathy_splits] 的 COCO [^lin_coco] 是公开数据，便于别人复现；第三个是从内部数据里随机抽的混合图库，用来反映我们自己数据的分布。每个图库出 300 道题，共 1,800 道。一道题由一到三条「描述 + 框」组成，多条的题要求一张图同时满足每一条。描述越短，图库里对得上的图越多，题就越难，所以题目的描述有长有短，从一个词到完整的一句。各图库的规模和题目的构成见 [Appendix E](#e-benchmark-details)。
 
-为了让不看框的模型拿不到高分，每张出题的图都另造 3 张变换图，和原图一起放进图库，变换从裁剪、拉伸、加边、左右镜像和拼图里取。题目的框定在这 4 张中的一张上，这张是答案图；其余 3 张里至少有 2 张，题目说的东西被变换挪出了框（图 7 中标出的两张）。这些干扰图和答案图几乎是同一张图，只是东西不在框里，只看内容、不看框的模型分不开它们。
+### Distractors
+
+为了让位置起作用，每张出题的图都另造 3 张变换图，和原图一起放进图库，变换从裁剪、拉伸、加边、左右镜像和拼图里取。题目的框定在这 4 张中的一张上，这张是答案图；其余 3 张里至少有 2 张，题目说的东西被变换挪出了框（图 7 中标出的两张）。这些干扰图和答案图几乎是同一张图，只是东西不在框里，只看内容、不看框的模型分不开它们。
 
 {{< media
 src="assets/benchmark-question.svg"
 caption="Figure 7: One question and the grades of 10 gallery images (schematic)."
 >}}
 
-图库里符合一道题的图往往不止答案图一张，也有图只符合一部分（图 7）。所以我们不只认答案图，而是给每道题和图库里的每一张图都标一个等级：不符合、沾边、大部分符合、完全符合，记作 0 到 3。这样的标注量人工做不完，等级由开源模型 Qwen3.5-9B 给：把框画在图上，让它逐条描述判断；多条的题从严合成，每一条都完全符合才算完全符合。人只标一小批样本，用来校准。
+### Graded Relevance and Metric
+
+为了区分符合的程度，我们不只认答案图，而是给每道题和图库里的每一张图都标一个等级（图 7）：不符合、沾边、大部分符合、完全符合，记作 0 到 3。这样的标注量人工做不完，等级由开源模型 Qwen3.5-9B 给：把框画在图上，让它逐条描述判断；多条的题从严合成，每一条都完全符合才算完全符合。人只标一小批样本，用来校准。
 
 指标用 nDCG@10 [^jarvelin_ndcg]，等级 $g$ 的增益取 $2^g - 1$；先算每道题，再对所有题取平均。位置已经算在指标里：东西在图里但不在框里的图，大多只能拿到 0 或 1 级。模型参评时，图库里每张图只编码一次，不带框；一道题的每一条是一个查询，一张图的得分是各条相似度的平均。
 
+### Human Validation
+
 等级是模型标的，所以我们另外用人工盲测检查这套评测可不可信。三个人在 Flickr30k 验证集上做左右对比：每组并排给出两个模型对同一道题的前 10 名，左右随机摆放，由人判断哪一边更好。在两个模型的评测分数相差 0.05 以上的组里，一个人和评测选同一边的比例是 85–86%，两个人选同一边的比例是 83–84%，也就是说，评测和人的一致程度不低于人和人之间。组数和判定的细节见 [Appendix E](#e-benchmark-details)。
 
-### Results
+## Experiments
+
+### Results on WhatWhereBench
 
 我们把 BBox-SigLIP 和两个不用训练的做法放在一起比，三者的底座都是 SigLIP2 base。第一个是原版 SigLIP2，它只读描述、不看框，代表普通图文检索在这个任务上的水平。第二个是 Sub-region Search 的 3×3 格子 [^jackl_static]：[Related Work](#related-work) 里只有它用的是现成模型，可以直接复现。我们按论文的做法实现，每张图切成 9 个重叠的格子，各用原版 SigLIP2 提一个向量，查询时在和框有重叠的格子里取描述的最高相似度。
 
@@ -210,7 +218,7 @@ src="assets/query-examples.svg"
 caption="Figure 8: Rankings and scores of the two models before and after the box changes, with three easily confused images for each description. The results of BBox-SigLIP follow the box; those of SigLIP2 do not."
 >}}
 
-### SPEC Absolute Position Benchmark
+### Results on SPEC
 
 为了在第三方的公开基准上检验位置能力，我们采用 SPEC [^peng_spec] 的绝对位置子集。该子集的图是合成的，每张图只有一个物体，位于 3×3 九个位置之一；共 500 组，每组包含同一物体分别位于九个位置的 9 张图，以及 9 句各描述一个位置的句子。测试为九选一，随机水平是 11.1%，分两个方向：图找文从 9 句中选出与图相符的一句，文找图从 9 张图中选出与句子相符的一张。
 
@@ -376,8 +384,6 @@ caption="Figure 9: Score of BBox-SigLIP over training steps (nDCG@10 averaged ov
 
 [^karpukhin_dpr]: **Karpukhin, Vladimir, et al.** *Dense Passage Retrieval for Open-Domain Question Answering*. 2020. *EMNLP*, https://aclanthology.org/2020.emnlp-main.550/.
 
-[^kilickaya_cal]: **Kilickaya, Mert, and Arnold W. M. Smeulders.** *Structured Visual Search via Composition-aware Learning*. 2021. *WACV*, https://openaccess.thecvf.com/content/WACV2021/html/Kilickaya_Structured_Visual_Search_via_Composition-Aware_Learning_WACV_2021_paper.html.
-
 [^kloda_data]: **Kloda, Vojtěch, Jakub Lokoč, and Bastian Jäckl.** *User Study Results on Localized Sub-Region Search in Homogeneous Marine Collections*. 2026. *Zenodo*, https://zenodo.org/records/21258545.
 
 [^kloda_subregion]: **Kloda, Vojtěch, et al.** *A User Study on Localized Sub-Region Search in Homogeneous Marine Collections*. 2026. *Information Systems*, https://doi.org/10.1016/j.is.2026.102774.
@@ -398,9 +404,13 @@ caption="Figure 9: Score of BBox-SigLIP over training steps (nDCG@10 averaged ov
 
 [^petapixel_shutterstock]: **PetaPixel.** *Shutterstock's Composition Aware AI Photo Search Uses Deep Learning*. 2017, https://petapixel.com/2017/10/13/shutterstocks-composition-aware-ai-photo-search-uses-deep-learning/.
 
+[^ponttuset_localized]: **Pont-Tuset, Jordi, et al.** *Connecting Vision and Language with Localized Narratives*. 2020. *ECCV*, https://doi.org/10.1007/978-3-030-58558-7_38.
+
 [^radford_clip]: **Radford, Alec, et al.** *Learning Transferable Visual Models From Natural Language Supervision*. 2021. *ICML*, https://proceedings.mlr.press/v139/radford21a.html.
 
 [^ranzinger_patent]: **Ranzinger, Mike, and Heath Hohwald.** *Composition Aware Image Querying*. 2019. *US Patent 10,503,775 B1*, https://patents.google.com/patent/US10503775B1/en.
+
+[^sangkloy_taskformer]: **Sangkloy, Patsorn, et al.** *A Sketch is Worth a Thousand Words: Image Retrieval with Text and Sketch*. 2022. *ECCV*, https://doi.org/10.1007/978-3-031-19839-7_15.
 
 [^sun_alphaclip]: **Sun, Zeyi, et al.** *Alpha-CLIP: A CLIP Model Focusing on Wherever You Want*. 2024. *CVPR*, https://openaccess.thecvf.com/content/CVPR2024/html/Sun_Alpha-CLIP_A_CLIP_Model_Focusing_on_Wherever_You_Want_CVPR_2024_paper.html.
 
