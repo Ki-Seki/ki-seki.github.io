@@ -1,5 +1,5 @@
 ---
-date: '2026-12-28T15:51:34+08:00'
+date: '2026-12-28T17:19:52+08:00'
 title: 'BBox-SigLIP: What-and-Where Image Retrieval with One Vector per Image'
 author:
   - Elliot Shichao Song
