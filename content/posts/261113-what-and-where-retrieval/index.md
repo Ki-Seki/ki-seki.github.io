@@ -18,11 +18,6 @@ tags:
 math: true
 ---
 
-<!-- TODO：
-奥卡姆剃刀进行删减
-数字都太固定，看起来像工程
-参考文献校准 -->
-
 - **代码：** <https://github.com/Ki-Seki/bbox-siglip>
 - **模型、数据和训练曲线：** [Hugging Face collection](https://huggingface.co/collections/Ki-Seki/bbox-siglip)
 
