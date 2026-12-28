@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#E7EBE5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101A16" media="(prefers-color-scheme: dark)">
+<meta name="description" content="Roll one to six dice in 3D: tap them, press Space or shake your phone.">
+<meta name="author" content="Elliot Shichao Song">
+<title>Dice</title>
+<link rel="canonical" href="https://ki-seki.github.io/features/dice/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Dice">
+<meta property="og:description" content="Roll one to six dice in 3D: tap them, press Space or shake your phone.">
+<meta property="og:url" content="https://ki-seki.github.io/features/dice/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' rx='6' fill='%23FBFAF4' stroke='%231C211E' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='5.5' fill='%23C5221F'/%3E%3C/svg%3E">
+<style>
+:root {
+  color-scheme: light dark;
+  --table: #E7EBE5; --ink: #18211C; --quiet: #5F6B64; --rule: rgba(24, 33, 28, .22);
+  --bone: #FBFAF4; --core: #D6D2C4; --pip: #1C211E; --red: #C5221F; --cast: rgba(24, 44, 34, .26);
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", serif;
+  --s: clamp(48px, min(15.5vw, 12vh), 104px); /* the edge of a die */
+}
+@media (prefers-color-scheme: dark) {
+  :root { --table: #101A16; --ink: #E6ECE7; --quiet: #8C9A92; --rule: rgba(230, 236, 231, .24); --bone: #F1EFE6; --core: #C9C5B6; --cast: rgba(0, 0, 0, .6); }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--table); -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; min-height: 100dvh; display: grid; align-content: center; justify-items: center;
+  padding: env(safe-area-inset-top) 24px calc(24px + env(safe-area-inset-bottom)); cursor: pointer;
+  background: var(--table); color: var(--ink); font: 400 16px/24px var(--serif); font-variant-numeric: lining-nums tabular-nums;
+}
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+[hidden] { display: none !important; }
+
+/* A click anywhere on the table rolls; the dice are the button a keyboard or a screen reader finds. */
+.stage { display: grid; place-items: center; padding: calc(var(--s) * 1.2) calc(var(--s) * .5) calc(var(--s) * .9); user-select: none; -webkit-user-select: none; }
+.stage:focus-visible { outline-offset: calc(var(--s) * -.25); }
+.dice {
+  --gap: calc(var(--s) * .95);
+  display: flex; flex-wrap: wrap; justify-content: center; gap: var(--gap);
+  width: calc(var(--cols) * var(--s) + (var(--cols) - 1) * var(--gap));
+}
+
+/* A die: seen from above (.tilt), thrown up and down (.lift), turned to its result (.cube). */
+.die { display: block; position: relative; width: var(--s); height: var(--s); perspective: calc(var(--s) * 10); }
+.tilt, .lift, .cube, .shadow, .face, .core { display: block; position: absolute; inset: 0; }
+.tilt, .lift, .cube { transform-style: preserve-3d; }
+.tilt { transform: rotateX(-58deg); }
+.cube { transition: transform var(--t, 0ms) cubic-bezier(.17, .67, .24, 1); }
+.shadow {
+  transform: translateY(calc(var(--s) * .5 + 1px)) rotateX(90deg) rotateZ(var(--yaw, 0deg));
+  transition: transform var(--t, 0ms) cubic-bezier(.17, .67, .24, 1);
+  background: var(--cast); border-radius: 16%; box-shadow: 0 0 calc(var(--s) * .16) calc(var(--s) * .05) var(--cast);
+}
+.face {
+  display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); padding: 15%;
+  background: var(--bone); border-radius: 16%; box-shadow: inset 0 0 calc(var(--s) * .09) rgba(70, 58, 30, .2);
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+}
+/* A plain cube just inside the faces fills the notches their rounded corners leave. */
+.core { background: var(--core); border-radius: 9%; }
+/* Each face is darkened by how far it has turned from the light (--k, set in script). */
+.face::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: #1B1608; opacity: var(--k, 0); transition: opacity var(--t, 0ms) linear; }
+.pip { place-self: center; width: 74%; aspect-ratio: 1; border-radius: 50%; background: var(--pip); box-shadow: inset 0 calc(var(--s) * .02) calc(var(--s) * .03) rgba(0, 0, 0, .55); }
+/* As on Chinese dice: the one is a single large red pip, and the four is red too. */
+.f1 .pip, .f4 .pip { background: var(--red); box-shadow: inset 0 calc(var(--s) * .02) calc(var(--s) * .03) rgba(70, 0, 0, .55); }
+.f1 .pip { width: 140%; }
+
+/* The result */
+.result { margin: 0; text-align: center; transition: opacity 160ms; cursor: default; }
+.result.pending { opacity: .22; }
+#sum { display: block; font-size: clamp(56px, 11vh, 92px); line-height: 1; letter-spacing: -.02em; }
+#parts { display: block; min-height: 24px; margin-top: 8px; color: var(--quiet); }
+
+/* How many dice */
+.count { display: flex; align-items: center; gap: 4px; margin-top: 28px; cursor: default; }
+.count button { width: 44px; height: 44px; font-size: 22px; line-height: 1; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--rule); transition: opacity 120ms; }
+.count button:disabled { opacity: .3; cursor: default; }
+#n { min-width: 5.5em; text-align: center; }
+
+.hint { margin: 16px 0 0; font-size: 14px; line-height: 22px; color: var(--quiet); text-align: center; cursor: default; }
+.hint button { display: block; margin: 0 auto; padding: 8px 12px; color: var(--ink); text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 4px; }
+</style>
+</head>
+<body>
+<button class="stage" id="stage" type="button"><span class="dice" id="dice"></span></button>
+<p class="result" id="result"><output id="sum"></output><span id="parts"></span></p>
+<div class="count">
+  <button id="less" type="button">−</button>
+  <span id="n"></span>
+  <button id="more" type="button">+</button>
+</div>
+<p class="hint"><span id="hint"></span><button id="shake" type="button" hidden></button></p>
+
+<script>
+const $ = id => document.getElementById(id);
+const el = (cls, parent) => parent.appendChild(Object.assign(document.createElement('span'), { className: cls }));
+
+/* Language: ?lang=zh or ?lang=en, otherwise the browser's. */
+const zh = (new URLSearchParams(location.search).get('lang') || navigator.language || '').toLowerCase().startsWith('zh');
+const T = zh
+  ? { title: '骰子', roll: '掷骰子', less: '少一颗', more: '多一颗', n: n => n + ' 颗骰子', click: '点击骰子或按空格键掷骰', tap: '点按骰子掷骰', tapShake: '点按骰子，或摇一摇手机', shake: '开启摇一摇' }
+  : { title: 'Dice', roll: 'Roll the dice', less: 'One die fewer', more: 'One die more', n: n => n + (n > 1 ? ' dice' : ' die'), click: 'Click the dice or press Space to roll', tap: 'Tap the dice to roll', tapShake: 'Tap the dice or shake your phone to roll', shake: 'Turn on shake' };
+document.documentElement.lang = zh ? 'zh-CN' : 'en';
+document.title = T.title;
+$('stage').setAttribute('aria-label', T.roll);
+$('less').setAttribute('aria-label', T.less);
+$('more').setAttribute('aria-label', T.more);
+$('shake').textContent = T.shake;
+
+/* For each value: where its face sits on the cube, the way that face points, and the
+   [rotateX, rotateZ] that turns it to the top. Opposite faces add up to seven. */
+const FACES = {
+  1: ['', [0, 0, 1], [90, 0]],
+  2: ['rotateX(90deg)', [0, -1, 0], [0, 0]],
+  3: ['rotateY(90deg)', [1, 0, 0], [0, -90]],
+  4: ['rotateY(-90deg)', [-1, 0, 0], [0, 90]],
+  5: ['rotateX(-90deg)', [0, 1, 0], [180, 0]],
+  6: ['rotateY(180deg)', [0, 0, -1], [-90, 0]],
+};
+const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] }; // cells of a 3 × 3 grid
+const LIGHT = [-.35, -.85, .4]; // from above, a little to the left and toward the viewer
+const MIN = 1, MAX = 6, KEY = 'dice.count';
+const dice = [];
+let until = 0, timer;
+
+/* An unbiased 1 to 6: bytes of 252 and above are thrown away, since 252 = 6 × 42. */
+function d6() {
+  const b = new Uint8Array(1);
+  do crypto.getRandomValues(b); while (b[0] >= 252);
+  return b[0] % 6 + 1;
+}
+
+function addDie() {
+  const die = el('die', $('dice')), tilt = el('tilt', die), shadow = el('shadow', tilt), lift = el('lift', tilt), cube = el('cube', lift);
+  const faces = Object.entries(FACES).map(([v, [place, normal]]) => {
+    const face = el('face f' + v, cube);
+    face.style.transform = place + ' translateZ(calc(var(--s) / 2))';
+    el('core', cube).style.transform = place + ' translateZ(calc(var(--s) * .445))';
+    for (const i of PIPS[v]) el('pip', face).style.gridArea = `${(i / 3 | 0) + 1} / ${i % 3 + 1}`;
+    return { face, normal };
+  });
+  const d = { die, shadow, lift, cube, faces, x: 0, y: Math.random() * 360, z: 0, v: 2 };
+  dice.push(d);
+  pose(d);
+  return d;
+}
+
+/* Turn the cube to its x, y, z, and shade each face by where it will then point. */
+function pose(d) {
+  d.cube.style.transform = `rotateY(${d.y}deg) rotateX(${d.x}deg) rotateZ(${d.z}deg)`;
+  d.die.style.setProperty('--yaw', -d.y + 'deg');
+  const m = new DOMMatrix(d.cube.style.transform);
+  for (const { face, normal: [x, y, z] } of d.faces) {
+    const n = m.transformPoint({ x, y, z, w: 0 });
+    face.style.setProperty('--k', (.36 * (1 - Math.max(0, n.x * LIGHT[0] + n.y * LIGHT[1] + n.z * LIGHT[2]))).toFixed(3));
+  }
+}
+
+/* The next angle past `from` that equals `to`, after one or two more full turns. */
+const ahead = (from, to) => to + 360 * (Math.ceil((from - to) / 360) + 1 + (Math.random() * 2 | 0));
+
+function roll(set = dice) {
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let longest = 0;
+  for (const d of set) {
+    const t = still ? 0 : 900 + Math.random() * 500, s = d.die.offsetWidth; // reading the width also lets a new die start from its first pose
+    d.v = d6();
+    d.x = ahead(d.x, FACES[d.v][2][0]);
+    d.z = ahead(d.z, FACES[d.v][2][1]);
+    d.y += 200 + Math.random() * 360; // the top stays on top whatever the turn about the vertical
+    d.die.style.setProperty('--t', t + 'ms');
+    pose(d);
+    if (t) {
+      const up = [0, -1.25, 0, -.14, 0].map(h => `translateY(${h * s}px)`), offset = [0, .36, .72, .86, 1];
+      d.lift.animate({ transform: up, offset, easing: ['ease-out', 'ease-in', 'ease-out', 'ease-in'] }, t);
+      d.shadow.animate({ opacity: [1, .35, 1, .9, 1], offset }, t);
+    }
+    longest = Math.max(longest, t);
+  }
+  until = Math.max(until, performance.now() + longest);
+  $('result').classList.add('pending');
+  clearTimeout(timer);
+  timer = setTimeout(show, until - performance.now());
+}
+
+function show() {
+  const vs = dice.map(d => d.v);
+  $('sum').textContent = vs.reduce((a, b) => a + b, 0);
+  $('parts').textContent = vs.length > 1 ? vs.join(' + ') : '';
+  $('result').classList.remove('pending');
+}
+
+const resting = () => performance.now() >= until;
+
+/* A die added is thrown on its own; the others stay as they lie. */
+function setCount(n) {
+  n = Math.min(MAX, Math.max(MIN, n));
+  const fresh = [];
+  while (dice.length < n) fresh.push(addDie());
+  while (dice.length > n) dice.pop().die.remove();
+  $('dice').style.setProperty('--cols', n <= 3 ? n : n === 4 ? 2 : 3);
+  $('n').textContent = T.n(n);
+  $('less').disabled = n === MIN;
+  $('more').disabled = n === MAX;
+  try { localStorage.setItem(KEY, n); } catch {}
+  if (fresh.length) roll(fresh); else if (resting()) show();
+}
+
+addEventListener('click', e => { if (!e.target.closest('.result, .count, .hint') && resting()) roll(); });
+$('less').addEventListener('click', () => setCount(dice.length - 1));
+$('more').addEventListener('click', () => setCount(dice.length + 1));
+addEventListener('keydown', e => {
+  if (e.key !== ' ' || e.target.closest('button')) return; // a focused button already takes Space
+  e.preventDefault();
+  if (resting()) roll();
+});
+
+/* On a phone, shaking it rolls too. iOS asks for permission first, and only from a tap. */
+const touch = matchMedia('(pointer: coarse)').matches;
+$('hint').textContent = touch ? T.tap : T.click;
+function listenForShake() {
+  $('hint').textContent = T.tapShake;
+  addEventListener('devicemotion', e => {
+    const a = e.acceleration, g = e.accelerationIncludingGravity;
+    const force = a && a.x != null ? Math.hypot(a.x, a.y, a.z) : g && g.x != null ? Math.abs(Math.hypot(g.x, g.y, g.z) - 9.81) : 0;
+    if (force > 14 && resting()) roll();
+  });
+}
+if (touch && typeof DeviceMotionEvent !== 'undefined') {
+  if (!DeviceMotionEvent.requestPermission) listenForShake();
+  else {
+    $('shake').hidden = false;
+    $('shake').addEventListener('click', async () => {
+      try { if (await DeviceMotionEvent.requestPermission() !== 'granted') return; } catch { return; }
+      $('shake').hidden = true;
+      listenForShake();
+    });
+  }
+}
+
+let saved = 2;
+try { saved = +localStorage.getItem(KEY) || 2; } catch {}
+setCount(saved);
+</script>
+</body>
+</html>

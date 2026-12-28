@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GlyphPeel: results on the eight full test sets, as a table and as accuracy against word miss rate and time</title>
+<style>
+:root{--theme:#fff;--entry:#fff;--primary:#1e1e1e;--secondary:#687480;--tertiary:#d4dbe2;--content:#1f2933;--border:#e5eaef;color-scheme:light}
+:root[data-theme="dark"]{--theme:#1d1e20;--entry:#282a2e;--primary:#e0e2e5;--secondary:#9aa3ad;--tertiary:#454950;--content:#cfd4da;--border:#35383e;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--theme);color:var(--content);font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, 'PingFang SC', sans-serif;font-size:15px;line-height:1.5}
+html.embedded,html.embedded body{background:transparent}
+main{margin:0;padding:12px 14px 10px}
+html.embedded main{padding:4px 0 6px}
+.gp{--ink:#1e3244;--ink2:#5b6b7a;--grid:#e9edf1;--frame:#b9c3cd;--surf:var(--theme);
+  --ours:#149e68;--ours-ink:#1a5e42;--hisam:#2f6fb0;--open:#929aa3;--closed:#b83f8a;--multi:#e08a1c;
+  --dom:rgba(96,112,128,.075);--box:#f4faf7;--box-line:#b9d9c8;--rule:#d5dfe8;--shade:rgba(30,50,68,.16);position:relative}
+:root[data-theme="dark"] .gp{--ink:#dde3ea;--ink2:#9aa6b2;--grid:#2e3136;--frame:#50565e;
+  --ours:#2aa574;--ours-ink:#7fd9b0;--hisam:#5898de;--open:#666e79;--closed:#dc6aae;--multi:#cf8630;
+  --dom:rgba(170,184,198,.075);--box:#1e2c28;--box-line:#2f6a50;--rule:#3a3f46;--shade:rgba(0,0,0,.5)}
+.gp-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 10px}
+.gp-tabs{display:inline-flex;flex-wrap:wrap;background:var(--border);padding:3px;border-radius:9px;gap:2px}
+.gp-tab{border:0;background:transparent;color:var(--secondary);font:inherit;font-size:13px;font-weight:500;padding:5px 13px;border-radius:7px;cursor:pointer;transition:background .15s,color .15s}
+.gp-tab:hover{color:var(--primary)}
+.gp-tab[aria-selected="true"]{background:var(--entry);color:var(--primary);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.10)}
+.gp-tab:focus-visible,.gp-exp:focus-visible{outline:2px solid var(--ours);outline-offset:1px}
+.gp-tab .s{display:none}
+/* opens a larger copy of the figure */
+.gp-exp{display:inline-flex;align-items:center;gap:6px;margin-left:auto;border:1px solid var(--tertiary);background:transparent;color:var(--secondary);font:inherit;font-size:13px;font-weight:500;padding:4px 11px 4px 9px;border-radius:8px;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+.gp-exp:hover{color:var(--primary);border-color:var(--secondary);background:var(--entry)}
+.gp-exp[hidden]{display:none}
+.gp-exp svg{display:block;flex:none}
+
+/* ---- the three views share one area. Whatever is wider than the frame scrolls sideways in it (the table always in a
+   720 px column, the charts only on a phone), and the edges tell that there is more ---- */
+.gp-plot{position:relative}
+.gp-sc{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;padding-bottom:5px}
+.gp-sc[hidden]{display:none}
+.gp-sc:focus-visible{outline:2px solid var(--ours);outline-offset:2px}
+.gp-sc::-webkit-scrollbar{height:8px;width:8px}
+.gp-sc::-webkit-scrollbar-thumb{background:var(--tertiary);border-radius:4px}
+.gp-sc::-webkit-scrollbar-thumb:hover{background:var(--secondary)}
+@supports not selector(::-webkit-scrollbar){.gp-sc{scrollbar-width:thin;scrollbar-color:var(--tertiary) transparent}}
+.gp-sc>svg{display:block;width:100%;min-width:620px;height:auto;margin:0 auto;user-select:none;-webkit-user-select:none}
+.gp-plot::before,.gp-plot::after{content:"";position:absolute;top:var(--ft,0px);bottom:var(--fb,13px);z-index:3;width:30px;pointer-events:none;opacity:0;transition:opacity .15s}
+.gp-plot::after{right:var(--fr,0px);background:linear-gradient(to right,transparent,var(--surf))}
+.gp-plot::before{left:var(--fl,0px);background:linear-gradient(to left,transparent,var(--surf))}
+.gp-plot.is-table::before{left:calc(var(--fl,0px) + var(--nw,194px));width:11px;background:linear-gradient(to right,var(--shade),transparent)}   /* a shadow beside the name column once the numbers have moved under it */
+.gp-plot.more-right::after,.gp-plot.more-left::before{opacity:1}
+.gp-plot.is-table.more-right::after{opacity:0}      /* the table ends on a column edge, so nothing is faded there: the bar under it says there is more */
+
+/* ---- table view: a real table at a readable size; the name column stays in place ---- */
+.gt{--rh:27px;border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;min-width:978px;color:var(--ink);font-size:13px;line-height:1.25;font-variant-numeric:tabular-nums}
+.gt col.c-n{width:194px}.gt col.c-v{width:64px}.gt col.c-g{width:14px}.gt col.c-e{width:2px}      /* the twelve number columns are all one width; with these widths a 720 px frame ends exactly after the fourth set at its start (194 + 4 x 64 + 14 + 4 x 64 = 720), and shows exactly the eight sets when scrolled to its end */
+.gt th,.gt td{padding:1.5px;font-weight:400;text-align:center;white-space:nowrap}
+.gt .gap,.gt .end{padding-left:0;padding-right:0}
+.gt .cn,.gt .nm,.gt .ga{position:sticky;left:0;z-index:2;background:var(--surf)}
+/* column heads: two blocks (the 8-set means, then fgIoU on each set), each with a rule under its name */
+.gt thead th{vertical-align:top;padding-bottom:4px}
+.gt .hg{padding-bottom:3px;text-align:left}
+.gt .hg span{display:block;margin:0 2px;padding:0 0 3px 5px;border-bottom:1px solid var(--frame);font-size:12px;font-weight:700}
+.gt .hg em{position:sticky;left:calc(var(--nw,194px) + 8px);display:inline-block;font-style:normal}      /* a block's name stays in view while its columns scroll */
+.gt .hg small{font-size:11px;font-weight:400;color:var(--ink2)}
+.gt .hc b{display:flex;justify-content:center;font-size:11px;font-weight:600;line-height:1.3}
+.gt .hc small{display:block;margin-top:2px;font-size:10.5px;line-height:1.2;color:var(--ink2)}
+/* cells */
+.gt .c{display:block;height:var(--rh);line-height:var(--rh);border-radius:5px;font-weight:500;transition:opacity .12s}
+.gt .c.mean{font-weight:700}                                                                           /* the first number column, the 8-set mean fgIoU, is bold in every row */
+.gt .c.top{box-shadow:inset 0 0 0 1.7px currentColor}                                                  /* best of its column: in a solid ring */
+.gt .c.second{border:1.4px dashed currentColor;line-height:calc(var(--rh) - 2.8px)}                    /* second best: in a dashed ring */
+.gt .nm{padding-left:22px;padding-right:2px;text-align:left;font-size:12.5px;font-weight:500;overflow:hidden;text-overflow:ellipsis}
+.gt .nm span{transition:opacity .12s}
+@media (hover:hover){.gt:has(tr.r:hover) tr.r:not(:hover) .c,.gt:has(tr.r:hover) tr.r:not(:hover) .nm span{opacity:.42}}
+/* the groups: a name with the group's mark from the charts, and a rule across the numbers */
+.gt .ga,.gt .gb{padding-top:7px;padding-bottom:2px;vertical-align:middle}
+.gt tbody:first-of-type .ga,.gt tbody:first-of-type .gb{padding-top:0}
+.gt .ga{padding-left:8px;padding-right:8px;text-align:left;font-size:11.5px;font-weight:600;color:var(--ink2);overflow:hidden;text-overflow:ellipsis}
+.gt .ga span{display:inline-flex;align-items:center}
+.gt .gb{padding-left:1.5px;padding-right:17.5px}
+.gt .gb i{display:block;border-top:1.2px solid var(--rule)}
+.gt .mk{flex:none;width:8px;height:8px;margin-right:6px;border-radius:50%}
+.gt .mk.closed{background:var(--closed)}.gt .mk.open{background:var(--open)}.gt .mk.hisam{background:var(--hisam)}.gt .mk.ours{background:var(--ours)}
+.gt .mk.multi{background:var(--multi);border-radius:1.5px;transform:rotate(45deg) scale(.9)}
+/* our two rows, with their group name, sit in a box */
+.gt .before-ours>tr:last-child>*{padding-bottom:9px}
+.gt .tb-ours>tr>*{background:var(--box)}
+.gt .tb-ours .ga,.gt .tb-ours .gb{padding-top:6px;padding-bottom:1px}
+.gt .tb-ours .ga{color:var(--ours-ink)}
+.gt .tb-ours .gb i{display:none}
+.gt .tb-ours .nm{font-weight:700;color:var(--ours-ink)}
+.gt .tb-ours>tr:first-child>*{border-top:1.2px solid var(--box-line)}
+.gt .tb-ours>tr:last-child>*{border-bottom:1.2px solid var(--box-line);padding-bottom:6px}
+.gt .tb-ours>tr>:first-child{border-left:1.2px solid var(--box-line)}
+.gt .tb-ours>tr>:last-child{border-right:1.2px solid var(--box-line)}
+.gt .tb-ours>tr:first-child>:first-child{border-top-left-radius:8px}
+.gt .tb-ours>tr:first-child>:last-child{border-top-right-radius:8px}
+.gt .tb-ours>tr:last-child>:first-child{border-bottom-left-radius:8px}
+.gt .tb-ours>tr:last-child>:last-child{border-bottom-right-radius:8px}
+/* the larger copy on a low screen: the group names move closer to the rows */
+.gt.tight .ga,.gt.tight .gb{padding-top:3px;padding-bottom:1px}
+.gt.tight .before-ours>tr:last-child>*{padding-bottom:5px}
+/* a wide frame (the larger copy, or the page on its own): larger type and cells */
+@media (min-width:1040px){
+  .gt{--rh:30px;font-size:15px;min-width:1006px}.gt col.c-n{width:212px}.gt col.c-g{width:18px}.gt col.c-e{width:8px}
+  .gt th,.gt td{padding:2px}.gt .c{border-radius:6px}
+  .gt .hg span{font-size:13.5px;padding-left:6px}.gt .hg small{font-size:12.5px}.gt .hc b{font-size:13px}.gt .hc small{font-size:11.5px}
+  .gt thead th{padding-bottom:7px}
+  .gt .nm{font-size:14.5px;padding-left:26px;padding-right:12px}
+  .gt .ga{font-size:13px;padding-left:10px}.gt .gb{padding-left:2px;padding-right:10px}.gt .mk{width:9px;height:9px;margin-right:7px}}
+
+/* ---- scatter views ---- */
+.g-grid{stroke:var(--grid);stroke-width:1}
+.g-frame{fill:none;stroke:var(--frame);stroke-width:1.2}
+.g-tick{font-size:12px;fill:var(--ink2);font-variant-numeric:tabular-nums}
+.g-axis{font-size:13px;font-weight:600;fill:var(--ink)}
+.g-dom{fill:var(--dom)}
+.g-front{fill:none;stroke:var(--ours);stroke-width:2;stroke-dasharray:6 4;stroke-linejoin:round}
+.g-better{font-size:12px;font-style:italic;fill:var(--ink2)}
+.g-better-line{stroke:var(--ink2);stroke-width:1.4;stroke-linecap:round}
+.g-better-head{fill:var(--ink2)}
+.g-lab{font-size:12.4px;fill:var(--ink2);pointer-events:none;paint-order:stroke;stroke:var(--surf);stroke-width:3px;stroke-linejoin:round}
+.g-lab.ours{font-size:13.4px;font-weight:700;fill:var(--ours-ink)}
+.g-halo{fill:var(--ours);opacity:.17}
+.g-pt .m{transition:stroke-width .12s}
+.g-pt.on .m{stroke:var(--ink);stroke-width:2.6}
+.g-leg-t{font-size:12.4px;fill:var(--ink)}
+.gp-tip{position:absolute;z-index:5;pointer-events:none;width:252px;padding:10px 12px 9px;border-radius:8px;
+  background:var(--entry);color:var(--primary);border:1px solid var(--border);box-shadow:0 8px 22px rgba(0,0,0,.14);font-size:12px;line-height:1.55}
+.gp-tip b{font-weight:650}
+.gp-tip .n{display:block;font-size:13px;font-weight:700;margin-bottom:1px}
+.gp-tip .sub{display:block;font-size:11px;line-height:1.4;color:var(--secondary)}
+.gp-tip .row2{display:flex;justify-content:space-between;gap:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.gp-tip .k{color:var(--secondary)}
+.gp-tip .ci{color:var(--secondary)}
+.gp-tip .cap{display:block;margin-top:6px;padding-top:6px;border-top:1px solid var(--border);font-size:11px;color:var(--secondary)}
+.gp-tip .sets{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:0 8px;font-variant-numeric:tabular-nums;font-size:11.5px}
+.gp-tip .sets span:nth-child(even){text-align:right;padding-right:6px}
+.gp-tip .sets span:nth-child(4n){padding-right:0}
+
+/* narrow screens: short tab names, the button keeps only its icon, a slimmer name column */
+@media (max-width:520px){.gp-tab{font-size:12px;padding:5px 10px}.gp-tab .l{display:none}.gp-tab .s{display:inline}
+  .gp-exp{padding:8px 9px}.gp-exp span{display:none}
+  .gt{min-width:956px}.gt col.c-n{width:158px}.gt .nm{font-size:11.5px;padding-left:20px;padding-right:6px}
+  .gt .ga{font-size:11px;padding-left:6px;padding-right:4px}}
+
+/* ---- the larger copy (opened by the button): fills the frame it is given instead of setting the frame's height ---- */
+html.expanded,html.expanded body{height:100%}
+html.expanded body{overflow:hidden}
+html.expanded main{height:100%;padding:14px 16px 12px;display:flex;flex-direction:column}
+html.expanded .gp{flex:1;min-height:0;display:flex;flex-direction:column}
+html.expanded .gp-plot{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+html.expanded .gp-sc{max-width:100%;max-height:100%;overflow-y:auto}      /* a frame too low for the least size (a phone held sideways) scrolls */
+html.expanded .gp-sc>svg{width:auto}
+html.expanded .gp-tw{flex:1;min-width:0}
+@media (max-width:520px){html.expanded main{padding:10px 8px 8px}}
+</style>
+</head>
+<body>
+<main>
+<div class="gp" id="gp">
+  <div class="gp-bar">
+    <div class="gp-tabs" role="tablist" aria-label="Choose a view of the results">
+      <button type="button" class="gp-tab" role="tab" data-view="table" aria-selected="true" aria-label="Scores by test set"><span class="l">Scores by test set</span><span class="s">By test set</span></button>
+      <button type="button" class="gp-tab" role="tab" data-view="miss" aria-selected="false" aria-label="fgIoU vs. word miss rate"><span class="l">fgIoU vs. word miss rate</span><span class="s">vs. miss rate</span></button>
+      <button type="button" class="gp-tab" role="tab" data-view="time" aria-selected="false" aria-label="fgIoU vs. time"><span class="l">fgIoU vs. time</span><span class="s">vs. time</span></button>
+    </div>
+    <button type="button" class="gp-exp" id="exp" aria-label="Open the figure in a larger view" title="Open the figure in a larger view" hidden>
+      <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M9.6 2.5h3.9v3.9M13.5 2.5 9.2 6.8M6.4 13.5H2.5V9.6M2.5 13.5l4.3-4.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Expand</span>
+    </button>
+  </div>
+  <div class="gp-plot" id="plot">
+    <div class="gp-sc" id="cw"><svg id="svg" role="img"></svg></div>
+    <div class="gp-sc gp-tw" id="tw" role="region" tabindex="0" aria-label="Table of the scores; it scrolls sideways when it is wider than the frame" hidden></div>
+    <div class="gp-tip" id="tip" hidden></div>
+  </div>
+</div>
+</main>
+<script>
+(() => {
+'use strict';
+// Written by build_fig6_merged.py from full_test_tables.md; do not edit the numbers here.
+const SETS = [["HierText", "1,634"], ["WAS-R", "3,000"], ["TextLogo3K", "300"], ["FST", "233"], ["COCO-TS", "100"], ["MLT-S", "100"], ["Crello", "300"], ["MLD-TS", "230"]];
+const DATA = [
+  {"n": "Nano Banana 3", "fam": "closed", "group": "Closed-source generative model (2K, black-and-white mask prompt, about $0.066 per image)", "sets": [67.2, 84.9, 85.5, 74.5, 55.2, 80.4, 91.4, 81.2], "fg": 77.6, "ci": [75.6, 79.6], "f": 85.0, "miss": 6.2, "sec": 22.1, "time": "22.1"},
+  {"n": "GPT-Image 2.6 Sunburst", "fam": "closed", "group": "Closed-source generative model (quality high, black-and-white mask prompt, about $0.052 per image)", "sets": [48.8, 77.0, 58.4, 68.1, 42.5, 76.0, 75.9, 64.8], "fg": 63.9, "ci": [62.1, 65.9], "f": 72.5, "miss": 9.5, "sec": 22.2, "time": "22.2"},
+  {"n": "Hi-SAM-H (HierText)", "fam": "hisam", "group": "Hi-SAM", "sets": [79.4, 77.5, 49.5, 72.1, 63.0, 81.4, 89.1, 71.3], "fg": 72.9, "ci": [70.9, 75.0], "f": 82.5, "miss": 10.4, "sec": 0.17, "time": "0.17"},
+  {"n": "UPOCR", "fam": "open", "group": "Open-source: text specialist", "sets": [76.3, 80.0, 66.2, 66.8, 50.3, 76.5, 86.5, 73.0], "fg": 72.0, "ci": [69.6, 74.2], "f": 82.8, "miss": 13.3, "sec": 0.46, "time": "0.46"},
+  {"n": "ConTextV", "fam": "open", "group": "Open-source: text specialist", "sets": [78.0, 83.4, 46.1, 72.3, 47.8, 78.3, 89.6, 72.9], "fg": 71.0, "ci": [68.8, 73.4], "f": 78.5, "miss": 15.1, "sec": 2.34, "time": "2.34"},
+  {"n": "Hi-SAM-H (TextSeg)", "fam": "hisam", "group": "Hi-SAM", "sets": [52.1, 84.6, 80.7, 71.1, 54.0, 79.0, 81.3, 62.6], "fg": 70.7, "ci": [68.6, 72.7], "f": 79.6, "miss": 36.2, "sec": 0.17, "time": "0.17"},
+  {"n": "Hi-SAM-H (Total-Text)", "fam": "hisam", "group": "Hi-SAM", "sets": [62.7, 81.1, 52.9, 70.2, 57.3, 76.2, 83.8, 49.6], "fg": 66.7, "ci": [64.8, 68.7], "f": 75.2, "miss": 31.5, "sec": 0.17, "time": "0.17"},
+  {"n": "ST-SAM-B (TextSeg)", "fam": "open", "group": "Open-source: text specialist", "sets": [48.4, 82.3, 58.6, 68.6, 50.7, 78.6, 79.8, 59.6], "fg": 65.8, "ci": [63.8, 67.8], "f": 74.1, "miss": 37.8, "sec": 0.09, "time": "0.09"},
+  {"n": "Hi-SAM-L sliding", "fam": "hisam", "group": "Hi-SAM", "sets": [89.0, 70.0, 47.2, 56.4, 62.1, 44.5, 87.0, 64.6], "fg": 65.1, "ci": [62.6, 67.6], "f": 81.8, "miss": 9.1, "sec": 1.12, "time": "1.12"},
+  {"n": "SAM 3", "fam": "open", "group": "Open-source: generalist (open-vocabulary segmentation)", "sets": [19.8, 56.0, 55.1, 49.1, 27.3, 55.9, 52.0, 40.2], "fg": 44.4, "ci": [42.6, 46.3], "f": 58.6, "miss": 39.0, "sec": 0.32, "time": "0.32"},
+  {"n": "WeVisOne-VL-4B", "fam": "open", "group": "Open-source: generalist (vision-language model)", "sets": [12.9, 66.4, 61.1, 47.3, 2.8, 55.3, 58.3, 36.5], "fg": 42.6, "ci": [40.4, 45.0], "f": 59.0, "miss": 49.8, "sec": 2.2, "time": "2.2"},
+  {"n": "GlyphPeel-Lite", "fam": "ours", "group": "Ours, the lightweight version with 35M parameters", "sets": [82.6, 80.4, 80.4, 71.5, 58.8, 83.1, 90.4, 83.9], "fg": 78.9, "ci": [77.1, 80.7], "f": 86.4, "miss": 6.4, "sec": 0.1, "time": "0.10"},
+  {"n": "GlyphPeel", "fam": "ours", "group": "Ours", "sets": [85.8, 85.5, 83.0, 74.7, 61.1, 83.4, 93.9, 88.5], "fg": 82.0, "ci": [80.3, 83.7], "f": 88.4, "miss": 5.0, "sec": 0.15, "time": "0.15"},
+  {"n": "Teacher pipeline", "fam": "multi", "group": "Pipeline of several models: it labels GlyphPeel's training images", "sets": [82.7, 85.3, 77.9, 72.8, 58.4, 83.2, 90.5, 83.5], "fg": 79.3, "ci": [77.5, 81.2], "f": 87.2, "miss": 9.1, "sec": 1.85, "time": "1.85"},
+  {"n": "Hi-SAM max ensemble", "fam": "multi", "group": "Ensemble: pixel-wise maximum of two Hi-SAM models", "sets": [80.9, 84.1, 81.2, 71.7, 61.4, 81.5, 83.7, 74.1], "fg": 77.3, "ci": [75.3, 79.2], "f": 86.5, "miss": 4.8, "sec": 1.29, "time": "1.29"}
+];
+
+// The groups, in the order of the table's blocks and of the charts' legend. Inside a group the systems go by mean fgIoU, lowest
+// first, so the table climbs toward our two models in its last rows.
+const GROUPS = [['open', 'Open-source'], ['hisam', 'Hi-SAM'], ['closed', 'Closed-source'], ['multi', 'Ensemble & pipeline'], ['ours', 'Ours']];
+const BLOCKS = GROUPS.map(([k, name]) => ({ k, name, rows: DATA.filter(d => d.fam === k).sort((a, b) => a.fg - b.fg) }));
+
+const NS = 'http://www.w3.org/2000/svg';
+const root = document.documentElement, main = document.querySelector('main');
+const svg = document.getElementById('svg'), tip = document.getElementById('tip'), plot = document.getElementById('plot');
+const cw = document.getElementById('cw'), tw = document.getElementById('tw'), expBtn = document.getElementById('exp');
+// The charts' canvas. In the post it is as tall as the table is in a 720 px column, so switching views keeps the height;
+// the larger copy takes the shape of its frame instead (see chartH).
+const W = 900, H_POST = 799, H_MIN = 600, H_MAX = 720, MIN_W = 620;      // MIN_W: the chart's least width on screen, as in the style sheet
+let H = H_POST;
+const VIEWS = ['table', 'miss', 'time'];
+const flags = location.hash.slice(1).split('&');          // #miss opens a view; #miss&expanded is the larger copy
+let view = flags.find(f => VIEWS.includes(f)) || 'table';
+const dark = () => root.dataset.theme === 'dark';
+
+function el(tag, attrs, text, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined && text !== null) e.textContent = text;
+  (parent || svg).appendChild(e);
+  return e;
+}
+
+/* ---------- view 1: the table. First the four 8-set means, then fgIoU on each of the eight sets ---------- */
+// Cell color = gap to the best value of the column over all systems, piecewise linear between three stops.
+const G = [206, 236, 220], GD = [28, 92, 66];
+const HEAT = {
+  light: { fg: [[0, G], [9, [247, 248, 250]], [40, [235, 173, 168]]], miss: [[0, G], [7, [249, 244, 234]], [35, [237, 179, 174]]],
+           time: [[0, G], [0.8, [249, 244, 234]], [2.4, [237, 179, 174]]], ink: ['#1a4e37', '#1e3244', '#8c2d27'] },
+  dark:  { fg: [[0, GD], [9, [46, 50, 56]], [40, [120, 52, 48]]], miss: [[0, GD], [7, [58, 54, 44]], [35, [120, 52, 48]]],
+           time: [[0, GD], [0.8, [58, 54, 44]], [2.4, [120, 52, 48]]], ink: ['#c9f2df', '#d8dde3', '#f8d4cf'] },
+};
+function heat(kind, gap) {
+  const pal = HEAT[dark() ? 'dark' : 'light'], stops = pal[kind], g = Math.max(0, gap);
+  let rgb = stops[2][1];
+  for (let i = 0; i < 2; i++) {
+    const [g0, c0] = stops[i], [g1, c1] = stops[i + 1];
+    if (g <= g1) { const t = (g - g0) / (g1 - g0); rgb = c0.map((a, j) => Math.round(a + (c1[j] - a) * t)); break; }
+  }
+  const m = stops[1][0], e = stops[2][0];
+  return { fill: `rgb(${rgb.join(',')})`, ink: g <= 0.28 * m ? pal.ink[0] : (g - m) / (e - m) >= 0.45 ? pal.ink[2] : pal.ink[1] };
+}
+const r1 = v => Math.round(v * 10) / 10;
+
+const MEANS = [
+  { kind: 'fg', val: d => d.fg, txt: v => v.toFixed(1), head: '<b>fgIoU ↑</b>', mean: true },
+  { kind: 'fg', val: d => d.f, txt: v => v.toFixed(1), head: '<b>F-score ↑</b>' },
+  { kind: 'miss', val: d => d.miss, txt: v => v.toFixed(1) + '%', head: '<b>Miss rate ↓</b><small>of words</small>' },
+  { kind: 'time', val: d => d.sec, txt: (v, d) => d.time + ' s', head: '<b>Time ↓</b><small>per image</small>' },
+];
+const BYSET = SETS.map(([name, n], k) => ({ kind: 'fg', val: d => d.sets[k], txt: v => v.toFixed(1), head: `<b>${name}</b><small>${n}</small>` }));
+// The best value of a column sits in a solid ring, the second best in a dashed ring. Both are taken over all systems, the multi-model ones
+// included (to rank the single models only, filter DATA here and in the frontier of renderScatter). Bold is not a rank: it marks the
+// first column, the mean fgIoU, which is the number the two charts plot.
+for (const c of MEANS.concat(BYSET)) {
+  const ranked = [...new Set(DATA.map(c.val))].sort((a, b) => c.kind === 'fg' ? b - a : a - b);
+  c.best = ranked[0]; c.second = ranked[1];
+}
+
+function renderTable() {
+  const cell = (c, d) => {
+    const v = c.val(d);
+    const gap = c.kind === 'time' ? Math.round(Math.log10(v / c.best) * 1000) / 1000 : c.kind === 'miss' ? r1(v - c.best) : r1(c.best - v);
+    const h = heat(c.kind, gap);
+    return `<td><span class="c${c.mean ? ' mean' : ''}${v === c.best ? ' top' : v === c.second ? ' second' : ''}" style="background:${h.fill};color:${h.ink}">${c.txt(v, d)}</span></td>`;
+  };
+  const row = d => `<tr class="r"><th scope="row" class="nm"><span>${d.n}</span></th>` + MEANS.map(c => cell(c, d)).join('') +
+    '<td class="gap"></td>' + BYSET.map(c => cell(c, d)).join('') + '<td class="end"></td></tr>';
+  const head = c => `<th class="hc" scope="col">${c.head}</th>`;
+  const keep = tw.scrollLeft;
+  tw.innerHTML = `<table class="gt" aria-label="For ${DATA.length} systems in ${GROUPS.length} groups: the 8-set mean fgIoU, F-score, word miss rate and time per image, then fgIoU on each of the eight full test sets; each cell is shaded by its gap to the best value of its column, which is in a solid ring; the second best is in a dashed ring">` +
+    '<colgroup><col class="c-n"><col class="c-v" span="4"><col class="c-g"><col class="c-v" span="8"><col class="c-e"></colgroup>' +
+    '<thead><tr><th class="cn" rowspan="2"></th><th class="hg" colspan="4" scope="colgroup"><span><em>8-set mean</em></span></th><th class="gap" rowspan="2"></th>' +
+    '<th class="hg" colspan="8" scope="colgroup"><span><em>fgIoU ↑ on each test set <small>(image count)</small></em></span></th><th class="end" rowspan="2"></th></tr>' +
+    '<tr>' + MEANS.map(head).join('') + BYSET.map(head).join('') + '</tr></thead>' +
+    BLOCKS.map((g, i) => `<tbody class="tb-${g.k}${BLOCKS[i + 1] && BLOCKS[i + 1].k === 'ours' ? ' before-ours' : ''}">` +
+      `<tr class="gl"><th class="ga" scope="rowgroup"><span><i class="mk ${g.k}"></i>${g.name}</span></th><td class="gb" colspan="14"><i></i></td></tr>` +
+      g.rows.map(row).join('') + '</tbody>').join('') + '</table>';
+  tw.scrollLeft = keep;
+}
+
+/* ---------- views 2 and 3: mean fgIoU against the word miss rate or the time per image ---------- */
+const PAD = { l: 60, r: 14, t: 42, b: 50 };                 // the legend is a row above the plot, in the top margin
+const PX1 = W - PAD.r, PW = W - PAD.l - PAD.r;
+// Label of every mark: [dx, dy, anchor] from the mark's center to the start of the text's baseline; a list of lines stacks downward.
+const POS = {
+  miss: {
+    'GlyphPeel': [9, -12, 'start'], 'GlyphPeel-Lite': [10, -16, 'start'], 'Nano Banana 3': [11, 9, 'start'], 'GPT-Image 2.6 Sunburst': [11, 10, 'start'],
+    'Teacher pipeline': [12, 4, 'start'], 'Hi-SAM max ensemble': [-12, -3, 'end', ['Hi-SAM max', 'ensemble']],
+    'Hi-SAM-H (HierText)': [8, -10, 'start'], 'UPOCR': [-4, 21, 'end'], 'ConTextV': [11, 4, 'start'], 'Hi-SAM-L sliding': [11, 4, 'start'],
+    'Hi-SAM-H (TextSeg)': [11, 4, 'start'], 'Hi-SAM-H (Total-Text)': [-11, 4, 'end'], 'ST-SAM-B (TextSeg)': [11, 4, 'start'],
+    'SAM 3': [-11, 4, 'end'], 'WeVisOne-VL-4B': [-11, 4, 'end'],
+  },
+  time: {
+    'GlyphPeel': [9, -12, 'start'], 'GlyphPeel-Lite': [8, 23, 'start'], 'Nano Banana 3': [-11, 4, 'end'], 'GPT-Image 2.6 Sunburst': [-11, 4, 'end'],
+    'Teacher pipeline': [12, 4, 'start'], 'Hi-SAM max ensemble': [-12, 4, 'end'],
+    'Hi-SAM-H (HierText)': [12, -5, 'start'], 'UPOCR': [11, 4, 'start'], 'ConTextV': [11, 4, 'start'], 'Hi-SAM-L sliding': [11, 4, 'start'],
+    'Hi-SAM-H (TextSeg)': [12, 8, 'start'], 'Hi-SAM-H (Total-Text)': [12, 4, 'start'], 'ST-SAM-B (TextSeg)': [6, 22, 'start'],
+    'SAM 3': [11, 4, 'start'], 'WeVisOne-VL-4B': [11, 4, 'start'],
+  },
+};
+
+// The mark whose card is open. A mouse closes it by leaving the plot; a finger by tapping elsewhere or by scrolling the chart
+// (lifting the finger also "leaves" the plot, and must not close the card that the tap has just opened).
+let cur = null, overEl = null;
+function clearPick() { if (cur) cur.g.classList.remove('on'); cur = null; tip.hidden = true; }
+document.addEventListener('pointerdown', ev => { if (cur && ev.target !== overEl) clearPick(); });
+
+function drawMark(g, fam, cx, cy, small) {
+  if (fam === 'multi') {
+    const h = small ? 5.6 : 7.8;
+    return el('polygon', { class: 'm', points: `${cx},${cy - h} ${cx + h},${cy} ${cx},${cy + h} ${cx - h},${cy}`, fill: 'var(--multi)', stroke: 'var(--surf)', 'stroke-width': small ? 1.6 : 2, 'stroke-linejoin': 'round' }, null, g);
+  }
+  return el('circle', { class: 'm', cx, cy, r: small ? 5 : fam === 'ours' ? 7.6 : 6, fill: `var(--${fam})`, stroke: 'var(--surf)', 'stroke-width': small ? 1.6 : 2 }, null, g);
+}
+
+function renderScatter(mode) {
+  const miss = mode === 'miss';
+  const PY1 = H - PAD.b, PH = H - PAD.t - PAD.b;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.setAttribute('aria-label', `8-set mean fgIoU against the 8-set mean ${miss ? 'word miss rate' : 'time per image (log scale)'} for ${DATA.length} systems in ${GROUPS.length} groups, with their Pareto frontier`);
+  const yMin = 40, yMax = 88;
+  const yOf = v => PAD.t + (yMax - v) / (yMax - yMin) * PH;
+  let xOf, xTicks, xFmt, xLabel;
+  if (miss) {
+    xOf = v => PAD.l + (v + 3) / 55 * PW;                  // the axis starts a little left of 0% so that nothing sits on the frame
+    xTicks = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50]; xFmt = v => v + '%'; xLabel = 'Word miss rate, 8-set mean ↓';
+  } else {
+    const l0 = Math.log10(0.05), l1 = Math.log10(40);
+    xOf = v => PAD.l + (Math.log10(v) - l0) / (l1 - l0) * PW;
+    xTicks = [0.1, 0.3, 1, 3, 10, 30]; xFmt = v => v + ' s'; xLabel = 'Time per image, 8-set mean (log scale) ↓';
+  }
+  const xv = d => miss ? d.miss : d.sec;
+  const X = d => xOf(xv(d)), Y = d => yOf(d.fg);
+
+  for (const v of [45, 50, 55, 60, 65, 70, 75, 80, 85]) {
+    el('line', { class: 'g-grid', x1: PAD.l, y1: yOf(v), x2: PX1, y2: yOf(v) });
+    el('text', { class: 'g-tick', x: PAD.l - 8, y: yOf(v) + 4.2, 'text-anchor': 'end' }, v);
+  }
+  for (const v of xTicks) {
+    el('line', { class: 'g-grid', x1: xOf(v), y1: PAD.t, x2: xOf(v), y2: PY1 });
+    el('text', { class: 'g-tick', x: xOf(v), y: PY1 + 18, 'text-anchor': 'middle' }, xFmt(v));
+  }
+  el('text', { class: 'g-axis', x: PAD.l + PW / 2, y: H - 8, 'text-anchor': 'middle' }, xLabel);
+  el('text', { class: 'g-axis', transform: `translate(17,${PAD.t + PH / 2}) rotate(-90)`, 'text-anchor': 'middle' }, 'fgIoU, 8-set mean ↑');
+
+  // Pareto frontier over all systems (smaller x and larger fgIoU are better): a staircase, with the area it dominates shaded
+  const order = DATA.slice().sort((a, b) => xv(a) - xv(b) || b.fg - a.fg);
+  const front = [];
+  for (const d of order) if (!front.length || d.fg > front[front.length - 1].fg) front.push(d);
+  let path = `M${X(front[0]).toFixed(1)},${PY1}`;
+  front.forEach((d, i) => { path += `${i ? ` H${X(d).toFixed(1)}` : ''} V${Y(d).toFixed(1)}`; });
+  path += ` H${PX1}`;
+  el('path', { class: 'g-dom', d: path + ` V${PY1} Z` });
+  el('path', { class: 'g-front', 'data-front': front.map(d => d.n).join('|'), d: path });
+  el('rect', { class: 'g-frame', x: PAD.l, y: PAD.t, width: PW, height: PH });
+
+  // "better" points to the top-left corner
+  const ax = PAD.l + 10, ay = PAD.t + 10;
+  el('line', { class: 'g-better-line', x1: ax + 17, y1: ay + 17, x2: ax + 3, y2: ay + 3 });
+  el('polygon', { class: 'g-better-head', points: `${ax},${ay} ${ax + 9},${ay + 2.6} ${ax + 2.6},${ay + 9}` });
+  el('text', { class: 'g-better', x: ax + 22, y: ay + 27 }, 'better');
+
+  // legend: one row above the plot, centered on it, the groups in the table's order and then the frontier
+  const leg = el('g', { class: 'g-leg' }), ly = 17;
+  let lx = 0;
+  for (const [k, name] of GROUPS.concat([['front', 'Pareto frontier']])) {
+    if (k === 'front') { el('line', { class: 'g-front', x1: lx, y1: ly, x2: lx + 24, y2: ly }, null, leg); lx += 31; }
+    else { drawMark(leg, k, lx + 6, ly, true); lx += 19; }
+    const t = el('text', { class: 'g-leg-t', x: lx, y: ly + 4.3 }, name, leg);
+    let w = 0;
+    try { w = t.getComputedTextLength(); } catch (e) {}
+    lx += (w || name.length * 6.5) + 22;
+  }
+  leg.setAttribute('transform', `translate(${(PAD.l + (PW - (lx - 22)) / 2).toFixed(1)},0)`);
+
+  // labels under the marks, marks on top
+  const pos = POS[mode], marks = [];
+  for (const d of DATA) {
+    const [dx, dy, anchor, lines] = pos[d.n] || [11, 4, 'start'];
+    (lines || [d.n]).forEach((s, i) => el('text', { class: 'g-lab ' + d.fam, 'data-lab': d.n, x: (X(d) + dx).toFixed(1), y: (Y(d) + dy + 14.5 * i).toFixed(1), 'text-anchor': anchor }, s));
+  }
+  for (const d of DATA) {
+    const cx = +X(d).toFixed(1), cy = +Y(d).toFixed(1);
+    const g = el('g', { class: 'g-pt', 'data-n': d.n });
+    el('title', {}, `${d.n}: fgIoU ${d.fg.toFixed(1)}, word miss rate ${d.miss.toFixed(1)}%, ${d.time} s per image`, g);
+    if (d.fam === 'ours') el('circle', { class: 'g-halo', cx, cy, r: 13 }, null, g);
+    drawMark(g, d.fam, cx, cy);
+    marks.push({ d, cx, cy, g });
+  }
+  // hovering: the mark nearest to the pointer (within 20 units) shows its card, so marks that touch stay reachable
+  const over = overEl = el('rect', { x: PAD.l, y: PAD.t, width: PW, height: PH, fill: 'transparent' });
+  const pick = ev => {
+    const r = svg.getBoundingClientRect();
+    const x = (ev.clientX - r.left) / r.width * W, y = (ev.clientY - r.top) / r.height * H;
+    let best = null, bd = 20;
+    for (const m of marks) { const dist = Math.hypot(m.cx - x, m.cy - y); if (dist < bd) { bd = dist; best = m; } }
+    if (best !== cur) {
+      clearPick();
+      cur = best;
+      if (cur) { cur.g.classList.add('on'); showTip(cur.d, cur.cx, cur.cy); }
+    }
+    over.style.cursor = cur ? 'pointer' : 'default';
+  };
+  over.addEventListener('pointermove', pick);
+  over.addEventListener('pointerdown', pick);
+  over.addEventListener('pointerleave', ev => { if (ev.pointerType !== 'touch') clearPick(); });
+}
+
+function showTip(d, cx, cy) {
+  const row = (k, v) => `<div class="row2"><span class="k">${k}</span><span>${v}</span></div>`;
+  tip.innerHTML = `<span class="n">${d.n}</span><span class="sub">${d.group}</span><span class="cap">8-set mean</span>` +
+    row('fgIoU', `<b>${d.fg.toFixed(1)}</b> <span class="ci">[${d.ci[0].toFixed(1)}, ${d.ci[1].toFixed(1)}]</span>`) +
+    row('F-score', d.f.toFixed(1)) + row('Word miss rate', d.miss.toFixed(1) + '%') + row('Time per image', d.time + ' s') +
+    `<span class="cap">fgIoU on each test set</span><div class="sets">` +
+    SETS.map(([name], k) => `<span class="k">${name}</span><span>${d.sets[k].toFixed(1)}</span>`).join('') + '</div>';
+  tip.hidden = false;
+  const pr = plot.getBoundingClientRect(), sr = svg.getBoundingClientRect(), s = sr.width / W;   // the chart may be smaller than the plot area, or scrolled
+  const mx = sr.left - pr.left + cx * s, my = sr.top - pr.top + cy * s, tw_ = tip.offsetWidth, th = tip.offsetHeight;
+  let tx = mx + 16, ty = my - th / 2;
+  if (tx + tw_ > pr.width) tx = mx - tw_ - 16;
+  if (tx < 0) {                                              // no room on either side (a phone): under the mark, or over it
+    tx = Math.min(Math.max(0, mx - tw_ / 2), Math.max(0, pr.width - tw_));
+    ty = my + 16;
+    if (ty + th > pr.height) ty = my - th - 16;
+  }
+  tip.style.left = tx + 'px';
+  tip.style.top = Math.min(Math.max(0, ty), Math.max(0, pr.height - th)) + 'px';
+}
+
+/* ---------- the page: views, the host page's theme, the frame's height, the larger copy ---------- */
+let host = null;                                           // the page this figure is embedded in, when it can be reached
+try { if (window.parent !== window) host = window.parent.document.documentElement; } catch (e) {}
+const expanded = !!host && flags.includes('expanded');     // this is the larger copy
+if (host) root.classList.add(expanded ? 'expanded' : 'embedded');
+
+// What scrolls sideways tells where it goes on. In the larger copy the table's rows and the charts fit the frame.
+function edges() {
+  const table = view === 'table', sc = table ? tw : cw, more = sc.scrollWidth - sc.clientWidth;
+  // A scroll bar that takes room (8 px here) or one that floats over the content (Firefox, some phones): the same room below either,
+  // so the figure is equally tall everywhere and the three views stay equally tall.
+  sc.style.paddingBottom = (5 + (more > 0 ? Math.max(0, 8 - (sc.offsetHeight - sc.clientHeight)) : 0)) + 'px';
+  plot.classList.toggle('more-right', more - sc.scrollLeft > 2);
+  plot.classList.toggle('more-left', sc.scrollLeft > 2);
+  const pr = plot.getBoundingClientRect(), r = sc.getBoundingClientRect();
+  plot.style.setProperty('--ft', (r.top - pr.top) + 'px');
+  plot.style.setProperty('--fb', (pr.bottom - r.bottom + (more > 0 ? 13 : 0)) + 'px');
+  plot.style.setProperty('--fl', (r.left - pr.left) + 'px');
+  plot.style.setProperty('--fr', (pr.right - r.right) + 'px');
+  const cn = table && tw.querySelector('.cn');
+  if (cn) plot.style.setProperty('--nw', cn.offsetWidth + 'px');
+}
+// The larger copy's chart canvas takes the frame's shape, within limits, so that the chart fills the frame.
+const chartH = () => expanded && plot.clientWidth ? Math.round(Math.max(H_MIN, Math.min(H_MAX, W * plot.clientHeight / plot.clientWidth))) : H_POST;
+function fill() {
+  if (!expanded) {
+    if (!host) svg.style.maxWidth = Math.max(MIN_W, Math.round((innerHeight - 96) * W / H)) + 'px';     // on its own in a tab the chart also fits the window's height
+    return;
+  }
+  if (view === 'table') {
+    const t = tw.firstElementChild;
+    if (!t) return;
+    t.style.removeProperty('--rh'); t.classList.remove('tight');
+    const base = parseFloat(getComputedStyle(t).getPropertyValue('--rh'));
+    const spare = () => plot.clientHeight - Math.ceil(t.getBoundingClientRect().height) - (tw.scrollWidth > tw.clientWidth ? 13 : 5) - 1;
+    if (spare() < 0) t.classList.add('tight');
+    const rh = Math.max(18, Math.min(base + 8, base + Math.floor(spare() / DATA.length)));      // taller rows when there is room, shorter ones on a low screen
+    if (rh !== base) t.style.setProperty('--rh', rh + 'px');
+  } else {
+    const s = Math.max(MIN_W / W, Math.min(plot.clientWidth / W, (plot.clientHeight - 5) / H));
+    svg.style.width = W * s + 'px'; svg.style.height = H * s + 'px';
+  }
+}
+function render() {
+  svg.textContent = '';
+  cur = null; tip.hidden = true;
+  const table = view === 'table';
+  plot.classList.toggle('is-table', table);
+  cw.hidden = table; tw.hidden = !table;
+  if (table) renderTable(); else { tw.textContent = ''; H = chartH(); renderScatter(view); }
+  document.querySelectorAll('.gp-tab').forEach(b => b.setAttribute('aria-selected', b.dataset.view === view ? 'true' : 'false'));
+  fill(); edges();
+}
+document.querySelectorAll('.gp-tab').forEach(b => b.addEventListener('click', () => { view = b.dataset.view; render(); }));
+tw.addEventListener('scroll', edges, { passive: true });
+cw.addEventListener('scroll', () => { clearPick(); edges(); }, { passive: true });
+new ResizeObserver(() => { if (view !== 'table' && chartH() !== H) render(); else { fill(); edges(); } }).observe(plot);
+
+// Follow the host page's theme and set the frame's height (same protocol as the blog's other interactive figures)
+const apply = () => { root.dataset.theme = host && host.dataset.theme === 'dark' ? 'dark' : 'light'; render(); };
+apply();
+if (host) new MutationObserver(apply).observe(host, { attributes: true, attributeFilter: ['data-theme'] });
+const fit = () => { if (!expanded && window.frameElement) window.frameElement.style.height = Math.ceil(main.getBoundingClientRect().height) + 'px'; };
+new ResizeObserver(fit).observe(main);
+addEventListener('load', fit);
+if (!host) addEventListener('resize', fill);
+
+// The larger copy opens in the host page's own lightbox, the one the blog's images open in (GLightbox); where there is none,
+// the page opens in a new tab. On its own in a tab the page is already as large as it gets, so the button stays hidden.
+const FIGBOX = '__figureLightbox';
+function expand() {
+  const page = location.href.split('#')[0];
+  let P = null;
+  try { if (host && typeof window.parent.GLightbox === 'function') P = window.parent; } catch (e) {}
+  if (!P) { window.open(page + '#' + view, '_blank'); return; }
+  const phone = P.innerWidth < 700;
+  const w = Math.min(1160, P.innerWidth - (phone ? 0 : 56)), h = Math.min(800, P.innerHeight - (phone ? 140 : 110));
+  const box = P.GLightbox({ elements: [{ href: page + '#' + view + '&expanded', type: 'external', width: w + 'px', height: h + 'px' }] });
+  P[FIGBOX] = box;
+  box.on('close', () => { if (P[FIGBOX] === box) P[FIGBOX] = null; });
+  box.open();
+  const bg = getComputedStyle(root).getPropertyValue('--theme').trim();     // the lightbox's own white would flash in dark mode
+  const paint = () => { const m = P.document.querySelector('.glightbox-container .gslide-external'); if (m) m.style.background = bg; };
+  paint(); P.requestAnimationFrame(paint);
+}
+expBtn.hidden = expanded || window.parent === window;
+expBtn.addEventListener('click', expand);
+// Escape closes the larger copy also while the keyboard is inside one of the two frames (the lightbox only hears the host page's keys)
+addEventListener('keydown', e => { if (e.key === 'Escape') { try { const b = window.parent[FIGBOX]; if (b) b.close(); } catch (err) {} } });
+if (expanded) addEventListener('load', () => window.focus());
+})();
+</script>
+</body>
+</html>

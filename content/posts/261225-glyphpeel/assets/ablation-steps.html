@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GlyphPeel: ablation of the pseudo-label pipeline, pseudo-labels and students at every step</title>
+<style>
+:root{--theme:#fff;--primary:#1e1e1e;--secondary:#687480;--tertiary:#c9d1d9;--content:#1f2933;--border:#e5eaef;--pick:#eef3f7;--grid:#e9edf1;--ours:#149e68;--multi:#e08a1c;color-scheme:light}
+:root[data-theme="dark"]{--theme:#1d1e20;--primary:#e0e2e5;--secondary:#9aa3ad;--tertiary:#565b63;--content:#cfd4da;--border:#35383e;--pick:#2c3036;--grid:#2e3136;--ours:#2aa574;--multi:#cf8630;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--theme);color:var(--content);font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;font-size:15px;line-height:1.45}
+html.embedded,html.embedded body{background:transparent}
+main{margin:0;padding:12px 14px 10px}
+html.embedded main{padding:4px 0 6px}
+.wrap{overflow-x:auto}
+svg{display:block;width:100%;min-width:600px;height:auto;font-size:14px;font-variant-numeric:tabular-nums}
+svg text{fill:var(--content)}
+.final{fill:var(--pick)}
+.rule{stroke:var(--tertiary);stroke-width:1}
+.sep{stroke:var(--border);stroke-width:1}
+.grid{stroke:var(--grid);stroke-width:1}
+.zero{stroke:var(--tertiary);stroke-width:1}
+.stage,.tick{font-size:11.5px;fill:var(--secondary);letter-spacing:.02em}
+.ptitle{font-size:12.5px;font-weight:600;fill:var(--primary)}
+.legend text,svg text.sub{font-size:12px;fill:var(--secondary)}
+.lab{fill:var(--theme);stroke:var(--multi);stroke-width:2}
+.stu{fill:var(--ours);stroke:var(--theme);stroke-width:1.2}
+.ltrace{stroke:var(--multi);stroke-width:1.5;stroke-linecap:round;opacity:.8}
+.strace{stroke:var(--ours);stroke-width:1.9;stroke-linecap:round;opacity:.85}
+.ntrace{stroke:var(--secondary);stroke-width:1.6;stroke-linecap:round}
+.ns{stroke-dasharray:1.5 4.5}
+.whisk{fill:none;stroke-width:1.3}
+.wl{stroke:var(--multi)}
+.ws{stroke:var(--ours)}
+.val{font-size:12px}
+.labv{fill:var(--secondary)}
+.fin{font-weight:600;fill:var(--primary)}
+svg text.fin{fill:var(--primary)}
+.eq{font-weight:inherit}
+</style>
+</head>
+<body>
+<main>
+<div class="wrap">
+<svg viewBox="0 0 720 252" role="img" aria-label="Ablation of the pseudo-label pipeline in six rows, from the maximum of the two Hi-SAM maps to GlyphPeel. For every row, fgIoU and word miss rate of the pseudo-labels and of the student trained on them: Max of the two Hi-SAM maps (Start): labels 77.3 / 4.8%, student 79.8 / 6.0%; + Text boxes: keep what lies inside them (Stage 1): labels 78.2 / 10.5%, student 79.5 / 7.7%; + One Hi-SAM map per box, picked by color (Stage 2): labels 79.3 / 10.9%, student 81.3 / 8.4%; + Color mask where both maps are blank (Stage 2): labels 79.0 / 9.8%, student 81.8 / 6.7%; + Keep characters the map missed (Stage 2): labels 79.3 / 9.1%, student 81.9 / 6.4%; + Ignore class (Stage 3): labels 79.3 / 9.1%, student 82.0 / 5.0%. A dashed segment marks a step whose change is not significant: the pseudo-labels' fgIoU at the text boxes and at the color mask for blank boxes, and the student's fgIoU at the ignore class.">
+<rect class="final" x="0" y="214" width="720" height="34"/>
+<g class="legend" transform="translate(58,14)"><line class="ltrace" x1="-4" y1="-4" x2="16" y2="-4"/><circle class="lab" cx="6" cy="-4" r="4.6"/><text x="22" y="0">Pseudo-labels</text><line class="strace" x1="112" y1="-4" x2="132" y2="-4"/><circle class="stu" cx="122" cy="-4" r="5"/><text x="138" y="0">Student trained on them</text></g>
+<g class="legend" transform="translate(58,35)"><line class="ntrace ns" x1="-4" y1="-4" x2="16" y2="-4"/><text x="22" y="0">Dashed: change not significant</text></g>
+<text class="ptitle" x="473.0" y="14" text-anchor="middle">fgIoU ↑</text>
+<line class="grid" x1="416.8" y1="44" x2="416.8" y2="248"/>
+<text class="tick" x="416.8" y="35" text-anchor="middle">77</text>
+<line class="grid" x1="454.2" y1="44" x2="454.2" y2="248"/>
+<text class="tick" x="454.2" y="35" text-anchor="middle">79</text>
+<line class="grid" x1="491.8" y1="44" x2="491.8" y2="248"/>
+<text class="tick" x="491.8" y="35" text-anchor="middle">81</text>
+<line class="grid" x1="529.2" y1="44" x2="529.2" y2="248"/>
+<text class="tick" x="529.2" y="35" text-anchor="middle">83</text>
+<text class="ptitle" x="649.0" y="14" text-anchor="middle">Miss rate ↓</text>
+<line class="grid" x1="591.5" y1="44" x2="591.5" y2="248"/>
+<text class="tick" x="591.5" y="35" text-anchor="middle">4%</text>
+<line class="grid" x1="637.5" y1="44" x2="637.5" y2="248"/>
+<text class="tick" x="637.5" y="35" text-anchor="middle">8%</text>
+<line class="grid" x1="683.5" y1="44" x2="683.5" y2="248"/>
+<text class="tick" x="683.5" y="35" text-anchor="middle">12%</text>
+<line class="rule" x1="0" y1="44" x2="720" y2="44"/>
+<line class="rule" x1="0" y1="248" x2="720" y2="248"/>
+<line class="ltrace ns" x1="422.4" y1="61.0" x2="439.3" y2="95.0"/>
+<line class="ltrace" x1="439.3" y1="95.0" x2="459.9" y2="129.0"/>
+<line class="ltrace ns" x1="459.9" y1="129.0" x2="454.2" y2="163.0"/>
+<line class="ltrace" x1="454.2" y1="163.0" x2="459.9" y2="197.0"/>
+<line class="ltrace ns" x1="459.9" y1="197.0" x2="459.9" y2="231.0"/>
+<line class="strace" x1="469.2" y1="61.0" x2="463.6" y2="95.0"/>
+<line class="strace" x1="463.6" y1="95.0" x2="497.4" y2="129.0"/>
+<line class="strace" x1="497.4" y1="129.0" x2="506.7" y2="163.0"/>
+<line class="strace" x1="506.7" y1="163.0" x2="508.6" y2="197.0"/>
+<line class="strace ns" x1="508.6" y1="197.0" x2="510.5" y2="231.0"/>
+<line class="ltrace" x1="600.7" y1="61.0" x2="666.2" y2="95.0"/>
+<line class="ltrace" x1="666.2" y1="95.0" x2="670.9" y2="129.0"/>
+<line class="ltrace" x1="670.9" y1="129.0" x2="658.2" y2="163.0"/>
+<line class="ltrace" x1="658.2" y1="163.0" x2="650.1" y2="197.0"/>
+<line class="ltrace ns" x1="650.1" y1="197.0" x2="650.1" y2="231.0"/>
+<line class="strace" x1="614.5" y1="61.0" x2="634.0" y2="95.0"/>
+<line class="strace" x1="634.0" y1="95.0" x2="642.1" y2="129.0"/>
+<line class="strace" x1="642.1" y1="129.0" x2="622.5" y2="163.0"/>
+<line class="strace" x1="622.5" y1="163.0" x2="619.1" y2="197.0"/>
+<line class="strace" x1="619.1" y1="197.0" x2="603.0" y2="231.0"/>
+<text class="stage" x="2" y="65.0">Start</text>
+<text x="58" y="66.0">Max of the two Hi-SAM maps</text>
+<g><title>Max of the two Hi-SAM maps: pseudo-labels, fgIoU 77.3</title><circle class="lab" cx="422.4" cy="61.0" r="4.6"/><text class="val labv" x="413.4" y="65.0" text-anchor="end">77.3</text></g>
+<g><title>Max of the two Hi-SAM maps: student trained on these labels, fgIoU 79.8</title><circle class="stu" cx="469.2" cy="61.0" r="5"/><text class="val stuv" x="478.2" y="65.0" text-anchor="start">79.8</text></g>
+<g><title>Max of the two Hi-SAM maps: pseudo-labels, word miss rate 4.8%</title><circle class="lab" cx="600.7" cy="61.0" r="4.6"/><text class="val labv" x="591.7" y="65.0" text-anchor="end">4.8%</text></g>
+<g><title>Max of the two Hi-SAM maps: student trained on these labels, word miss rate 6.0%</title><circle class="stu" cx="614.5" cy="61.0" r="5"/><text class="val stuv" x="623.5" y="65.0" text-anchor="start">6.0%</text></g>
+<line class="sep" x1="0" y1="78" x2="720" y2="78"/>
+<text class="stage" x="2" y="99.0">Stage 1</text>
+<text x="58" y="100.0">+ Text boxes: keep what lies inside them</text>
+<g><title>+ Text boxes: keep what lies inside them: pseudo-labels, fgIoU 78.2; +0.9 from the row above (95% interval −0.29 to +2.12)</title><circle class="lab" cx="439.3" cy="95.0" r="4.6"/><text class="val labv" x="430.3" y="99.0" text-anchor="end">78.2</text></g>
+<g><title>+ Text boxes: keep what lies inside them: student trained on these labels, fgIoU 79.5; −0.3 from the row above (95% interval −0.66 to −0.02)</title><circle class="stu" cx="463.6" cy="95.0" r="5"/><text class="val stuv" x="472.6" y="99.0" text-anchor="start">79.5</text></g>
+<g><title>+ Text boxes: keep what lies inside them: pseudo-labels, word miss rate 10.5%; +5.7 points from the row above (95% interval +4.66 to +6.58)</title><circle class="lab" cx="666.2" cy="95.0" r="4.6"/><text class="val labv" x="675.2" y="99.0" text-anchor="start">10.5%</text></g>
+<g><title>+ Text boxes: keep what lies inside them: student trained on these labels, word miss rate 7.7%; +1.7 points from the row above (95% interval +1.33 to +2.21)</title><circle class="stu" cx="634.0" cy="95.0" r="5"/><text class="val stuv" x="625.0" y="99.0" text-anchor="end">7.7%</text></g>
+<line class="sep" x1="0" y1="112" x2="720" y2="112"/>
+<text class="stage" x="2" y="133.0">Stage 2</text>
+<text x="58" y="134.0">+ One Hi-SAM map per box, picked by color</text>
+<g><title>+ One Hi-SAM map per box, picked by color: pseudo-labels, fgIoU 79.3; +1.1 from the row above (95% interval +0.84 to +1.37)</title><circle class="lab" cx="459.9" cy="129.0" r="4.6"/><text class="val labv" x="450.9" y="133.0" text-anchor="end">79.3</text></g>
+<g><title>+ One Hi-SAM map per box, picked by color: student trained on these labels, fgIoU 81.3; +1.8 from the row above (95% interval +1.53 to +2.09)</title><circle class="stu" cx="497.4" cy="129.0" r="5"/><text class="val stuv" x="506.4" y="133.0" text-anchor="start">81.3</text></g>
+<g><title>+ One Hi-SAM map per box, picked by color: pseudo-labels, word miss rate 10.9%; +0.4 points from the row above (95% interval +0.24 to +0.55)</title><circle class="lab" cx="670.9" cy="129.0" r="4.6"/><text class="val labv" x="679.9" y="133.0" text-anchor="start">10.9%</text></g>
+<g><title>+ One Hi-SAM map per box, picked by color: student trained on these labels, word miss rate 8.4%; +0.7 points from the row above (95% interval +0.37 to +0.99)</title><circle class="stu" cx="642.1" cy="129.0" r="5"/><text class="val stuv" x="633.1" y="133.0" text-anchor="end">8.4%</text></g>
+<text x="58" y="168.0">+ Color mask where both maps are blank</text>
+<g><title>+ Color mask where both maps are blank: pseudo-labels, fgIoU 79.0; −0.3 from the row above (95% interval −0.73 to +0.08)</title><circle class="lab" cx="454.2" cy="163.0" r="4.6"/><text class="val labv" x="445.2" y="167.0" text-anchor="end">79.0</text></g>
+<g><title>+ Color mask where both maps are blank: student trained on these labels, fgIoU 81.8; +0.4 from the row above (95% interval +0.27 to +0.64)</title><circle class="stu" cx="506.7" cy="163.0" r="5"/><text class="val stuv" x="515.8" y="167.0" text-anchor="start">81.8</text></g>
+<g><title>+ Color mask where both maps are blank: pseudo-labels, word miss rate 9.8%; −1.1 points from the row above (95% interval −1.57 to −0.65)</title><circle class="lab" cx="658.2" cy="163.0" r="4.6"/><text class="val labv" x="667.2" y="167.0" text-anchor="start">9.8%</text></g>
+<g><title>+ Color mask where both maps are blank: student trained on these labels, word miss rate 6.7%; −1.8 points from the row above (95% interval −2.30 to −1.28)</title><circle class="stu" cx="622.5" cy="163.0" r="5"/><text class="val stuv" x="613.5" y="167.0" text-anchor="end">6.7%</text></g>
+<text x="58" y="202.0">+ Keep characters the map missed <tspan class="eq">= Teacher pipeline</tspan></text>
+<g><title>+ Keep characters the map missed: pseudo-labels, fgIoU 79.3; +0.3 from the row above (95% interval +0.20 to +0.40)</title><circle class="lab" cx="459.9" cy="197.0" r="4.6"/><text class="val labv" x="450.9" y="201.0" text-anchor="end">79.3</text></g>
+<g><title>+ Keep characters the map missed: student trained on these labels, fgIoU 81.9; +0.1 from the row above (95% interval +0.05 to +0.18)</title><circle class="stu" cx="508.6" cy="197.0" r="5"/><text class="val stuv" x="517.6" y="201.0" text-anchor="start">81.9</text></g>
+<g><title>+ Keep characters the map missed: pseudo-labels, word miss rate 9.1%; −0.7 points from the row above (95% interval −1.03 to −0.52)</title><circle class="lab" cx="650.1" cy="197.0" r="4.6"/><text class="val labv" x="659.1" y="201.0" text-anchor="start">9.1%</text></g>
+<g><title>+ Keep characters the map missed: student trained on these labels, word miss rate 6.4%; −0.2 points from the row above (95% interval −0.35 to −0.07)</title><circle class="stu" cx="619.1" cy="197.0" r="5"/><text class="val stuv" x="610.1" y="201.0" text-anchor="end">6.4%</text></g>
+<text class="stage" x="2" y="235.0">Stage 3</text>
+<text class="fin step" x="58" y="236.0">+ Ignore class <tspan class="eq">= GlyphPeel</tspan></text>
+<g><title>+ Ignore class: pseudo-labels, fgIoU 79.3; unchanged from the row above (same masks)</title><circle class="lab" cx="459.9" cy="231.0" r="4.6"/><text class="val labv" x="450.9" y="235.0" text-anchor="end">79.3</text></g>
+<g><title>+ Ignore class: student trained on these labels, fgIoU 82.0; +0.1 from the row above (95% interval −0.08 to +0.32)</title><circle class="stu" cx="510.5" cy="231.0" r="5"/><text class="val stuv fin" x="519.5" y="235.0" text-anchor="start">82.0</text></g>
+<g><title>+ Ignore class: pseudo-labels, word miss rate 9.1%; unchanged from the row above (same masks)</title><circle class="lab" cx="650.1" cy="231.0" r="4.6"/><text class="val labv" x="659.1" y="235.0" text-anchor="start">9.1%</text></g>
+<g><title>+ Ignore class: student trained on these labels, word miss rate 5.0%; −1.4 points from the row above (95% interval −1.78 to −1.09)</title><circle class="stu" cx="603.0" cy="231.0" r="5"/><text class="val stuv fin" x="594.0" y="235.0" text-anchor="end">5.0%</text></g>
+</svg>
+</div>
+</main>
+<script>
+// ---- follow the blog's theme and size the frame (same protocol as the other pages of the post) ----
+(() => {
+  const root = document.documentElement;
+  let host = null;
+  try { if (window.parent !== window) { host = window.parent.document.documentElement; root.classList.add('embedded'); } } catch (e) {}
+  const apply = () => { root.dataset.theme = host ? (host.dataset.theme === 'dark' ? 'dark' : 'light') : 'light'; };
+  apply();
+  if (host) new MutationObserver(apply).observe(host, { attributes: true, attributeFilter: ['data-theme'] });
+  const main = document.querySelector('main');
+  const fit = () => { if (window.frameElement) window.frameElement.style.height = Math.ceil(main.getBoundingClientRect().height) + 'px'; };
+  new ResizeObserver(fit).observe(main);
+  addEventListener('load', fit);
+})();
+</script>
+</body>
+</html>

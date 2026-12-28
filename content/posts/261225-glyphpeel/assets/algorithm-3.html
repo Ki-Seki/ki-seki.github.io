@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GlyphPeel: Algorithm 3, the color filter</title>
+<style>
+:root{--theme:#fff;--primary:#1e1e1e;--secondary:#687480;--content:#1f2933;color-scheme:light}
+:root[data-theme="dark"]{--theme:#1d1e20;--primary:#dadadb;--secondary:#9b9c9d;--content:#c4c4c5;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--theme);color:var(--content);font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;font-size:15.5px;line-height:1.6}
+html.embedded,html.embedded body{background:transparent}
+main{margin:0;padding:12px 14px}
+html.embedded main{padding:2px 0 4px}
+.algo-box{border-top:2px solid var(--primary);border-bottom:2px solid var(--primary)}
+.algo-head{padding:.3em;border-bottom:1px solid var(--primary);color:var(--primary)}
+.algo-body{padding:.4em .3em .5em;overflow-x:auto;overflow-y:hidden}
+.algo-lines{display:inline-block;min-width:100%;vertical-align:top;counter-reset:algo-line}
+.al{display:flex;align-items:baseline;white-space:nowrap}
+.al>span{flex:0 0 auto}
+.al::before{counter-increment:algo-line;content:counter(algo-line) ":";flex:0 0 1.9em;margin-right:.7em;text-align:right;color:var(--secondary);font-size:.85em}
+.al.ph::before{counter-increment:none;content:""}
+.al.nn::before{display:none}
+.al.co>span{padding-left:3.4em}
+.al.d1>span{padding-left:1.6em}
+.al.d2>span{padding-left:3.2em}
+.al .cm{margin-left:auto;padding-left:2em;color:var(--secondary)}
+.al.ph{margin-top:.2em;color:var(--secondary)}
+</style>
+<script>
+window.MathJax = {
+  tex: {inlineMath: [['$', '$']], processEscapes: true},
+  options: {skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']}
+};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js"></script>
+</head>
+<body>
+<main>
+<div class="algo-box">
+<div class="algo-head"><b>Algorithm 3</b>&emsp;ColorFilter: keeping the pixels of the text color</div>
+<div class="algo-body"><div class="algo-lines">
+<div class="al nn"><span><b>Input:</b> color mask $M_c$; probability map $P^*$ and foreground $Q^*$ of the reference;</span></div>
+<div class="al nn co"><span>$X_B$, $X_{\text{out}}$ and $x(u)$ as in Algorithm 1</span></div>
+<div class="al nn"><span><b>Parameters:</b> $\tau_s = 0.7$, $\gamma = 0.8$</span></div>
+<div class="al nn"><span><b>Output:</b> same-color mask $V \subseteq M_c$</span></div>
+<div class="al"><span>$S \leftarrow \{\, u \in B \mid P^*(u) &gt; \tau_s \,\}$</span><span class="cm">▷ high-confidence strokes</span></div>
+<div class="al"><span><b>if</b> $|S| &lt; 10$ <b>then return</b> $V = M_c$</span><span class="cm">▷ too few strokes to tell the text color</span></div>
+<div class="al"><span>text color centers $\mathcal{T} \leftarrow$ 2-means of $\{\, x(u) \mid u \in S \,\}$</span></div>
+<div class="al"><span>$N \leftarrow \{\, u \in B \mid P^*(u) &lt; 0.05,\ u \notin \operatorname{Dilate}_{5 \times 5}(Q^*) \,\}$</span><span class="cm">▷ background away from $Q^*$</span></div>
+<div class="al"><span>background color centers $\mathcal{G} \leftarrow$ 3-means of $X_{\text{out}} \cup \{\, x(u) \mid u \in N \,\}$</span></div>
+<div class="al"><span>$d_t(u) \leftarrow \min_{\mu \in \mathcal{T}} \|x(u) - \mu\|_2$, $\ d_b(u) \leftarrow \min_{\mu \in \mathcal{G}} \|x(u) - \mu\|_2$</span></div>
+<div class="al"><span><b>return</b> $V = \operatorname{Denoise}\big(\{\, u \in M_c \mid d_t(u) &lt; \gamma\, d_b(u) \,\}\big)$</span></div>
+</div></div>
+</div>
+</main>
+<script>
+// follow the blog's theme and size the frame (same protocol as the other embedded pages of the post)
+(() => {
+  const root = document.documentElement;
+  let host = null;
+  try { if (window.parent !== window) { host = window.parent.document.documentElement; root.classList.add('embedded'); } } catch (e) {}
+  const apply = () => { root.dataset.theme = host ? (host.dataset.theme === 'dark' ? 'dark' : 'light') : 'light'; };
+  apply();
+  if (host) new MutationObserver(apply).observe(host, { attributes: true, attributeFilter: ['data-theme'] });
+  const main = document.querySelector('main');
+  const fit = () => { if (window.frameElement) window.frameElement.style.height = Math.ceil(main.getBoundingClientRect().height) + 'px'; };
+  new ResizeObserver(fit).observe(main);
+  addEventListener('load', fit);
+})();
+</script>
+</body>
+</html>
