@@ -3,7 +3,7 @@ date: '2026-12-28T15:51:34+08:00'
 title: 'BBox-SigLIP: What-and-Where Image Retrieval with One Vector per Image'
 author:
   - Elliot Shichao Song
-summary: 'BBox-SigLIP 按内容和位置一起找图，图库中每张图只需要存一个向量；在 WhatWhereBench 上的 nDCG@10 为 0.597，是原版 SigLIP2 的两倍。'
+summary: 'BBox-SigLIP finds images by what and where while the gallery stores only one vector per image; its nDCG@10 on WhatWhereBench is 0.597, twice that of SigLIP2.'
 cover:
   image: "assets/dog-by-the-lake-cover.webp"
   relative: true
@@ -18,72 +18,72 @@ tags:
 math: true
 ---
 
-- **代码：** <https://github.com/Ki-Seki/bbox-siglip>
-- **模型、数据和训练曲线：** [Hugging Face collection](https://huggingface.co/collections/Ki-Seki/bbox-siglip)
+- **Code:** <https://github.com/Ki-Seki/bbox-siglip>
+- **Models, data and training curves:** [Hugging Face collection](https://huggingface.co/collections/Ki-Seki/bbox-siglip)
 
 ## Introduction
 
-用 CLIP、SigLIP 这类模型搜图，查询是一句话，比如「一只狗」，返回的是内容最像的图。但有时候，人想要的不只是图里有什么，还有它在哪儿。比如翻手机相册的人可能想找到「狗在右下角的那张照片」（图 1）。普通的图文检索只匹配内容，同一只狗在左边还是在右边，分数几乎一样。
+With models such as CLIP and SigLIP, an image search takes a sentence as the query, say "a dog", and returns the images whose content matches best. Sometimes, however, a person cares not only about what is in the image but also about where it is. Someone browsing a phone gallery may want "the photo with the dog in the lower right corner" (Figure 1). Ordinary image-text retrieval matches content only: the same dog scores almost the same whether it is on the left or on the right.
 
-一些图库网站曾做过类似的功能，但都没有开源实现。比如 iStock 可以在 3×3 的格子里指定哪里要留白 [^istock_copyspace]，Shutterstock 试过把关键词拖到版面上的某个位置再搜 [^petapixel_shutterstock]，Adobe Stock 能在示例图里拖动一个物体再找相似的图 [^adobe_findsimilar]。
+Several stock image sites have offered similar features, but none has an open-source implementation. For example, iStock lets users mark on a 3×3 grid where the image should leave copy space [^istock_copyspace], Shutterstock experimented with dragging keywords to a position on the canvas before searching [^petapixel_shutterstock], and Adobe Stock can find similar images after an object is dragged within an example image [^adobe_findsimilar].
 
-学术上，这个问题探索得还不多。已有的方法通常在图像一侧下功夫：要么给每张图存一张空间特征图 [^xu_conceptmap][^mai_spatialsemantic]，要么给每个候选框各存一个向量 [^xie_fgclip][^chen_cloc][^fu_objembed]。用这样的表示建近似最近邻（ANN）索引，索引要比一图一向量大一到两个数量级。
+In the research literature, the problem remains little explored. Existing methods usually work on the image side: they store either a spatial feature map per image [^xu_conceptmap] [^mai_spatialsemantic] or one vector per candidate box [^xie_fgclip] [^chen_cloc] [^fu_objembed]. An approximate nearest neighbor (ANN) index built on such representations is one to two orders of magnitude larger than one built on a single vector per image.
 
-因此我们提出 BBox-SigLIP，一个按精细内容和精确位置一起找图的图文表征模型。用它建库，**每张图只需要存一个向量**，和普通的 SigLIP 检索完全一样，IVF-PQ 这类 ANN 索引照常能用。位置和描述都放在查询里：一个框 $[x_1, y_1, x_2, y_2]$；一段描述，说框里应该有什么。图 1 是一个例子：查询给出狗的精确位置和一段细致的描述，狗确实在框里的那张图分最高。
+We therefore propose BBox-SigLIP, an image-text embedding model that finds images by fine-grained content and precise position together. A gallery built with it stores **only one vector per image**, exactly as in ordinary SigLIP retrieval, so ANN indexes such as IVF-PQ work as usual. Both the position and the description go into the query: a box $[x_1, y_1, x_2, y_2]$, and a description of what should be inside it. Figure 1 gives an example: the query specifies the precise position of the dog together with a detailed description, and the image in which the dog is indeed inside the box scores highest.
 
 {{< media
 src="assets/query-and-scores.svg"
 caption="Figure 1: BBox-SigLIP finds images by what and where. A query is a box plus a description, and the gallery stores one vector per image; the red boxes mark the query box on each gallery image."
 >}}
 
-BBox-SigLIP 以 SigLIP2 为基座，只在查询一侧改动，描述照常送进文本编码器，框由一个很小的网络单独编码，再作为修正量残差式地加到文本向量上。训练时我们用带框的数据把两个编码器一起微调，让图像编码器把「什么东西在哪儿」压进一个向量。损失沿用 SigLIP 的 sigmoid 损失，只多了一种负样本：同一张图、同一段描述，把框挪到别处。
+BBox-SigLIP builds on SigLIP2 and changes only the query side: the description goes through the text encoder as usual, while the box is encoded separately by a small network and added to the text vector as a residual correction. During training we fine-tune both encoders on data with boxes, so that the image encoder packs "what is where" into a single vector. The loss is the sigmoid loss of SigLIP with one more kind of negative: the same image and the same description, with the box moved elsewhere.
 
-本文的贡献有三点：
+Our main contributions are:
 
-- **提出 BBox-SigLIP。** 一个按内容和位置一起找图的图文表征模型，图库中每张图只存一个向量。它只在 SigLIP2 的查询一侧加了一个很小的框编码器，参数不到全模型的 1%。
-- **构建评测集 WhatWhereBench。** 六个图库（Flickr30k、COCO 和一个内部的混合图库，各有验证集和测试集），共 1,800 道题。每道题对图库中的每张图都标注了等级，用 nDCG@10 计分；每张出题的图都配有把东西挪出框的干扰图，不看框的模型拿不到高分。三人盲测中，它与人的一致程度不低于人与人之间。
-- **在 WhatWhereBench 和 SPEC 上验证效果。** 在 WhatWhereBench 上，nDCG@10 为 0.597，是原版 SigLIP2 的两倍，也高于每张图存 9 个向量的 Sub-region Search。在公开基准 SPEC 的绝对位置子集上，图找文 95.4%，文找图 94.9%，而以句子输入位置的模型最高只有三成左右。
+- **BBox-SigLIP.** An image-text embedding model that finds images by what and where while the gallery stores only one vector per image. It adds only a small box encoder to the query side of SigLIP2, with less than 1% of the parameters of the whole model.
+- **WhatWhereBench, a benchmark for this task.** Six galleries (Flickr30k, COCO and an in-house mixed gallery, each with a validation and a test split) and 1,800 questions. Every question has a grade for every image of its gallery and is scored by nDCG@10; every image that a question is written on comes with distractors in which the thing is moved out of the box, so a model that ignores the box cannot score high. In a blind test with three people, the benchmark agrees with people no less than people agree with each other.
+- **Results on WhatWhereBench and SPEC.** On WhatWhereBench, BBox-SigLIP reaches an nDCG@10 of 0.597, twice that of SigLIP2 and above Sub-region Search, which stores 9 vectors per image. On the absolute-position subset of the public benchmark SPEC, it reaches 95.4% image-to-text and 94.9% text-to-image accuracy, whereas the best model that takes the position as a sentence reaches only about 30%.
 
 ## Problem Definition
 
-我们把图像、区域和描述看成一个三元组 $(I, b, t)$：在图 $I$ 里，框 $b$ 框住的内容是 $t$。框用四元组 $b = [x_1, y_1, x_2, y_2]$ 表示，坐标归一化到 0–1000；$t$ 是一段自由文本，可以是一个词，也可以是几句细致的描述。
+We treat an image, a region and a description as a triple $(I, b, t)$: in image $I$, the content enclosed by box $b$ is $t$. The box is a quadruple $b = [x_1, y_1, x_2, y_2]$ with coordinates normalized to 0–1000; $t$ is free text, anything from a single word to several sentences of detailed description.
 
-记 $t$ 所指内容的紧框为 $b^\star$。若 $b^\star \subseteq b$，三元组匹配；若图中没有这一内容，或 $b \cap b^\star = \varnothing$，三元组不匹配。我们要学习一个打分函数 $s(I, b, t)$，使匹配的三元组得分高，不匹配的得分低。三个量中已知两个、求第三个，对应三类实际任务（图 2）。
+Let $b^\star$ be the tight box of the content that $t$ refers to. The triple matches if $b^\star \subseteq b$; it does not match if the image lacks this content or if $b \cap b^\star = \varnothing$. We want to learn a scoring function $s(I, b, t)$ that gives matching triples high scores and non-matching ones low scores. Given any two of the three, finding the third corresponds to three kinds of practical tasks (Figure 2).
 
 {{< media
 src="assets/three-tasks.svg"
 caption="Figure 2: One triple (image I, box b, description t) gives three tasks: given any two, find the third."
 >}}
 
-- 已知 $(b, t)$，找 $I \in \mathcal{I}$：按内容和位置找图，也就是本文的 what-and-where 图像检索；
-- 已知 $(I, t)$，找 $b \in \mathcal{B}$：视觉 grounding 和开放词表检测，比如在 RefCOCO [^yu_refcoco] 上按指代表达找框；
-- 已知 $(I, b)$，找 $t \in \mathcal{T}$：区域分类和区域描述，比如给定框判断类别，或者给定框生成描述。
+- Given $(b, t)$, find $I \in \mathcal{I}$: finding images by content and position, which is the what-and-where image retrieval of this work;
+- Given $(I, t)$, find $b \in \mathcal{B}$: visual grounding and open-vocabulary detection, such as finding the box of a referring expression on RefCOCO [^yu_refcoco];
+- Given $(I, b)$, find $t \in \mathcal{T}$: region classification and region captioning, such as classifying or describing the content of a given box.
 
-三类任务都可以写成对未知量取 argmax。记未知量为 $u \in \{I, b, t\}$，它的候选集合为 $\mathcal{U}$（找图时是 $\mathcal{I}$，找框时是 $\mathcal{B}$，找描述时是 $\mathcal{T}$）：
+All three tasks can be written as an argmax over the unknown. Let the unknown be $u \in \{I, b, t\}$ and its candidate set be $\mathcal{U}$ ($\mathcal{I}$ when finding images, $\mathcal{B}$ when finding boxes, $\mathcal{T}$ when finding descriptions):
 
 $$u^\star = \arg\max_{u \in \mathcal{U}} s(I, b, t)$$
 
-同一个 $s$ 原则上能完成全部三类任务，区别在于代价：候选能离线编码的部分越多，在线检索的时延越低。CLIP [^radford_clip]、SigLIP [^zhai_siglip]、DPR [^karpukhin_dpr] 这类双塔模型把查询和候选分开编码，候选的向量可以提前算好，因此适合大规模检索。对 what-and-where 图像检索，我们同样采用双塔模型，把 $(b, t)$ 放在查询一侧，$I$ 放在候选一侧：
+In principle the same $s$ can serve all three tasks; what differs is the cost: the more of the candidates can be encoded offline, the lower the latency of online retrieval. Dual-encoder models such as CLIP [^radford_clip], SigLIP [^zhai_siglip] and DPR [^karpukhin_dpr] encode queries and candidates separately, so the candidate vectors can be computed in advance, which makes them suitable for large-scale retrieval. For what-and-where image retrieval we likewise adopt a dual encoder, with $(b, t)$ on the query side and $I$ on the candidate side:
 
 $$s(I, b, t) := \langle f(b, t),\ g(I) \rangle$$
 
 {{% admonition type="tip" title="Cost Analysis: Time and Space Costs Are Lowest When the Model Structure Matches the Task Structure" open=false %}}
-双塔模型把三个量分成不重叠的两组 $X$ 和 $Y$，各进一个编码器，分数是两个向量的点积：
+A dual-encoder model splits the three quantities into two disjoint groups $X$ and $Y$, each going into its own encoder, and the score is the dot product of the two vectors:
 
 $$s(I, b, t) = \langle \phi(X),\ \psi(Y) \rangle$$
 
-记未知量 $u$ 所在的那一组为 $Y$，它可能只含 $u$ 自己，也可能还带着一个已知量。以 what-and-where 这种找图任务为例（$u = I$）：若图独占一组，即 $Y = \{u\} = \{I\}$，每张图的向量 $\psi(I)$ 与查询无关，可以提前算好，查询时只需把已知量 $(b, t)$ 编码一次，再做 $|\mathcal{U}|$ 次点积；若图和框同组，即 $Y = \{I, b\} \neq \{u\}$，$\psi(I, b)$ 要等查询给出 $b$ 才能算，每个候选都得重新编码一次。一般地：
+Let $Y$ be the group that contains the unknown $u$; it may hold $u$ alone or $u$ together with one known quantity. Take what-and-where retrieval, the task of finding images ($u = I$), as an example. If the image has a group of its own, $Y = \{u\} = \{I\}$, the vector $\psi(I)$ of every image is independent of the query and can be computed in advance; a query then encodes the known $(b, t)$ once and takes $|\mathcal{U}|$ dot products. If the image shares a group with the box, $Y = \{I, b\} \neq \{u\}$, then $\psi(I, b)$ can only be computed once the query supplies $b$, and every candidate has to be encoded again. In general:
 
 $$\mathrm{cost}(u) = \begin{cases} C_{\mathrm{enc}} + |\mathcal{U}| \, C_{\mathrm{dot}}, & Y = \{u\} \\ |\mathcal{U}| \, C_{\mathrm{enc}}, & Y \neq \{u\} \end{cases}$$
 
-其中 $C_{\mathrm{enc}}$ 是一次编码，$C_{\mathrm{dot}}$ 是一次点积，并且 $C_{\mathrm{enc}} \gg C_{\mathrm{dot}}$。找图时 $|\mathcal{I}|$ 可以有几百万甚至数十亿，只有 $Y = \{I\}$ 付得起。$Y = \{I, b\}$ 时也可以给每张图预存 $K$ 个候选框的 $\psi(I, b)$，但存储变成 $K$ 倍，查询的框也只能就近对上某个候选框。
+Here $C_{\mathrm{enc}}$ is the cost of one encoding and $C_{\mathrm{dot}}$ that of one dot product, with $C_{\mathrm{enc}} \gg C_{\mathrm{dot}}$. When finding images, $|\mathcal{I}|$ can reach millions or even billions, and only $Y = \{I\}$ is affordable. With $Y = \{I, b\}$ one can also store $\psi(I, b)$ for $K$ candidate boxes per image in advance, but storage grows $K$-fold and the query box can only be matched to the nearest candidate box.
 {{% /admonition %}}
 
 ## Related Work
 
-按任务和模型结构两个维度，已有的方法可以归入下表的 12 个格子。表的列是三类任务；行是模型结构，即三个量怎样分组编码，竖线右边是单独成组的量：$(b, t) \mid I$ 表示框和描述一起编码、图单独编码，依此类推；$(I, b, t)$ 是单塔，三个量在同一个网络里一起计算，比如多模态大模型。按 [Problem Definition](#problem-definition) 里的代价分析，对角线上的结构在对应的任务上代价最低。
+Along two dimensions, task and model structure, existing methods fall into the 12 cells of the table below. The columns are the three tasks; the rows are model structures, that is, how the three quantities are grouped for encoding, with the quantity on the right of the bar encoded on its own: $(b, t) \mid I$ means that the box and the description are encoded together and the image separately, and so on; $(I, b, t)$ is a single tower in which all three are processed jointly in one network, as in multimodal large language models. By the cost analysis in [Problem Definition](#problem-definition), the structures on the diagonal have the lowest cost on their tasks.
 
-第二、三列的任务，即检测与 grounding、区域分类与描述，已有充分的研究和综述 [^xiao_vgsurvey] [^wu_ovsurvey]，表中只列出各格的代表方法。第一列的 what-and-where 检索研究得相对少，表中列出有代表性的几项。
+The tasks of the second and third columns, detection and grounding as well as region classification and captioning, have been studied and surveyed extensively [^xiao_vgsurvey] [^wu_ovsurvey]; the table lists only representative methods for each cell. What-and-where retrieval, the first column, has been studied far less, and the table lists its representative works.
 
 | | $(b, t) \to I$ | $(I, t) \to b$ | $(I, b) \to t$ |
 |---|---|---|---|
@@ -92,24 +92,24 @@ $$\mathrm{cost}(u) = \begin{cases} C_{\mathrm{enc}} + |\mathcal{U}| \, C_{\mathr
 | ${(I, b) \mid t}$ | <small>Concept&nbsp;Map&nbsp;<small>SIGIR'10</small>&nbsp;[^xu_conceptmap]<br>FCN&#8209;based&nbsp;Retrieval&nbsp;<small>MMM'18</small>&nbsp;[^furuta_segretrieval]<br>Shutterstock&nbsp;<small>US&nbsp;Patent'19</small>&nbsp;[^ranzinger_patent]<br>Sub&#8209;region&nbsp;Search&nbsp;<small>Inf.&nbsp;Syst.&#39;26</small>&nbsp;[^kloda_subregion]</small> | <small>OWL&#8209;ViT&nbsp;<small>ECCV'22</small>&nbsp;[^minderer_owlvit]<br>RegionCLIP&nbsp;<small>CVPR'22</small>&nbsp;[^zhong_regionclip]<br>ObjEmbed&nbsp;<small>ICML'26</small>&nbsp;[^fu_objembed]</small> | <small>Alpha&#8209;CLIP&nbsp;<small>CVPR'24</small>&nbsp;[^sun_alphaclip]<br>CLOC&nbsp;<small>ICML'25</small>&nbsp;[^chen_cloc]<br>FG&#8209;CLIP&nbsp;2&nbsp;<small>ICML'26</small>&nbsp;[^xie_fgclip2]</small> |
 | ${(I, b, t)}$ | <small>Infeasible</small> | <small>Kosmos&#8209;2&nbsp;<small>ICLR'24</small>&nbsp;[^peng_kosmos2]<br>Rex&#8209;Thinker&nbsp;<small>ICLR'26</small>&nbsp;[^jiang_rexthinker]</small> | <small>UniRef&nbsp;<small>EMNLP'22</small>&nbsp;[^zheng_uniref]<br>Ferret&nbsp;<small>ICLR'24</small>&nbsp;[^you_ferret]<br>GAR&nbsp;<small>ICLR'26</small>&nbsp;[^wang_gar]</small> |
 
-第一列的方法差别在查询长什么样、框进了哪一侧、每张图要存什么，图 3 画出其中有代表性的五个。和我们结构相同、都是 $(b, t) \mid I$ 的有三项。**Text+Trace Model** [^changpinyo_whatwhere] 最接近，「what+where 检索」这个叫法就出自这篇，图库一侧也和我们一样，每张图只存一个向量。但它的查询不是为找图设计的，而是沿用 Localized Narratives [^ponttuset_localized] 的标注方式，是对整张图的口述加上同步的鼠标轨迹：位置只是说话时鼠标恰好停在哪里，不是用户有意圈出的范围，用户想找一只在右下角的狗，也得先把整张图用语音讲一遍，甚至不能通过文本搜索。**Spatial-Semantic Search** [^mai_spatialsemantic] 把画布上的词合成一张查询特征图，和图库里每张图的空间特征图整张比；结构对得上，但每张图要存一整张特征图，比一个 SigLIP2 向量大一个数量级以上，查询也只能是单个词。**TASK-former** [^sangkloy_taskformer] 也是一图一向量的双塔模型，但位置由一张手绘的草图给出：草图同时表达形状和位置，而不是每个描述各配一个框。
+The methods of the first column differ in what the query looks like, which side the box enters, and what is stored per image; Figure 3 draws five representative ones. Three works share our structure, $(b, t) \mid I$. **Text+Trace Model** [^changpinyo_whatwhere] is the closest: the term "what+where retrieval" comes from this paper, and on the gallery side it also stores one vector per image, as we do. Its query, however, is not designed for finding images. It follows the annotation protocol of Localized Narratives [^ponttuset_localized], a spoken narration of the whole image with a synchronized mouse trace: the position is merely where the mouse happened to be while the annotator spoke, not a region that a user marks on purpose, so a user looking for a dog in the lower right corner would first have to narrate the whole image aloud, and could not even search by text. **Spatial-Semantic Search** [^mai_spatialsemantic] synthesizes a query feature map from words placed on a canvas and compares it as a whole with the spatial feature map of every gallery image; the structure matches ours, but every image has to store a whole feature map, more than an order of magnitude larger than one SigLIP2 vector, and a query can only use single words. **TASK-former** [^sangkloy_taskformer] is also a dual encoder with one vector per image, but the position is given by a hand-drawn sketch, which conveys shape and position at once, rather than by a box for each description.
 
 {{< media
 src="assets/where-the-box-goes.svg"
 caption="Figure 3: Five representative methods that find images. In the top three rows the box and the description enter the query encoder together, (b, t) | I in the table; in the bottom two the box only acts on the cells or regions of the image at scoring time, (I, b) | t in the table."
 >}}
 
-其余四项要找的是图，模型结构却是 $(I, b) \mid t$，任务和结构并不匹配：框到打分时才作用在图上，每张图要存一整张网格或一组区域的特征，查询时逐块比较，计算和存储都是块数的倍数。**Concept Map** [^xu_conceptmap] 和 **Shutterstock 构图检索** [^ranzinger_patent] 离线把每张图切成网格、每格存一份特征，查询时先算关键词和每个格子的匹配度，再按用户给的位置读出分数，框只能对齐到格子边界。**FCN-based Retrieval** [^furuta_segretrieval] 每格存的是类别概率，用户直接画一张语义分割图来查；区域可以是任意形状，但查询只能用固定的 60 个类别。**Sub-region Search** [^kloda_subregion] 把每块的特征换成了现成的 SigLIP 向量，描述因此可以是任意一句话：每张图切成 3×3 的重叠格子或分割出的若干区域，每块存一个向量 [^jackl_static] [^jackl_dynamic]，查询时在和框有重叠的块里取描述的最高相似度，模型都是现成的，没有训练。
+The other four look for images, yet their structure is $(I, b) \mid t$, so task and structure do not match: the box acts on the image only at scoring time, every image has to store the features of a whole grid or of a set of regions, and a query compares them block by block, so that computation and storage both scale with the number of blocks. **Concept Map** [^xu_conceptmap] and **Shutterstock's composition-aware search** [^ranzinger_patent] cut every image into a grid offline and store one feature per cell; a query first computes how well the keyword matches each cell and then reads out the score at the position given by the user, so a box can only be aligned to cell boundaries. **FCN-based Retrieval** [^furuta_segretrieval] stores class probabilities per cell, and the user queries by drawing a semantic segmentation map; a region can take any shape, but a query is limited to a fixed set of 60 classes. **Sub-region Search** [^kloda_subregion] replaces the feature of each block with an off-the-shelf SigLIP vector, so the description can be any sentence: every image is cut into 3×3 overlapping cells or into segmented regions with one vector per block [^jackl_static] [^jackl_dynamic], and a query takes the highest similarity of the description among the blocks that overlap the box; all models are off-the-shelf, with no training.
 
-以上工作里，训练好的模型只有 TASK-former 公开，而它的查询需要一张手绘草图，不能直接用于本文的任务；其余的都没有公开。可用于评测的公开数据有两份。一份是 Text+Trace Model 所用的 Localized Narratives，它的查询是对整张图的口述和鼠标轨迹，不是用户圈出的框和对应的描述，和本文的任务设定不同，因此不采用。另一份是 Sub-region Search 的水下视频标注 [^kloda_data]，没有附带图片，同样无法采用。
+Among these works, only TASK-former has released its trained model, and its query requires a hand-drawn sketch, so it cannot be applied directly to our task; none of the others is public. Two public datasets could serve for evaluation. One is Localized Narratives, used by Text+Trace Model: its queries are narrations of whole images with mouse traces rather than boxes marked by a user with matching descriptions, which differs from our task setting, so we do not use it. The other is the underwater video annotation of Sub-region Search [^kloda_data], which comes without the images and cannot be used either.
 
 ## Method: BBox-SigLIP
 
-BBox-SigLIP 以 Google 的 SigLIP2 [^tschannen_siglip2] 为基座：两个编码器原样沿用，查询一侧加一个很小的框编码器，再用带框的数据一起微调。模型和训练配置见 [Appendix A](#a-model-and-training-configuration)。
+BBox-SigLIP takes Google's SigLIP2 [^tschannen_siglip2] as its base: the two encoders are kept as they are, a small box encoder is added on the query side, and everything is fine-tuned together on data with boxes. The model and training configuration are given in [Appendix A](#a-model-and-training-configuration).
 
 ### Query Encoding
 
-查询里有两样东西，一段描述 $t$ 和一个框 $b$。我们让文本编码器只读描述，框交给一个单独的小网络，最后把两边合成一个向量（图 4）：
+A query holds two things, a description $t$ and a box $b$. The text encoder reads only the description, the box goes to a separate small network, and the two are finally fused into one vector (Figure 4):
 
 $$
 \begin{aligned}
@@ -119,47 +119,47 @@ f(b, t) &= \mathrm{norm}\big(u + \mathrm{MLP}_{\mathrm{fuse}}([\,u;\ e\,])\big)
 \end{aligned}
 $$
 
-$T$ 是 SigLIP2 的文本编码器，$\mathrm{norm}$ 是 L2 归一化，所以 $u$ 就是 SigLIP2 给这段描述的文本向量。$\gamma(b)$ 由框的四个坐标和它们在多个频率上的正弦、余弦拼成，交给一个两层的 MLP 得到框向量 $e$。另一个两层的 MLP 读入拼在一起的 $[\,u;\ e\,]$，输出一个和 $u$ 同维度的修正量，加回 $u$ 上，就是查询向量 $f(b, t)$。
+$T$ is the text encoder of SigLIP2 and $\mathrm{norm}$ is L2 normalization, so $u$ is exactly the text vector that SigLIP2 gives this description. $\gamma(b)$ concatenates the four coordinates of the box with their sines and cosines at multiple frequencies, and a two-layer MLP turns it into the box vector $e$. Another two-layer MLP reads the concatenation $[\,u;\ e\,]$ and outputs a correction of the same dimension as $u$, which is added back to $u$ to give the query vector $f(b, t)$.
 
 {{< media
 src="assets/model-structure.svg"
 caption="Figure 4: Architecture of BBox-SigLIP. The query side adds two small MLPs that turn the box into a correction Δ to the text vector u; the image side is the SigLIP2 image encoder."
 >}}
 
-第二个 MLP 的最后一层初始化为零，所以训练开始时 $f(b, t) = u$：带框的查询和只有描述时分数完全一样。模型从 SigLIP2 现成的图文检索能力出发，框的作用是训练中一点点加进来的。两个 MLP 加起来不到整个模型参数量的 1%；它们从零学起，学习率比两个编码器高，取值见 [Appendix B](#b-query-encoding-details)。
+The last layer of the second MLP is initialized to zero, so $f(b, t) = u$ when training starts: a query with a box scores exactly as its description alone does. The model thus starts from the image-text retrieval ability that SigLIP2 already has, and the effect of the box is added gradually during training. The two MLPs together hold less than 1% of the parameters of the whole model; they are learned from scratch with a higher learning rate than the two encoders, and the values are given in [Appendix B](#b-query-encoding-details).
 
-更省事的做法是把框也写成文字，和描述拼成一段 JSON 整个送进文本编码器，一个新模块都不用加。但 SigLIP2 的文本编码器只读 64 个 token，框和 JSON 的格式符号要占去其中三分之一以上，留给描述的长度不够，得先扩展位置表再训练。分开编码后，文本编码器的输入和预训练时一样，全部长度都留给描述，位置表不用动。同样的训练下，分开编码的检索效果也更好，对比见 [Appendix C](#c-query-encoding-comparison)。
+A simpler alternative is to write the box as text too, join it with the description into one JSON string and feed the whole string to the text encoder, with no new module at all. But the text encoder of SigLIP2 reads only 64 tokens, and the box and the JSON syntax take up more than a third of them, which leaves too little room for the description, so the position embeddings would have to be extended before training. With separate encoding, the input of the text encoder is the same as in pretraining, the full length is left to the description, and the position embeddings stay untouched. Under the same training, separate encoding also retrieves better; the comparison is in [Appendix C](#c-query-encoding-comparison).
 
 ### Training Data
 
-训练图是约 5,000 万张品类多样的非公开的通用图像。造训练查询需要每张图逐个元素的框和描述，全部由 Gemini 的标注微调过的 Qwen3.5-4B 标注模型生成。每张图标出若干元素，每个元素有一个类别名（label）、一个紧框 $b^\star$（bbox）和一段描述（desc），图 5a 是一张训练图的标注；标注用的 prompt 和这张图的标注原文见 [Appendix D](#d-training-data-details)。
+The training images are about 50 million non-public general images of diverse categories. Building training queries requires a box and a description for every element of every image; all of them are generated by an annotation model, Qwen3.5-4B fine-tuned on Gemini annotations. Each image is annotated with a number of elements, each with a label, a tight box $b^\star$ and a description (the fields label, bbox and desc of the annotation). Figure 5a shows the annotation of one training image; the annotation prompt and the raw annotation of this image are given in [Appendix D](#d-training-data-details).
 
 {{< media
 src="assets/training-queries.svg"
 caption="Figure 5: The three steps from a training image to training queries."
 >}}
 
-每张图从标注的元素里随机取 $m$ 个，各造一条查询 $(b, t)$（图 5b）。为了和标注的紧框 $b^\star$ 区分，我们把查询的框 $b$ 称为窗口：
+From the annotated elements of each image we sample $m$ at random and build one query $(b, t)$ from each (Figure 5b). To tell it apart from the annotated tight box $b^\star$, we call the box $b$ of a query its window:
 
-- **窗口**：以固定的概率直接用紧框 $b^\star$；为了满足用户的模糊查询，其余时候把宽高随机放大，放大后的窗口仍然包含 $b^\star$。
-- **描述**：按固定的比例从四种写法里随机取一种，完整描述、第一句、关键词或类别名，让模型既读得了长描述，也接得住只打几个词的查询。
+- **Window**: with a fixed probability the tight box $b^\star$ is used as is; otherwise, to accommodate imprecise user queries, its width and height are enlarged at random, and the enlarged window still contains $b^\star$.
+- **Description**: one of four styles is drawn at fixed proportions, the full description, its first sentence, keywords or the label, so that the model can read long descriptions and also handle queries of only a few typed words.
 
-其中一半的查询还各配一个挪开的窗口（图 5c），作为同一张图上的负样本：描述不变，把同样大小的窗口随机挪到别处，不和这个元素的紧框 $b^\star$ 相交。同一种东西可能在图里出现好几次，比如两只狗，窗口挪到另一只狗身上就不该算负样本，所以挪开的窗口还会规则式地避开同名的元素，具体算法（Algorithm 1）和以上各项的取值见 [Appendix D](#d-training-data-details)。
+Half of the queries additionally get a moved window (Figure 5c), which serves as a negative on the same image: the description is unchanged, and a window of the same size is moved to a random place where it does not intersect the tight box $b^\star$ of the element. The same kind of thing may appear several times in an image, two dogs for example, and a window moved onto the other dog should not count as a negative; the moved window therefore also avoids, by rule, the elements with the same name. The algorithm (Algorithm 1) and the values of the settings above are given in [Appendix D](#d-training-data-details).
 
 ### Loss Design
 
-训练时，一批里的每张图都带着它的原窗口查询和挪开的窗口查询。进损失的对有三种（图 6）：
+During training, every image in a batch comes with its real-window queries and its moved-window queries. Three kinds of pairs enter the loss (Figure 6):
 
-- 原窗口查询和它来源的那张图：窗口包含 $b^\star$，标为匹配；
-- 原窗口查询和批里其他的图：和 SigLIP [^zhai_siglip] 一样当作负样本，标为不匹配；
-- 挪开的窗口查询和它来源的那张图：窗口和 $b^\star$ 不相交，标为不匹配。
+- A real-window query and the image it comes from: the window contains $b^\star$, labeled as a match;
+- A real-window query and the other images of the batch: treated as negatives as in SigLIP [^zhai_siglip], labeled as a non-match;
+- A moved-window query and the image it comes from: the window does not intersect $b^\star$, labeled as a non-match.
 
 {{< media
 src="assets/loss-matrix.svg"
 caption="Figure 6: Score matrix of a batch of 4 images (schematic). Rows are images and columns are queries; each image yields 4 real-window queries and 2 moved-window queries."
 >}}
 
-损失就是 SigLIP 的 sigmoid 损失，在这三种对上取平均：
+The loss is the sigmoid loss of SigLIP, averaged over these three kinds of pairs:
 
 $$
 \begin{aligned}
@@ -168,21 +168,21 @@ z_{ij} &= \alpha\, s(I_j, b_i, t_i) + \beta
 \end{aligned}
 $$
 
-$z_{ij}$ 是第 $i$ 条查询和第 $j$ 张图的 logit，$s$ 是 [Problem Definition](#problem-definition) 里的点积，$\alpha$、$\beta$ 是可学习的温度和偏置。$\Omega$ 是上面三种对的全体，$y_{ij}$ 在第一种对上取 $+1$，在后两种上取 $-1$。所有的对权重相同，没有额外的系数。和 SigLIP 不同的只有两点：每张图有 $m$ 条查询，分数矩阵不再是方阵；挪开的窗口查询是为自己那张图造的负样本，只和那张图配对，在矩阵里只占一格。
+$z_{ij}$ is the logit of the $i$-th query and the $j$-th image, $s$ is the dot product of [Problem Definition](#problem-definition), and $\alpha$ and $\beta$ are the learnable temperature and bias. $\Omega$ is the set of all pairs of the three kinds above, and $y_{ij}$ is $+1$ on the first kind and $-1$ on the other two. All pairs have the same weight, with no extra coefficient. The loss differs from that of SigLIP in only two ways: each image has $m$ queries, so the score matrix is no longer square; and a moved-window query is a negative built for its own image, so it is paired with that image only and occupies a single cell of the matrix.
 
-前两种对和普通的图文对比学习一样，教模型分辨图里有没有查询说的东西。第三种对是专门为位置设的：它和第一种对用的是同一张图、同一段描述，只有框不同，标签却相反，要同时满足两者，模型只能去读框。
+The first two kinds of pairs work as in ordinary image-text contrastive learning and teach the model to tell whether an image contains what the query describes. The third kind is there for position: it uses the same image and the same description as the first kind and differs only in the box, yet carries the opposite label, so the model can satisfy both only by reading the box.
 
 ## WhatWhereBench
 
-WhatWhereBench 评测 [Problem Definition](#problem-definition) 里的找图任务：给定一个图库和一道题，模型给图库里的每张图打分，评测看排在最前面的 10 张图是否符合。它的设计围绕三点要求。其一，位置必须起作用，只看内容、不看框的模型不能得高分。其二，符合程度要分等级，因为图库里符合一道题的图往往不止一张，也有图只符合一部分。其三，等级要标到整个图库，这样的规模只能由模型来标，标注是否可信还要经过人的检验。
+WhatWhereBench evaluates the task of finding images in [Problem Definition](#problem-definition): given a gallery and a question, a model scores every image of the gallery, and the benchmark checks whether the 10 top-ranked images match. Its design follows three requirements. First, position must matter: a model that looks only at content and ignores the box must not score high. Second, relevance has to be graded, because a gallery often holds more than one image that matches a question, and some images match only in part. Third, the grades have to cover the whole gallery; at this scale only a model can assign them, and whether its grades can be trusted has to be verified by people.
 
 ### Galleries and Questions
 
-图库有六个，来自三个来源，每个来源各有一个验证集和一个测试集，两者不共享图片；验证集留作调参用，本文的分数都在测试集上算。Flickr30k [^young_flickr30k] 和按 Karpathy 划分 [^karpathy_splits] 的 COCO [^lin_coco] 是公开数据，便于别人复现；第三个是从内部数据里随机抽的混合图库，用来反映我们自己数据的分布。每个图库出 300 道题，共 1,800 道。一道题由一到三条「描述 + 框」组成，多条的题要求一张图同时满足每一条。描述越短，图库里对得上的图越多，题就越难，所以题目的描述有长有短，从一个词到完整的一句。各图库的规模和题目的构成见 [Appendix E](#e-benchmark-details)。
+There are six galleries from three sources; each source has a validation gallery and a test gallery, which share no images. The validation galleries are reserved for tuning, and all scores reported here are computed on the test galleries. Flickr30k [^young_flickr30k] and COCO [^lin_coco] in the Karpathy split [^karpathy_splits] are public data, so that others can reproduce the results; the third is a mixed gallery sampled at random from our in-house data, which reflects the distribution of our own data. Each gallery has 300 questions, 1,800 in total. A question consists of one to three "description + box" parts, and a question with several parts requires an image to satisfy all of them. The shorter a description, the more gallery images fit it and the harder the question, so the descriptions vary in length from a single word to a full sentence. The sizes of the galleries and the composition of the questions are given in [Appendix E](#e-benchmark-details).
 
 ### Distractors
 
-为了让位置起作用，每张出题的图都另造 3 张变换图，和原图一起放进图库，变换从裁剪、拉伸、加边、左右镜像和拼图里取。题目的框定在这 4 张中的一张上，这张是答案图；其余 3 张里至少有 2 张，题目说的东西被变换挪出了框（图 7 中标出的两张）。这些干扰图和答案图几乎是同一张图，只是东西不在框里，只看内容、不看框的模型分不开它们。
+To make position matter, every image that a question is written on gets 3 transformed copies, which enter the gallery together with the original; the transformations are drawn from cropping, stretching, padding, horizontal mirroring and collage. The box of the question is defined on one of these 4 images, the answer image; in at least 2 of the other 3, the transformation moves the thing the question describes out of the box (the two marked in Figure 7). These distractors are almost the same image as the answer image, except that the thing is not in the box, so a model that looks only at content and ignores the box cannot tell them apart.
 
 {{< media
 src="assets/benchmark-question.svg"
@@ -191,19 +191,19 @@ caption="Figure 7: One question and the grades of 10 gallery images (schematic).
 
 ### Graded Relevance and Metric
 
-为了区分符合的程度，我们不只认答案图，而是给每道题和图库里的每一张图都标一个等级（图 7）：不符合、沾边、大部分符合、完全符合，记作 0 到 3。这样的标注量人工做不完，等级由开源模型 Qwen3.5-9B 给：把框画在图上，让它逐条描述判断；多条的题从严合成，每一条都完全符合才算完全符合。人只标一小批样本，用来校准。
+To grade relevance, we do not credit the answer image alone but assign a grade to every pair of a question and a gallery image (Figure 7): no match, loosely related, mostly matches and fully matches, written as 0 to 3. This amount of annotation cannot be done by hand, so the grades are given by the open-source model Qwen3.5-9B: the box is drawn on the image and the model judges each description in turn; a question with several parts combines them strictly and counts as a full match only if every part fully matches. People label only a small sample, which is used for calibration.
 
-指标用 nDCG@10 [^jarvelin_ndcg]，等级 $g$ 的增益取 $2^g - 1$；先算每道题，再对所有题取平均。位置已经算在指标里：东西在图里但不在框里的图，大多只能拿到 0 或 1 级。模型参评时，图库里每张图只编码一次，不带框；一道题的每一条是一个查询，一张图的得分是各条相似度的平均。
+The metric is nDCG@10 [^jarvelin_ndcg] with a gain of $2^g - 1$ for grade $g$; it is computed per question and then averaged over all questions. Position is already part of the metric: an image that contains the thing but not inside the box mostly gets grade 0 or 1. When a model is evaluated, every gallery image is encoded once, without a box; each part of a question is one query, and the score of an image is the mean of its similarities to the parts.
 
 ### Human Validation
 
-等级是模型标的，所以我们另外用人工盲测检查这套评测可不可信。三个人在 Flickr30k 验证集上做左右对比：每组并排给出两个模型对同一道题的前 10 名，左右随机摆放，由人判断哪一边更好。在两个模型的评测分数相差 0.05 以上的组里，一个人和评测选同一边的比例是 85–86%，两个人选同一边的比例是 83–84%，也就是说，评测和人的一致程度不低于人和人之间。组数和判定的细节见 [Appendix E](#e-benchmark-details)。
+Because the grades come from a model, we additionally check with a human blind test whether the benchmark can be trusted. Three people made side-by-side comparisons on the Flickr30k validation gallery: each comparison shows the top 10 of two models for the same question next to each other, with left and right assigned at random, and the person judges which side is better. In the comparisons where the benchmark scores of the two models differ by 0.05 or more, a person picks the same side as the benchmark in 85–86% of the cases and two people pick the same side in 83–84%; that is, the benchmark agrees with people no less than people agree with each other. The number of comparisons and the details of the judgment are given in [Appendix E](#e-benchmark-details).
 
 ## Experiments
 
 ### Results on WhatWhereBench
 
-我们把 BBox-SigLIP 和两个不用训练的做法放在一起比，三者的底座都是 SigLIP2 base。第一个是原版 SigLIP2，它只读描述、不看框，代表普通图文检索在这个任务上的水平。第二个是 Sub-region Search 的 3×3 格子 [^jackl_static]：[Related Work](#related-work) 里只有它用的是现成模型，可以直接复现。我们按论文的做法实现，每张图切成 9 个重叠的格子，各用原版 SigLIP2 提一个向量，查询时在和框有重叠的格子里取描述的最高相似度。
+We compare BBox-SigLIP with two training-free approaches; all three are built on SigLIP2 base. The first is SigLIP2 itself, which reads only the description and ignores the box, and represents what ordinary image-text retrieval achieves on this task. The second is the 3×3 grid of Sub-region Search [^jackl_static], the only method in [Related Work](#related-work) that uses off-the-shelf models and can be reproduced directly. We implement it as described in the paper: every image is cut into 9 overlapping cells, each encoded into one vector by SigLIP2, and a query takes the highest similarity of the description among the cells that overlap the box.
 
 | nDCG@10 | Flickr30k test | COCO test | Mix test | Mean |
 |---|---|---|---|---|
@@ -211,7 +211,7 @@ caption="Figure 7: One question and the grades of 10 gallery images (schematic).
 | Sub-region Search | 0.398 | 0.412 | 0.436 | 0.415 |
 | BBox-SigLIP | 0.601 | 0.580 | 0.608 | 0.597 |
 
-BBox-SigLIP 在三个测试集上平均是 0.597，是原版 SigLIP2 的两倍，也高于 Sub-region Search；三个测试集上的排序都一样，差距远大于随机波动。Sub-region Search 用上了框，所以比原版高；但框只能在 9 个固定的格子里挑，每张图还要存 9 个向量，而 BBox-SigLIP 每张图只存 1 个。图 8 是几个真实查询的例子，分数随训练步数的变化见 [Appendix F](#f-training-curve)。
+BBox-SigLIP averages 0.597 over the three test galleries, twice the score of SigLIP2 and above Sub-region Search; the ranking is the same on all three galleries, and the gaps are far larger than random variation. Sub-region Search uses the box and therefore beats SigLIP2, but the box can only select among 9 fixed cells and every image has to store 9 vectors, whereas BBox-SigLIP stores 1 per image. Figure 8 shows examples of real queries, and the score over training steps is given in [Appendix F](#f-training-curve).
 
 {{< media
 src="assets/query-examples.svg"
@@ -220,9 +220,9 @@ caption="Figure 8: Rankings and scores of the two models before and after the bo
 
 ### Results on SPEC
 
-为了在第三方的公开基准上检验位置能力，我们采用 SPEC [^peng_spec] 的绝对位置子集。该子集的图是合成的，每张图只有一个物体，位于 3×3 九个位置之一；共 500 组，每组包含同一物体分别位于九个位置的 9 张图，以及 9 句各描述一个位置的句子。测试为九选一，随机水平是 11.1%，分两个方向：图找文从 9 句中选出与图相符的一句，文找图从 9 张图中选出与句子相符的一张。
+To test the position ability on a third-party public benchmark, we use the absolute-position subset of SPEC [^peng_spec]. Its images are synthetic, each with a single object at one of the nine positions of a 3×3 grid; there are 500 groups, each with 9 images of the same object at the nine positions and 9 sentences that each describe one position. The test is a nine-way choice with a chance level of 11.1%, in two directions: image-to-text picks, among the 9 sentences, the one that matches an image, and text-to-image picks, among the 9 images, the one that matches a sentence.
 
-SPEC 用句子描述位置，而 BBox-SigLIP 用框接收位置，因此我们把格子换成框：以物体所在的格子为框，描述只保留物体名。文找图时，一个查询对同组的 9 张图打分，取分数最高者。图找文时，固定一张图，用同一物体名搭配九个格子的框构成九个查询，取分数最高者；对应到三元组，即固定 $I$ 和 $t$、只改变 $b$。
+SPEC describes the position in a sentence, whereas BBox-SigLIP takes the position as a box, so we turn the grid cells into boxes: the cell that holds the object is the box, and the description keeps only the name of the object. For text-to-image, one query scores the 9 images of its group and the highest score wins. For image-to-text, the image is fixed and nine queries are formed from the same object name with the boxes of the nine cells, and again the highest score wins; in terms of the triple, $I$ and $t$ are fixed and only $b$ varies.
 
 | Model | Position input | Image-to-text | Text-to-image |
 |---|---|---|---|
@@ -232,11 +232,11 @@ SPEC 用句子描述位置，而 BBox-SigLIP 用框接收位置，因此我们�
 | Sub-region Search | Box | 19.3% | 17.6% |
 | BBox-SigLIP | Box | 95.4% | 94.9% |
 
-以框输入位置的 BBox-SigLIP 在两个方向上都在 95% 左右。同样以框输入位置的 Sub-region Search 不到两成：与框有重叠的格子都参与打分，相邻位置因此难以区分。以句子输入位置的模型中，CLIP 和原版 SigLIP2 接近随机水平，SPEC 作者专门微调的 CLIP 也只有三成左右。表中前两行取自 SPEC 论文，原版 SigLIP2 由我们按论文的做法测得，直接读 SPEC 的原句。
+BBox-SigLIP, which takes the position as a box, reaches about 95% in both directions. Sub-region Search, which also takes a box, stays below 20%: every cell that overlaps the box takes part in the score, so neighboring positions are hard to tell apart. Among the models that take the position as a sentence, CLIP and SigLIP2 are close to chance, and even the CLIP fine-tuned by the SPEC authors reaches only about 30%. The first two rows of the table are taken from the SPEC paper; we measured SigLIP2 ourselves following the protocol of the paper, on the original SPEC sentences.
 
 ## Conclusion
 
-本文提出 BBox-SigLIP，用一图一向量的双塔模型完成按内容和位置一起找图的 what-and-where 图像检索。它只在 SigLIP2 的查询一侧加了一个参数不到全模型 1% 的框编码器，在 WhatWhereBench 上的 nDCG@10 为 0.597，是原版 SigLIP2 的两倍，也高于每张图存 9 个向量的 Sub-region Search。为评测这一任务，我们构建了 WhatWhereBench：六个图库、1,800 道题，对整个图库逐张标注等级，并用干扰图使不看框的模型拿不到高分；人工盲测表明，它与人的一致程度不低于人与人之间。在公开基准 SPEC 的绝对位置子集上，以框输入位置的 BBox-SigLIP 图找文和文找图分别为 95.4% 和 94.9%，而以句子输入位置的模型最高只有三成左右。
+We presented BBox-SigLIP, a dual-encoder model with one vector per image for what-and-where image retrieval, the task of finding images by content and position together. It adds to the query side of SigLIP2 only a box encoder with less than 1% of the parameters of the whole model, and reaches an nDCG@10 of 0.597 on WhatWhereBench, twice that of SigLIP2 and above Sub-region Search, which stores 9 vectors per image. To evaluate the task we built WhatWhereBench: six galleries and 1,800 questions, with a grade for every image of the whole gallery and with distractors that keep a model that ignores the box from scoring high; a human blind test shows that it agrees with people no less than people agree with each other. On the absolute-position subset of the public benchmark SPEC, BBox-SigLIP, taking the position as a box, reaches 95.4% image-to-text and 94.9% text-to-image accuracy, whereas the best model that takes the position as a sentence reaches only about 30%.
 
 ## Appendix
 
@@ -275,7 +275,7 @@ SPEC 用句子描述位置，而 BBox-SigLIP 用框接收位置，因此我们�
 
 ### C. Query Encoding Comparison
 
-三组对照都以 SigLIP2 base 为基座，损失和随机种子相同，训 2 万步；分数是 WhatWhereBench 三个测试集平均的 nDCG@10。两组的差在 0.009 以内时分不出高低。
+All three controls build on SigLIP2 base with the same loss and random seed and are trained for 20k steps; the scores are nDCG@10 averaged over the three test galleries of WhatWhereBench. Two controls whose scores differ by no more than 0.009 cannot be told apart.
 
 | Query encoding | nDCG@10 |
 |---|---|
@@ -283,11 +283,11 @@ SPEC 用句子描述位置，而 BBox-SigLIP 用框接收位置，因此我们�
 | Separate encoding, text positions extended to 128 | 0.526 |
 | Separate encoding, the original 64 positions (ours) | **0.534** |
 
-JSON 文本指框和描述写成一段 JSON，整个送进文本编码器。JSON 比只写描述多二十多个 token，所以按 Long-CLIP [^zhang_longclip] 的做法，把文本位置表从 64 线性插值扩到 128。分开编码比 JSON 文本高 0.012；文本位置不扩展，分数不降（+0.009）。
+JSON text means that the box and the description are written as one JSON string, which is fed to the text encoder as a whole. The JSON string is over twenty tokens longer than the description alone, so the text position embeddings are extended from 64 to 128 by linear interpolation, following Long-CLIP [^zhang_longclip]. Separate encoding is 0.012 higher than JSON text; leaving the text positions unextended does not lower the score (+0.009).
 
 ### D. Training Data Details
 
-标注模型的 prompt 和它对图 5 那张训练图的输出如下。类别名带着同名元素的编号，比如 `<woman 1>`。
+The prompt of the annotation model and its output for the training image of Figure 5 are given below. A label carries the index of the element among those with the same name, as in `<woman 1>`.
 
 ```text
 [system]
@@ -310,7 +310,7 @@ Generate the complete JSON containing elements. Every item must contain label, b
 ]
 ```
 
-每张图取 $m = 4$ 个元素，各造一条查询。窗口有 1/3 的概率直接用紧框，其他时候把宽高随机放大 5%–90%。描述的写法按下表的比例抽取。
+We sample $m = 4$ elements per image and build one query from each. With probability 1/3 the window is the tight box as is; otherwise its width and height are enlarged at random by 5%–90%. The style of the description is drawn at the proportions of the table below.
 
 | Style | Share | How it is made |
 |---|---|---|
@@ -319,9 +319,9 @@ Generate the complete JSON containing elements. Every item must contain label, b
 | Keywords | 35% | 2 words (20%) or 3 words (15%) picked from desc |
 | Label | 10% | The label without its number and function words, e.g. flower head |
 
-其中关键词的挑法是：先去掉 123 个虚词和套话词（a、the、featuring、positioned 这一类）；类别名里的词只要在描述里出现过，就先留下一个，保证关键词里有这个东西本身；其余的词按出现次数从多到少补，次数相同时颜色词（共 25 个）优先，再按出现的先后；最后按原文顺序输出。图 5 里花头的描述就这样取成了 deep red bloom。所有描述在进文本编码器之前转成小写，和 SigLIP2 预训练时一致。
+Keywords are picked as follows: 123 function words and filler words (such as a, the, featuring and positioned) are removed first; if words of the label occur in the description, one of them is kept first, so that the keywords include the thing itself; the remaining slots are filled with the other words in descending order of frequency, with color words (25 in total) first among ties and then by order of appearance; finally the picked words are output in their original order. This is how the description of the flower head in Figure 5 became "deep red bloom". All descriptions are lowercased before they enter the text encoder, as in the pretraining of SigLIP2.
 
-每张图前一半的查询（2 条）各配一个挪开的窗口，由 Algorithm 1 给出。两个元素同名，指它们的类别名里有相同的词，比较前先去掉 a、an、the、of、and、with、in、on、part、group、unit 这 11 个词。
+The first half of the queries of each image (2 queries) each get a moved window, given by Algorithm 1. Two elements have the same name if their labels share a word; before the comparison, the 11 words a, an, the, of, and, with, in, on, part, group and unit are removed.
 
 {{< media
 src="assets/algorithm-1.html"
@@ -330,7 +330,7 @@ height="407px"
 
 ### E. Benchmark Details
 
-六个图库的规模见下表。每个图库的 300 道题里，一条、两条、三条「描述 + 框」的题各 180、90、30 道；描述的长短分开出，1 个词、2–3 个词、4–5 个词的各 60 道，其余 120 道保持原长。
+The table below gives the sizes of the six galleries. Of the 300 questions of each gallery, 180, 90 and 30 have one, two and three "description + box" parts; the description lengths are set separately: 60 questions each use 1 word, 2–3 words and 4–5 words, and the remaining 120 keep the original length.
 
 | Gallery | Original images | Transformed copies | Questions |
 |---|---|---|---|
@@ -341,11 +341,11 @@ height="407px"
 | Mix val | 3,000 | 900 | 300 |
 | Mix test | 3,000 | 900 | 300 |
 
-人工盲测共 170 组。在两个模型的评测分数相差 0.05 以上的 108 组里，两个人选同一边的比例是 83–84%，一个人和评测选同一边的比例是 85–86%，三人取多数后和评测一致的比例是 92%。
+The human blind test has 170 comparisons. In the 108 comparisons where the benchmark scores of the two models differ by 0.05 or more, two people pick the same side in 83–84% of the cases, a person and the benchmark pick the same side in 85–86%, and the majority of the three people agrees with the benchmark in 92%.
 
 ### F. Training Curve
 
-分数随训练步数的变化见图 9。只训 2,500 步，分数就超过了 Sub-region Search，这一段占了全部涨幅的一半；之后越涨越慢，15 万步以后的变化已经分不出高低。
+Figure 9 shows the score over training steps. After only 2,500 steps the score already exceeds that of Sub-region Search, and this stretch accounts for half of the total gain; the gain then slows down, and the changes after 150k steps can no longer be told apart.
 
 {{< media
 src="assets/score-vs-steps.svg"
