@@ -101,7 +101,7 @@ caption="Figure 3: Five representative methods that find images. In the top thre
 
 其余四项要找的是图，模型结构却是 $(I, b) \mid t$，任务和结构并不匹配：框到打分时才作用在图上，每张图要存一整张网格或一组区域的特征，查询时逐块比较，计算和存储都是块数的倍数。**Concept Map** [^xu_conceptmap] 和 **Shutterstock 构图检索** [^ranzinger_patent] 离线把每张图切成网格、每格存一份特征，查询时先算关键词和每个格子的匹配度，再按用户给的位置读出分数，框只能对齐到格子边界。**FCN-based Retrieval** [^furuta_segretrieval] 每格存的是类别概率，用户直接画一张语义分割图来查；区域可以是任意形状，但查询只能用固定的 60 个类别。**Sub-region Search** [^kloda_subregion] 把每块的特征换成了现成的 SigLIP 向量，描述因此可以是任意一句话：每张图切成 3×3 的重叠格子或分割出的若干区域，每块存一个向量 [^jackl_static] [^jackl_dynamic]，查询时在和框有重叠的块里取描述的最高相似度，模型都是现成的，没有训练。
 
-以上工作训练的模型都没有公开。可用于评测的公开数据有两份。一份是 Text+Trace Model 所用的 Localized Narratives，它的查询是对整张图的口述和鼠标轨迹，不是用户圈出的框和对应的描述，和本文的任务设定不同，因此不采用。另一份是 Sub-region Search 的水下视频标注 [^kloda_data]，没有附带图片，同样无法采用。
+以上工作里，训练好的模型只有 TASK-former 公开，而它的查询需要一张手绘草图，不能直接用于本文的任务；其余的都没有公开。可用于评测的公开数据有两份。一份是 Text+Trace Model 所用的 Localized Narratives，它的查询是对整张图的口述和鼠标轨迹，不是用户圈出的框和对应的描述，和本文的任务设定不同，因此不采用。另一份是 Sub-region Search 的水下视频标注 [^kloda_data]，没有附带图片，同样无法采用。
 
 ## Method: BBox-SigLIP
 
