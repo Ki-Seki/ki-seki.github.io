@@ -3,7 +3,7 @@ date: '2026-11-13T11:28:01+08:00'
 title: 'BBox-SigLIP: A Better Way to Find Images by What and Where'
 author:
   - Elliot Shichao Song
-summary: 'BBox-SigLIP 按内容和位置一起找图，图库中每张图只存一个向量；在 WhatWhereBench 上的 nDCG@10 为 0.600，是原版 SigLIP2 的两倍。'
+summary: 'BBox-SigLIP 按内容和位置一起找图，图库中每张图只存一个向量；在 WhatWhereBench 上的 nDCG@10 为 0.597，是原版 SigLIP2 的两倍。'
 cover:
   image: "assets/dog-by-the-lake-cover.webp"
   relative: true
@@ -20,7 +20,6 @@ math: true
 
 <!-- TODO：
 奥卡姆剃刀进行删减
-评估的地方 val 不应该参与结果
 数字都太固定，看起来像工程
 参考文献校准 -->
 
@@ -48,7 +47,7 @@ BBox-SigLIP 以 SigLIP2 为基座，只在查询一侧改动，描述照常送�
 
 - **提出 BBox-SigLIP。** 一个按内容和位置一起找图的图文表征模型，图库中每张图只存一个向量。它只在 SigLIP2 的查询一侧加了一个很小的框编码器，参数不到全模型的 1%。同一个模型还能用于另外两个方向：给定图和描述找框，给定图和框找描述（图 2）。
 - **构建评测集 WhatWhereBench。** 六个图库（Flickr30k、COCO 和一个内部的混合图库，各有验证集和测试集），共 1,800 道题。每道题对图库中的每张图都标注了等级，用 nDCG@10 计分；每张出题的图都配有把东西挪出框的干扰图，不看框的模型拿不到高分。三人盲测中，它与人的一致程度不低于人与人之间。
-- **在 WhatWhereBench 和 SPEC 上验证效果。** 在 WhatWhereBench 上，nDCG@10 为 0.600，是原版 SigLIP2（0.300）的两倍，也高于每张图存 9 个向量的 Sub-region Search（0.417）。在公开基准 SPEC 的绝对位置子集上（九选一，随机水平 11.1%），图找文 95.4%，文找图 94.9%；同样以框输入位置的 Sub-region Search 不到两成，以句子输入位置的模型中，SPEC 作者专门微调的 CLIP 最高，为 30.6% / 34.2%。
+- **在 WhatWhereBench 和 SPEC 上验证效果。** 在 WhatWhereBench 上，nDCG@10 为 0.597，是原版 SigLIP2（0.299）的两倍，也高于每张图存 9 个向量的 Sub-region Search（0.415）。在公开基准 SPEC 的绝对位置子集上（九选一，随机水平 11.1%），图找文 95.4%，文找图 94.9%；同样以框输入位置的 Sub-region Search 不到两成，以句子输入位置的模型中，SPEC 作者专门微调的 CLIP 最高，为 30.6% / 34.2%。
 
 ## Problem Definition
 
@@ -215,7 +214,7 @@ $z_{ij}$ 是第 $i$ 条查询和第 $j$ 张图的 logit，$s$ 是 [Problem Defin
 
 [Related Work](#related-work) 里提到的两份公开数据我们都不采用，所以自己建了一个评测集 WhatWhereBench。它考的就是 [Problem Definition](#problem-definition) 里的找图：给定一个图库和一道题，模型给图库里的每张图打一个分，我们看排在最前面的 10 张对不对。
 
-图库有六个，来自三个来源，每个来源各有一个验证集和一个测试集，两者不共享图片。Flickr30k [^young_flickr30k]（1,014 和 1,000 张）和按 Karpathy 划分 [^karpathy_splits] 的 COCO [^lin_coco]（各 5,000 张）是公开数据，便于别人复现；第三个是从内部数据里随机抽的混合图库（各 3,000 张），用来反映我们自己数据的分布。每个图库出 300 道题，共 1,800 道。一道题由 1–3 条「描述 + 框」组成，一条、两条、三条的题约占 60%、30%、10%，多条的题要求一张图同时满足每一条。描述越短，图库里对得上的图越多，题就越难，所以描述的长短分开出：1 个词、2–3 个词、4–5 个词的各 60 道，其余 120 道保持原长。
+图库有六个，来自三个来源，每个来源各有一个验证集和一个测试集，两者不共享图片；验证集留作调参用，本文的分数都在测试集上算。Flickr30k [^young_flickr30k]（1,014 和 1,000 张）和按 Karpathy 划分 [^karpathy_splits] 的 COCO [^lin_coco]（各 5,000 张）是公开数据，便于别人复现；第三个是从内部数据里随机抽的混合图库（各 3,000 张），用来反映我们自己数据的分布。每个图库出 300 道题，共 1,800 道。一道题由 1–3 条「描述 + 框」组成，一条、两条、三条的题约占 60%、30%、10%，多条的题要求一张图同时满足每一条。描述越短，图库里对得上的图越多，题就越难，所以描述的长短分开出：1 个词、2–3 个词、4–5 个词的各 60 道，其余 120 道保持原长。
 
 为了让不看框的模型拿不到高分，每张出题的图都另造 3 张变换图，和原图一起放进图库，变换从裁剪、拉伸、加边、左右镜像和拼图里取。题目的框定在这 4 张中的一张上，这张是答案图；其余 3 张里至少有 2 张，题目说的东西被变换挪出了框（图 7 中标出的两张）。这些干扰图和答案图几乎是同一张图，只是东西不在框里，只看内容、不看框的模型分不开它们。每个图库因此多出 900 张图。
 
@@ -234,26 +233,26 @@ caption="Figure 7: One question and the grades of 10 gallery images (schematic).
 
 我们把 BBox-SigLIP 和两个不用训练的做法放在一起比，三者的底座都是 SigLIP2 base。第一个是原版 SigLIP2，它只读描述、不看框，代表普通图文检索在这个任务上的水平。第二个是 Sub-region Search 的 3×3 格子 [^jackl_static]：[Related Work](#related-work) 里只有它用的是现成模型，可以直接复现。我们按论文的做法实现，每张图切成 9 个重叠的格子，各用原版 SigLIP2 提一个向量，查询时在和框有重叠的格子里取描述的最高相似度。
 
-| nDCG@10 | Flickr30k val | Flickr30k test | COCO val | COCO test | Mix val | Mix test | Mean |
-|---|---|---|---|---|---|---|---|
-| SigLIP2 | 0.297 | 0.272 | 0.280 | 0.280 | 0.323 | 0.344 | 0.300 |
-| Sub-region Search | 0.428 | 0.398 | 0.410 | 0.412 | 0.415 | 0.436 | 0.417 |
-| BBox-SigLIP | 0.589 | 0.601 | 0.590 | 0.580 | 0.630 | 0.608 | 0.600 |
+| nDCG@10 | Flickr30k test | COCO test | Mix test | Mean |
+|---|---|---|---|---|
+| SigLIP2 | 0.272 | 0.280 | 0.344 | 0.299 |
+| Sub-region Search | 0.398 | 0.412 | 0.436 | 0.415 |
+| BBox-SigLIP | 0.601 | 0.580 | 0.608 | 0.597 |
 
-BBox-SigLIP 在六个图库上平均是 0.600，是原版 SigLIP2（0.300）的两倍，比 Sub-region Search（0.417）高 0.183。六个图库上的排序都一样，差距远大于 0.006 的随机波动。Sub-region Search 用上了框，所以比原版高；但框只能在 9 个固定的格子里挑，每张图还要存 9 个向量，而 BBox-SigLIP 每张图只存 1 个。
+BBox-SigLIP 在三个测试集上平均是 0.597，是原版 SigLIP2（0.299）的两倍，比 Sub-region Search（0.415）高 0.181。三个测试集上的排序都一样，差距远大于 0.009 的随机波动。Sub-region Search 用上了框，所以比原版高；但框只能在 9 个固定的格子里挑，每张图还要存 9 个向量，而 BBox-SigLIP 每张图只存 1 个。
 
-分数随训练步数的变化见图 8。训到 2,500 步，分数就从 0.300 涨到 0.448，超过了 Sub-region Search，这一段占了全部涨幅的一半。之后越涨越慢：2 万步是 0.531，10 万步是 0.587，从 10 万步到 20 万步只涨了 0.013，15 万步以后的变化已经分不出高低。
+分数随训练步数的变化见图 8。训到 2,500 步，分数就从 0.299 涨到 0.451，超过了 Sub-region Search，这一段占了全部涨幅的一半。之后越涨越慢：2 万步是 0.532，10 万步是 0.583，从 10 万步到 20 万步只涨了 0.014，15 万步以后的变化已经分不出高低。
 
 {{< media
 src="assets/score-vs-steps.svg"
-caption="Figure 8: Score of BBox-SigLIP over training steps (nDCG@10 averaged over the six galleries). The two dashed lines are the two methods that need no training."
+caption="Figure 8: Score of BBox-SigLIP over training steps (nDCG@10 averaged over the three test galleries). The two dashed lines are the two methods that need no training."
 >}}
 
 图 9 是几个真实查询的例子。
 
 {{< media
 src="assets/query-examples.svg"
-caption="图 9：每句描述各用三张容易混淆的图，换框前后两个模型给出的排序和分数。BBox-SigLIP 的结果跟着框变，原版 SigLIP2 的不变。"
+caption="Figure 9: Rankings and scores of the two models before and after the box changes, with three easily confused images for each description. The results of BBox-SigLIP follow the box; those of SigLIP2 do not."
 >}}
 
 ### SPEC Absolute Position Benchmark
@@ -262,110 +261,97 @@ caption="图 9：每句描述各用三张容易混淆的图，换框前后两个
 
 SPEC 用句子描述位置，而 BBox-SigLIP 用框接收位置，因此我们把格子换成框：以物体所在的格子为框，描述只保留物体名。文找图时，一个查询对同组的 9 张图打分，取分数最高者。图找文时，固定一张图，用同一物体名搭配九个格子的框构成九个查询，取分数最高者；对应到三元组，即固定 $I$ 和 $t$、只改变 $b$。
 
-| 模型 | 位置输入 | 图找文 | 文找图 |
+| Model | Position input | Image-to-text | Text-to-image |
 |---|---|---|---|
-| CLIP | 句子 | 12.6% | 12.3% |
-| SPEC 作者微调的 CLIP | 句子 | 30.6% | 34.2% |
-| 原版 SigLIP2 | 句子 | 12.0% | 11.9% |
-| Sub-region Search | 框 | 19.3% | 17.6% |
-| BBox-SigLIP | 框 | 95.4% | 94.9% |
+| CLIP | Sentence | 12.6% | 12.3% |
+| CLIP fine-tuned by the SPEC authors | Sentence | 30.6% | 34.2% |
+| SigLIP2 | Sentence | 12.0% | 11.9% |
+| Sub-region Search | Box | 19.3% | 17.6% |
+| BBox-SigLIP | Box | 95.4% | 94.9% |
 
 以框输入位置的 BBox-SigLIP 在两个方向上都在 95% 左右。同样以框输入位置的 Sub-region Search 不到两成：与框有重叠的格子都参与打分，相邻位置因此难以区分。以句子输入位置的模型中，CLIP 和原版 SigLIP2 接近随机水平，SPEC 作者专门微调的 CLIP 也只有三成左右。表中前两行取自 SPEC 论文，原版 SigLIP2 由我们按论文的做法测得，直接读 SPEC 的原句。
 
 ## Conclusion
 
-本文提出 BBox-SigLIP，用一图一向量的双塔模型完成按内容和位置一起找图的 what-and-where 图像检索。它只在 SigLIP2 的查询一侧加了一个参数不到全模型 1% 的框编码器，在 WhatWhereBench 上的 nDCG@10 为 0.600，是原版 SigLIP2（0.300）的两倍，也高于每张图存 9 个向量的 Sub-region Search（0.417）。为评测这一任务，我们构建了 WhatWhereBench：六个图库、1,800 道题，对整个图库逐张标注等级，并用干扰图使不看框的模型拿不到高分；人工盲测表明，它与人的一致程度不低于人与人之间。在公开基准 SPEC 的绝对位置子集上，以框输入位置的 BBox-SigLIP 图找文和文找图分别为 95.4% 和 94.9%，而以句子输入位置的模型最高只有三成左右。
+本文提出 BBox-SigLIP，用一图一向量的双塔模型完成按内容和位置一起找图的 what-and-where 图像检索。它只在 SigLIP2 的查询一侧加了一个参数不到全模型 1% 的框编码器，在 WhatWhereBench 上的 nDCG@10 为 0.597，是原版 SigLIP2（0.299）的两倍，也高于每张图存 9 个向量的 Sub-region Search（0.415）。为评测这一任务，我们构建了 WhatWhereBench：六个图库、1,800 道题，对整个图库逐张标注等级，并用干扰图使不看框的模型拿不到高分；人工盲测表明，它与人的一致程度不低于人与人之间。在公开基准 SPEC 的绝对位置子集上，以框输入位置的 BBox-SigLIP 图找文和文找图分别为 95.4% 和 94.9%，而以句子输入位置的模型最高只有三成左右。
 
-## 附录 A：实现细节
+## Appendix
 
-### 概念词
+### A. Model and Training Configuration
 
-**概念词**从元素的类别名里取：转成小写，按字母切词，数字和标点丢掉；去掉 a、an、the、of、and、with、in、on、part、group、unit 这 11 个词；长度超过 3 的词去掉词尾的 s；最后去重。正文图 5 那张训练图的 7 个元素：
-
-| 类别名 | 概念词 |
+| Item | Setting |
 |---|---|
-| `<woman 1>` | woman |
-| `<face 1>` | face |
-| `<lips 1>` | lip |
-| `<hair 1>` | hair |
-| `<rose 1>` | rose |
-| `<flower head 1>` | flower, head |
-| `<stem 1>` | stem |
+| Base model | SigLIP2 base-patch16-naflex |
+| Total parameters | About 377M |
+| Image encoder | 93M parameters |
+| Text encoder | 282M parameters, 197M of them token embeddings (256k tokens × 768 dimensions) |
+| The two new MLPs | 1.46M parameters |
+| Image patches | NaFlex: 16×16 patches at the aspect ratio of the image, at most 1,024 (the official default is 256), the same in training and inference |
+| Text length | At most 64 tokens, as in SigLIP2 |
+| Output | One 768-dimensional vector for an image and one for a query |
+| Fine-tuned | Both encoders |
 
-去 s 的规则很粗，比如 glass 会变成 glas，但比对的两边用的是同一个规则，不受影响。
+两个编码器都改过，所以图库要用 BBox-SigLIP 重新提向量。
 
-概念词只用在一处，给挪开的窗口划禁区：这个元素自己的紧框，加上图里所有和它有共同概念词的元素的框。同样大小的窗口随机试 48 个位置，都和禁区相交，这条查询就不配挪开的窗口。这个办法只认字面相同的词，名字不同的同一种东西认不出来，比如这张图里的 flower head 和 rose。
+| Item | Setting |
+|---|---|
+| GPUs | 8 × NVIDIA RTX PRO 6000 Blackwell Server Edition (96 GB) |
+| Parallelism | Data parallel (DDP), 32 images per GPU per step |
+| Images per step | 256 |
+| Optimizer | AdamW, β = (0.9, 0.98), ε = 1e-8 |
+| Learning rate | 1e-6 for the two encoders; 1e-4 for the two new MLPs |
+| Schedule | 1,000 warmup steps, then cosine decay down to 10% of the peak; laid out for 200k steps |
+| Weight decay | 0.01 |
+| Gradient clipping | 1.0 |
+| Precision | FP32 parameters, BF16 forward pass |
+| Steps | 200k, one pass over about 50M training images |
+| Training time | About 19 hours (about 152 GPU hours) |
 
-### 描述的四种写法
+### B. Query Encoding Details
 
-| 写法 | 比例 | 怎么得到 |
+| Item | Setting |
+|---|---|
+| Box features $\gamma(b)$ | The four coordinates divided by 1000; for each coordinate, sines and cosines at $K = 8$ frequencies (1 to 128 periods); 68 dimensions with the coordinates themselves |
+| Box MLP | 68 → 256 → 256, GELU |
+| Fusion MLP | Input is $u$ and $e$ concatenated, $d + 256$ → $d$ → $d$, GELU; the weights and bias of the last layer are initialized to zero |
+| New parameters | 1.46M in total for base ($d = 768$), 0.4% of the model |
+| Learning rate | 1e-4 for the two MLPs, 1e-6 for the two encoders |
+
+两处细节。正弦和余弦是周期函数，坐标取 0 和取 1 时它们的值完全相同，分不出画面的左边缘和右边缘，所以把坐标本身也放进特征。文本编码器最多读 64 个 token，超过的描述在训练里直接跳过，不截断；20 万步里一共跳过 376 条，不到百万分之二。
+
+### C. Query Encoding Comparison
+
+这里的三组都用 SigLIP2 base、正文的损失和同样的随机种子，训 2 万步；分数是 WhatWhereBench 三个测试集平均的 nDCG@10。两组的差在 0.009 以内时分不出高低。
+
+| Query encoding | nDCG@10 |
+|---|---|
+| JSON text, text positions extended to 128 | 0.513 |
+| Separate encoding, text positions extended to 128 | 0.526 |
+| Separate encoding, the original 64 positions (ours) | **0.534** |
+
+JSON 文本指框和描述写成一段 JSON，整个送进文本编码器。JSON 比只写描述多二十多个 token，所以按 Long-CLIP [^zhang_longclip] 的做法，把文本位置表从 64 线性插值扩到 128。分开编码比 JSON 文本高 0.012；文本位置不扩展，分数不降（+0.009）。
+
+### D. Training Data Details
+
+| Style | Share | How it is made |
 |---|---|---|
-| 完整描述 | 25% | 标注里 desc 的原文 |
-| 第一句 | 30% | desc 的第一句 |
-| 关键词 | 35% | 从 desc 里挑 2 个词（20%）或 3 个词（15%） |
-| 类别名 | 10% | label 去掉编号和虚词，比如 flower head |
+| Full description | 25% | The desc of the annotation as it is |
+| First sentence | 30% | The first sentence of desc |
+| Keywords | 35% | 2 words (20%) or 3 words (15%) picked from desc |
+| Label | 10% | The label without its number and function words, e.g. flower head |
 
 挑关键词的办法：先去掉 123 个虚词和套话词（a、the、featuring、positioned 这一类）；类别名里的词只要在描述里出现过，就先留下一个，保证关键词里有这个东西本身；其余的词按出现次数从多到少补，次数相同时颜色词（共 25 个）优先，再按出现的先后；最后按原文顺序输出。图 5 里花头的描述就这样取成了 deep red bloom。
 
 所有描述在进文本编码器之前转成小写，和 SigLIP2 预训练时一致。
 
-### 查询编码器
+挪开的窗口由 Algorithm 1 给出。两个元素同名，指它们的类别名里有相同的词，比较前先去掉 a、an、the、of、and、with、in、on、part、group、unit 这 11 个词。
 
-| 项目 | 设置 |
-|---|---|
-| 框的特征 $\gamma(b)$ | 四个坐标除以 1000；每个坐标配 $K = 8$ 个频率（1 到 128 个周期）的正弦和余弦，连同坐标本身共 68 维 |
-| 框的 MLP | 68 → 256 → 256，GELU |
-| 融合的 MLP | 输入是 $u$ 和 $e$ 拼在一起，$d + 256$ → $d$ → $d$，GELU；最后一层的权重和偏置初始化为零 |
-| 新增参数量 | base（$d = 768$）时共 146 万，占全模型的 0.4% |
-| 学习率 | 两个 MLP 1e-4，两个编码器 1e-6 |
+{{< media
+src="assets/algorithm-1.html"
+height="407px"
+>}}
 
-两处细节。正弦和余弦是周期函数，坐标取 0 和取 1 时它们的值完全相同，分不出画面的左边缘和右边缘，所以把坐标本身也放进特征。文本编码器最多读 64 个 token，超过的描述在训练里直接跳过，不截断；20 万步里一共跳过 376 条，不到百万分之二。
-
-### 模型参数
-
-| 项目 | 设置 |
-|---|---|
-| 底座 | SigLIP2 base-patch16-naflex |
-| 总参数量 | 约 3.77 亿 |
-| 图像编码器 | 0.93 亿参数 |
-| 文本编码器 | 2.82 亿参数，其中词表嵌入 1.97 亿（25.6 万个词 × 768 维） |
-| 新增的两个 MLP | 146 万参数 |
-| 图像切分 | NaFlex，按原图宽高比切 16×16 的 patch，最多 1,024 个（官方默认 256），训练和推理一致 |
-| 文本长度 | 最多 64 个 token，和 SigLIP2 一样 |
-| 输出向量 | 图和查询各一个 768 维向量 |
-| 微调范围 | 两个编码器都微调 |
-
-两个编码器都改过，所以图库要用 BBox-SigLIP 重新提向量。
-
-### 训练配置
-
-| 项目 | 设置 |
-|---|---|
-| GPU | NVIDIA RTX PRO 6000 Blackwell Server Edition（96 GB），共 8 张 |
-| 并行方式 | 数据并行（DDP），每卡每步 32 张图 |
-| 每步图片数 | 256 |
-| 优化器 | AdamW，β = (0.9, 0.98)，ε = 1e-8 |
-| 学习率 | 两个编码器 1e-6；新加的两个 MLP 1e-4 |
-| 学习率调度 | 预热 1,000 步，之后余弦衰减，最低到峰值的 10%；按 20 万步来排 |
-| weight decay | 0.01 |
-| 梯度裁剪 | 1.0 |
-| 精度 | FP32 参数，BF16 前向 |
-| 步数 | 20 万步，约 5,000 万张训练图各看一遍 |
-| 训练用时 | 约 19 小时（约 152 GPU 小时） |
-
-## 附录 B：查询编码的对照
-
-这里的三组都用 SigLIP2 base、正文的损失和同样的随机种子，训 2 万步；分数是 WhatWhereBench 六个图库平均的 nDCG@10。两组的差在 0.006 以内时分不出高低。
-
-| 查询编码 | nDCG@10 |
-|---|---|
-| JSON 文本，文本位置扩到 128 | 0.519 |
-| 分开编码，文本位置扩到 128 | 0.529 |
-| 分开编码，原有的 64 个位置（正文的做法） | **0.534** |
-
-JSON 文本指框和描述写成一段 JSON，整个送进文本编码器。JSON 比只写描述多二十多个 token，所以按 Long-CLIP [^zhang_longclip] 的做法，把文本位置表从 64 线性插值扩到 128。分开编码比 JSON 文本高 0.010；文本位置不扩展，分数不降（+0.005）。
-
-## 引用
+## Citation
 
 {{< bibtex >}}
 
