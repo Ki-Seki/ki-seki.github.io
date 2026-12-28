@@ -229,14 +229,38 @@
         return null;
       }
       const texts = new Map();
+      const replaced = new Map();
       to.forEach((heading, index) => {
         const id = from[index].id;
+        replaced.set(heading.id, id);
         heading.id = id;
         heading.querySelector(".anchor")?.setAttribute("href", `#${id}`);
         texts.set(id, headingText(heading));
       });
+      // The translator sometimes points an in-page link at a translated
+      // heading's own ID. Where that ID is gone now, the link gets the ID
+      // that replaced it.
+      from.forEach((heading) => replaced.delete(heading.id));
+      content.querySelectorAll("a[href*='#']").forEach((link) => {
+        const id = link.pathname === location.pathname && replaced.get(decodeURIComponent(link.hash.slice(1)));
+        if (id) {
+          link.hash = id;
+        }
+      });
       return texts;
     };
+
+    // A Markdown link to another place on the page is written with the page's
+    // path. With ?lang= in the address the browser would take it for another
+    // page and load that, so such links keep only their fragment.
+    const keepInPage = (content) => {
+      content.querySelectorAll("a[href*='#']").forEach((link) => {
+        if (link.origin === location.origin && link.pathname === location.pathname && !link.search && link.hash.length > 1) {
+          link.setAttribute("href", link.hash);
+        }
+      });
+    };
+    keepInPage(original);
 
     const load = async () => {
       const data = await fetchJSON(script.dataset.src);
@@ -249,7 +273,9 @@
       content.querySelectorAll("iframe").forEach((frame) => {
         frame.loading = "lazy";
       });
-      return { content, title: data.title, caption: data.caption, headings: alignHeadings(content) };
+      const headings = alignHeadings(content);
+      keepInPage(content);
+      return { content, title: data.title, caption: data.caption, headings };
     };
 
     // Where the reader is: the block at the top of the viewport, by its
