@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="760" height="380" viewBox="0 0 760 380" role="img" aria-label="Benchmark score, nDCG@10 averaged over six galleries, against the number of vectors stored per image, on a log scale. FG-CLIP 2 region features: 0.691 with 930 vectors, 0.688 with 238 vectors, 0.665 with 62 vectors, 0.577 with 18 vectors, 0.421 with 5.6 vectors, 0.310 with 1.8 vectors. BBox-SigLIP stores one vector and scores 0.600; Sub-region Search stores nine and scores 0.417; SigLIP2 without the box scores 0.300.">
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="380" viewBox="0 0 760 380" role="img" aria-label="Benchmark score, nDCG@10 averaged over the three test galleries, against the number of vectors stored per image, on a log scale. FG-CLIP 2 region features: 0.696 with 931 vectors, 0.695 with 238 vectors, 0.672 with 62 vectors, 0.582 with 18 vectors, 0.427 with 5.6 vectors, 0.311 with 1.8 vectors. BBox-SigLIP stores one vector and scores 0.597; Sub-region Search stores nine and scores 0.415; SigLIP2 without the box scores 0.299.">
 <rect width="760" height="380" fill="white"/>
 <g font-family="'Helvetica Neue', Helvetica, Arial, 'PingFang SC', sans-serif">
 <line x1="72" y1="288.4" x2="734" y2="288.4" stroke="#e6ebf0" stroke-width="1"/>
@@ -46,25 +46,25 @@
 <rect x="72" y="22" width="662" height="296" fill="none" stroke="#c9d3db" stroke-width="1.3"/>
 <text x="403.0" y="368" text-anchor="middle" font-size="14" fill="#1f2d3a">Vectors stored per image</text>
 <text x="20" y="170.0" transform="rotate(-90 20 170.0)" text-anchor="middle" font-size="14" fill="#1f2d3a">nDCG@10</text>
-<line x1="72" y1="288.6" x2="734" y2="288.6" stroke="#5b6b78" stroke-width="1.5" stroke-dasharray="6 4"/>
-<text x="722" y="280.6" text-anchor="end" font-size="13.5" fill="#5b6b78">SigLIP2, not fine-tuned  <tspan font-weight="700" fill="#1f2d3a">0.300</tspan></text>
-<line x1="132.0" y1="110.9" x2="734" y2="110.9" stroke="#4f8fe8" stroke-width="1.5" stroke-dasharray="6 4" stroke-opacity="0.65"/>
-<polyline points="177.0,282.3 267.0,216.9 357.0,124.3 456.1,72.6 561.3,58.7 668.3,56.7" fill="none" stroke="#5b6b78" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="177.0" cy="282.3" r="4.4" fill="#5b6b78" stroke="white" stroke-width="2"/>
-<text x="181.0" y="270.3" text-anchor="end" font-size="13.5" font-weight="700" fill="#1f2d3a">0.310<tspan font-weight="400" fill="#5b6b78"> at 1.8</tspan></text>
-<circle cx="267.0" cy="216.9" r="4.4" fill="#5b6b78" stroke="white" stroke-width="2"/>
-<text x="256.0" y="208.9" text-anchor="end" font-size="13.5" font-weight="700" fill="#1f2d3a">0.421<tspan font-weight="400" fill="#5b6b78"> at 5.6</tspan></text>
-<circle cx="357.0" cy="124.3" r="4.4" fill="#5b6b78" stroke="white" stroke-width="2"/>
-<text x="370.0" y="141.3" text-anchor="start" font-size="13.5" font-weight="700" fill="#1f2d3a">0.577<tspan font-weight="400" fill="#5b6b78"> at 18</tspan></text>
-<circle cx="456.1" cy="72.6" r="4.4" fill="#5b6b78" stroke="white" stroke-width="2"/>
-<text x="456.1" y="59.6" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1f2d3a">0.665<tspan font-weight="400" fill="#5b6b78"> at 62</tspan></text>
-<circle cx="561.3" cy="58.7" r="4.4" fill="#5b6b78" stroke="white" stroke-width="2"/>
-<text x="561.3" y="45.7" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1f2d3a">0.688<tspan font-weight="400" fill="#5b6b78"> at 238</tspan></text>
-<circle cx="668.3" cy="56.7" r="4.4" fill="#5b6b78" stroke="white" stroke-width="2"/>
-<text x="674.3" y="77.7" text-anchor="end" font-size="13.5" font-weight="700" fill="#1f2d3a">0.691<tspan font-weight="400" fill="#5b6b78"> at 930</tspan></text>
-<text x="525.1" y="97.9" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1f2d3a">FG-CLIP 2, region features</text>
-<circle cx="304.4" cy="219.3" r="4.6" fill="white" stroke="#5b6b78" stroke-width="2.2"/>
-<text x="316.4" y="236.3" text-anchor="start" font-size="13.5" fill="#5b6b78">Sub-region Search  <tspan font-weight="700" fill="#1f2d3a">0.417</tspan></text>
-<circle cx="132.0" cy="110.9" r="6" fill="#4f8fe8" stroke="white" stroke-width="2"/>
-<text x="145.0" y="99.9" text-anchor="start" font-size="14.5" font-weight="700" fill="#1f2d3a">BBox-SigLIP  0.600<tspan font-size="13.5" font-weight="400" fill="#5b6b78"> at 1</tspan></text>
+<line x1="72" y1="289.1" x2="734" y2="289.1" stroke="#5b6b78" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="722" y="281.1" text-anchor="end" font-size="13.5" fill="#5b6b78">SigLIP2, not fine-tuned  <tspan font-weight="700" fill="#1f2d3a">0.299</tspan></text>
+<line x1="132.0" y1="112.8" x2="734" y2="112.8" stroke="#4f8fe8" stroke-width="1.5" stroke-dasharray="6 4" stroke-opacity="0.65"/>
+<polyline points="177.0,281.7 267.0,213.0 357.1,121.6 456.2,68.2 561.4,54.8 668.4,53.8" fill="none" stroke="#5b6b78" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="177.0" cy="281.7" r="4.4" fill="#5b6b78" stroke="white" stroke-width="2"/>
+<text x="181.0" y="269.7" text-anchor="end" font-size="13.5" font-weight="700" fill="#1f2d3a">0.311<tspan font-weight="400" fill="#5b6b78"> at 1.8</tspan></text>
+<circle cx="267.0" cy="213.0" r="4.4" fill="#5b6b78" stroke="white" stroke-width="2"/>
+<text x="256.0" y="205.0" text-anchor="end" font-size="13.5" font-weight="700" fill="#1f2d3a">0.427<tspan font-weight="400" fill="#5b6b78"> at 5.6</tspan></text>
+<circle cx="357.1" cy="121.6" r="4.4" fill="#5b6b78" stroke="white" stroke-width="2"/>
+<text x="370.1" y="138.6" text-anchor="start" font-size="13.5" font-weight="700" fill="#1f2d3a">0.582<tspan font-weight="400" fill="#5b6b78"> at 18</tspan></text>
+<circle cx="456.2" cy="68.2" r="4.4" fill="#5b6b78" stroke="white" stroke-width="2"/>
+<text x="456.2" y="55.2" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1f2d3a">0.672<tspan font-weight="400" fill="#5b6b78"> at 62</tspan></text>
+<circle cx="561.4" cy="54.8" r="4.4" fill="#5b6b78" stroke="white" stroke-width="2"/>
+<text x="561.4" y="41.8" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1f2d3a">0.695<tspan font-weight="400" fill="#5b6b78"> at 238</tspan></text>
+<circle cx="668.4" cy="53.8" r="4.4" fill="#5b6b78" stroke="white" stroke-width="2"/>
+<text x="674.4" y="74.8" text-anchor="end" font-size="13.5" font-weight="700" fill="#1f2d3a">0.696<tspan font-weight="400" fill="#5b6b78"> at 931</tspan></text>
+<text x="525.1" y="99.8" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1f2d3a">FG-CLIP 2, region features</text>
+<circle cx="304.4" cy="220.0" r="4.6" fill="white" stroke="#5b6b78" stroke-width="2.2"/>
+<text x="316.4" y="237.0" text-anchor="start" font-size="13.5" fill="#5b6b78">Sub-region Search  <tspan font-weight="700" fill="#1f2d3a">0.415</tspan></text>
+<circle cx="132.0" cy="112.8" r="6" fill="#4f8fe8" stroke="white" stroke-width="2"/>
+<text x="145.0" y="101.8" text-anchor="start" font-size="14.5" font-weight="700" fill="#1f2d3a">BBox-SigLIP  0.597<tspan font-size="13.5" font-weight="400" fill="#5b6b78"> at 1</tspan></text>
 </g></svg>
