@@ -11,10 +11,10 @@ cover:
   caption: "A dog in the lower right corner. (generated with [ChatGPT Images](https://chatgpt.com/))"
 tags:
   - retrieval
+  - bounding-box
   - siglip
   - contrastive-learning
-  - spatial-reasoning
-  - ANN
+  - benchmark
 math: true
 ---
 
