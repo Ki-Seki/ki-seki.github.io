@@ -94,22 +94,14 @@ experience:
       end: "2026-05"
       mode: "onsite"
       items:
-        - title: {en: "Product Management & Coordination", zh: "产品管理与协作推进"}
+        - title: {en: "AI Products", zh: "AI 产品"}
           text:
-            en: "Authored Product Requirements Documents (PRDs) and worked with a cross-functional engineering team to develop a Talent Relationship Management (TRM) system."
-            zh: "撰写产品需求文档（PRD），并与跨职能工程团队协同推进人才关系管理（TRM）系统研发。"
-        - title: {en: "LLM-Powered Data Pipelines", zh: "LLM 驱动的数据流水线"}
+            en: "Authored Product Requirements Documents (PRDs) and worked with a cross-functional engineering team to develop a Talent Relationship Management (TRM) system; engineered automated workflows to ingest and precisely parse unstructured CVs, leveraging LLM constrained decoding techniques and agentic workflow design."
+            zh: "撰写产品需求文档（PRD），并与跨职能工程团队协同推进人才关系管理（TRM）系统研发；设计并实现自动化流程，完成非结构化简历的高精度解析，结合 LLM 约束解码与 Agent 工作流设计。"
+        - title: {en: "AI Talent Outreach & University Collaboration", zh: "AI 人才与校企合作"}
           text:
-            en: "Engineered automated workflows to ingest and precisely parse unstructured CVs, leveraging LLM constrained decoding techniques and agentic workflow design."
-            zh: "设计并实现自动化流程，完成非结构化简历的高精度解析，结合 LLM 约束解码与 Agent 工作流设计。"
-        - title: {en: "AI Talent Recruiting & Operations", zh: "AI 人才招聘与运营"}
-          text:
-            en: "Supported Ant's talent outreach at major AI venues, providing conference support and organizing a talent networking event at IJCAI 2025 and supporting Ant's exhibition at the 2025 Chinese Congress on Artificial Intelligence (CCAI 2025). Also contributed to several episodes of Ant's academic livestream series, writing teasers and paper explainers (Ant papers at MICRO, HPCA, and ASPLOS) to draw AI talent through social media."
-            zh: "支持蚂蚁在 AI 顶会与行业大会上的人才工作，包括为 IJCAI 2025 提供会议支持并举办人才交流活动，以及为 2025 中国人工智能大会（CCAI 2025）提供参展支持。另参与学术直播栏目“论文秀 Live”多期的内容运营，撰写预热稿与论文解读（涉及 MICRO、HPCA、ASPLOS 等会议的蚂蚁论文），通过自媒体内容吸引 AI 人才关注。"
-        - title: {en: "University–Industry Collaboration & AI Consulting", zh: "校企合作与 AI 咨询"}
-          text:
-            en: "Drove a collaboration between Ant's healthcare business and HKUST's Division of Integrative Systems and Design on ubiquitous sensing for healthcare, surveying the group's research across five areas (respiratory, neurological, musculoskeletal, blood pressure, and food health) and writing the collaboration proposal. Also advised internal business on operational AI integration and crafted technical presentations bridging research and industrial applications."
-            zh: "推动蚂蚁健康与香港科技大学综合系统与设计学部（ISD）在普适感知医疗方向的合作，梳理对方团队在呼吸、神经、骨骼肌肉、血压和食品健康五个方向的研究并撰写合作提案。同时面向内部业务提供 AI 落地咨询，输出技术分享以打通学术研究与产业应用。"
+            en: "Supported Ant's talent outreach at IJCAI 2025 and the Chinese Congress on Artificial Intelligence (CCAI 2025); contributed to several episodes of Ant's academic livestream series, writing teasers and paper explainers; and drove a collaboration proposal between Ant's healthcare business and HKUST's Division of Integrative Systems and Design (ISD) on ubiquitous sensing for healthcare."
+            zh: "支持蚂蚁在 IJCAI 2025 和中国人工智能大会（CCAI 2025）的人才工作；参与学术直播栏目“论文秀 Live”多期的内容运营，撰写预热稿与论文解读；并推动蚂蚁健康与香港科技大学综合系统与设计学部（ISD）在普适感知医疗方向的合作提案。"
 
     - org: {en: "MemTensor", zh: "记忆张量"}
       url: "https://memtensor.com/"
@@ -149,18 +141,10 @@ experience:
           text:
             en: "Researched data mixing ratio strategies and feed-order scheduling algorithms for large-scale corpora; explored dynamic training data selection via vector database and nearest-neighbor retrieval; built high-throughput memmap data preprocessing pipelines; developed a standalone eval server with automatic checkpoint discovery to streamline continuous evaluation; led end-to-end pre-training of 0.5B–3B scale LLMs on a Muxi GPU cluster."
             zh: "深度参与训练数据配比设计与送入顺序调度策略研究；探索基于向量数据库与最近邻检索的动态数据选择策略；构建大规模数据预处理流水线，负责内存映射（memmap）格式数据的批量生成与管理；搭建独立评测服务（eval server），支持自动发现新增 checkpoint 并触发评测；在沐曦 GPU 集群上主导 0.5B–3B 规模模型端到端预训练。"
-        - title: {en: "Open-Source Architecture & Engineering", zh: "开源架构与工程化"}
-          text:
-            en: "Architected scalable, reusable Python packages (e.g. [*UHGEval*](https://github.com/IAAR-Shanghai/UHGEval)) tailored for the PyPI open-source community. Championed clean code standards, modular API design, and maintainability for AI tooling."
-            zh: "设计并维护可扩展、可复用的 Python 包（如 [*UHGEval*](https://github.com/IAAR-Shanghai/UHGEval)），持续推动代码规范、模块化 API 设计与长期可维护性。"
         - title: {en: "Independent Research", zh: "独立研究"}
           text:
-            en: "Pursued independent research on open problems in LLMs (e.g., hallucination evaluation, evaluation instability, and uncontrollable generation), carrying each project from problem formulation and method design through experiments to publication at top-tier venues (ICLR, ACL)."
-            zh: "聚焦前沿难题（如幻觉评测、评测不稳定、生成不可控），独立完成从选题、方法设计、实验到论文发表的完整研究过程，成果发表于 ICLR、ACL 等顶级会议。"
-        - title: {en: "Research Leadership", zh: "研究带队"}
-          text:
-            en: "Led research groups of 3–4 members on key problems in LLM evaluation and controllable generation, setting research directions, dividing the work, and keeping projects on track; this resulted in [*UHGEval*](https://github.com/IAAR-Shanghai/UHGEval), [*Grimoire*](https://github.com/IAAR-Shanghai/Grimoire), [*DATG*](https://github.com/IAAR-Shanghai/DATG), and [*xFinder*](https://github.com/IAAR-Shanghai/xFinder)."
-            zh: "带领 3-4 人研究小组，围绕 LLM 评测与可控生成等关键问题开展研究，确定研究方向、分工并把握进度，完成 [*UHGEval*](https://github.com/IAAR-Shanghai/UHGEval)、[*Grimoire*](https://github.com/IAAR-Shanghai/Grimoire)、[*DATG*](https://github.com/IAAR-Shanghai/DATG)、[*xFinder*](https://github.com/IAAR-Shanghai/xFinder) 等研究工作。"
+            en: "Pursued independent research on open problems in LLMs (e.g., hallucination evaluation, evaluation instability, and uncontrollable generation), leading groups of 3–4 members and carrying each project from problem formulation and method design through experiments to publication at top-tier venues (ICLR, ACL, ICASSP); this resulted in [*UHGEval*](https://github.com/IAAR-Shanghai/UHGEval), [*Grimoire*](https://github.com/IAAR-Shanghai/Grimoire), [*DATG*](https://github.com/IAAR-Shanghai/DATG), [*xFinder*](https://github.com/IAAR-Shanghai/xFinder), an [*internal consistency survey*](https://github.com/IAAR-Shanghai/ICSFSurvey), and [*TurtleBench*](https://github.com/mazzzystar/TurtleBench)."
+            zh: "聚焦前沿难题（如幻觉评测、评测不稳定、生成不可控），带领 3-4 人研究小组走完从选题、方法设计、实验到论文发表的完整研究过程，完成 [*UHGEval*](https://github.com/IAAR-Shanghai/UHGEval)、[*Grimoire*](https://github.com/IAAR-Shanghai/Grimoire)、[*DATG*](https://github.com/IAAR-Shanghai/DATG)、[*xFinder*](https://github.com/IAAR-Shanghai/xFinder)、[*内部一致性综述*](https://github.com/IAAR-Shanghai/ICSFSurvey)、[*TurtleBench*](https://github.com/mazzzystar/TurtleBench) 等研究工作，成果发表于 ICLR、ACL、ICASSP 等顶级会议。"
 
 projects:
   title: {en: "Research & Engineering", zh: "研究与工程"}
