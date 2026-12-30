@@ -66,10 +66,6 @@ h1 { margin: 0; font-size: 24.9pt; line-height: 30pt; }
 
 .heading {
   position: relative;
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 1em;
   /* 2pt of the blank above are the heading's own: at the top of a page, where the blank
      itself is dropped, the tops of tall Chinese letters are then not left on the page before */
   margin-top: calc(var(--section-gap) - 2pt);
@@ -78,10 +74,6 @@ h1 { margin: 0; font-size: 24.9pt; line-height: 30pt; }
 .heading::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 0.4pt; background: var(--ink); }
 h2 { margin: 0; font-size: 12pt; line-height: 15pt; }
 h2 .sc { font-size: 0.8em; text-transform: uppercase; letter-spacing: 0.066em; }
-
-/* beside the title of the papers: what the marks after the authors' names mean */
-.legend { margin: 0; font-size: 9pt; font-style: italic; font-family: var(--kai); }
-.legend span + span { margin-left: 1.2em; }
 
 ul { margin: 0; padding: 0; list-style: none; }
 
@@ -136,9 +128,8 @@ h3 { margin: 0; font-size: inherit; line-height: var(--line); }
 .lines > li { position: relative; padding-left: 7pt; }
 .lines > li + li { margin-top: var(--item-gap); }
 
-/* ---- inside the text: raised marks, compounds kept on one line, Chinese punctuation */
+/* ---- inside the text: compounds kept on one line, Chinese punctuation */
 
-sup { font-size: 0.7em; line-height: 0; }
 .nb { white-space: nowrap; }
 /* the bar between two things: the room the Palatino of macOS gives it, whatever the font */
 .bar { display: inline-block; width: 0.606em; text-align: center; }
@@ -159,7 +150,7 @@ footer p { margin: 0; }
 
 /* ---- Chinese: lines that are italic in English keep their Latin letters and
    digits upright, so that no line mixes slanted and upright text */
-:lang(zh) .when, :lang(zh) .about > span:first-child, :lang(zh) .legend, :lang(zh) footer { font-style: normal; }
+:lang(zh) .when, :lang(zh) .about > span:first-child, :lang(zh) footer { font-style: normal; }
 :lang(zh) em { font-family: var(--kai); }
 
 /* ---- on paper, and when saved as a PDF: the margins belong to the paper, and

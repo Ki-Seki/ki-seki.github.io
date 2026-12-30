@@ -18,18 +18,12 @@ const BAR = ' <span class="bar">|</span> ';
 // last commit that changed it there.
 const SOURCE = { repo: "Ki-Seki/ki-seki.github.io", path: "static/features/cv/cv.yaml" };
 
-// The icon that stands for each kind of link of a paper.
+// The icon that stands for each kind of link of an entry.
 const LINK_ICON = {
-  paper: "book",
+  article: "book",
   code: "github",
-  dataset: "huggingface",
-  models: "huggingface",
-  models_dataset: "huggingface",
-  dataset_creation: "tools",
-  package: "pypi",
+  artifact: "huggingface",
   website: "globe",
-  game: "gamepad",
-  blog: "pennib",
 };
 
 // ---------------------------------------------------------------- small helpers
@@ -132,31 +126,21 @@ const RENDER = {
       esc(t(e.place)),
     ) + bullets(e.items.map((it) => `<strong>${inline(t(it.title))}${esc(W.colon)}</strong>${inline(t(it.text))}`)),
 
-  papers: (e, cv) => {
-    const authors = e.authors.map((author) => {
-      const [, name, mark] = author.match(/^(.*?)([*†]?)$/);
-      const shown = esc(name) + (mark ? `<sup${mark === "†" ? ' class="dagger"' : ""}>${mark}</sup>` : "");
-      return name === cv.person.author_name ? `<strong>${shown}</strong>` : shown;
-    });
-    const venue = e.status ? fill(W.status[e.status], { venue: esc(e.venue) }) : esc(e.venue);
-    const meta = [venue, esc(t(e.role)), e.cited ? fill(W.cited, { n: esc(e.cited) }) : ""].filter(Boolean);
+  // A paper, a piece of open-source work, or both at once. The second row begins with what the work is: the venue
+  // of a published paper, or its kind (under review at a venue, a preprint, an open-source project); then the
+  // role, and citations and stars where there are any. The date is the month the work began; cv.yaml keeps the
+  // entries newest first by it.
+  projects: (e) => {
+    const what = e.kind ? fill(W.kind[e.kind], { venue: esc(e.venue || "") }) : esc(e.venue);
+    const meta = [what, esc(t(e.role)), e.cited ? fill(W.cited, { n: esc(e.cited) }) : "", e.stars ? fill(W.stars, { n: esc(e.stars) }) : ""].filter(Boolean);
     const links = Object.keys(W.link_kinds)
       .filter((kind) => e.links && e.links[kind])
       .map((kind) => iconLink(e.links[kind], LINK_ICON[kind], W.link_kinds[kind]));
     return (
-      head(esc(e.title), e.year, meta.join(BAR), `<span class="links">${links.join("")}</span>`) +
-      bullets([label(W.authors) + authors.join(", "), label(W.contribution) + inline(t(e.contribution))])
+      head(esc(e.title), date(e.date), meta.join(BAR), `<span class="links">${links.join("")}</span>`) +
+      bullets([inline(t(e.contribution))])
     );
   },
-
-  open_source: (e) =>
-    head(
-      `${a(e.url, esc(e.name))}: ${esc(e.tagline)}`,
-      span(e),
-      [esc(t(e.role)), `${icon("star")} ${esc(e.stars)}`].join(BAR),
-      `<span class="links">${iconLink(e.url, "github", W.link_kinds.code)}</span>`,
-    ) +
-    bullets(e.items.map((it) => inline(t(it.text)))),
 };
 
 // Sections whose entries are one line each: a name or a label, then a text.
@@ -165,16 +149,13 @@ const LINES = {
   skills: (e) => label(t(e.label)) + inline(t(e.text)),
 };
 
-function section(key, sec, cv) {
+function section(key, sec) {
   const body = LINES[key]
     ? `<ul class="lines">${sec.entries.map((e) => `<li>${LINES[key](e)}</li>`).join("")}</ul>`
-    : `<ul class="entries">${sec.entries.map((e) => `<li class="entry">${RENDER[key](e, cv)}</li>`).join("")}</ul>`;
+    : `<ul class="entries">${sec.entries.map((e) => `<li class="entry">${RENDER[key](e)}</li>`).join("")}</ul>`;
   // Small capitals as the PDF sets them: the lower-case letters as capitals of a smaller size.
-  const title = esc(t(sec.title)).replace(/[a-z]+/g, '<span class="sc">$&</span>');
-  // Beside the title of the papers: what the marks after the authors' names mean.
-  const marks = Object.entries(W.author_marks).map(([mark, meaning]) => `<span><sup>${mark}</sup> ${esc(meaning)}</span>`);
-  const legend = key === "papers" ? `<p class="legend">${marks.join(" ")}</p>` : "";
-  return `<section><div class="heading"><h2>${title}</h2>${legend}</div>${body}</section>`;
+  const title = t(sec.title).replace(/[a-z]+|[^a-z]+/g, (run) => (/^[a-z]/.test(run) ? `<span class="sc">${run}</span>` : esc(run)));
+  return `<section><div class="heading"><h2>${title}</h2></div>${body}</section>`;
 }
 
 // ---------------------------------------------------------------- the footer
@@ -261,7 +242,7 @@ async function show() {
     document.querySelector("header").innerHTML = masthead(cv.person);
     main.innerHTML = Object.entries(cv)
       .filter(([key]) => key !== "person")
-      .map(([key, sec]) => section(key, sec, cv))
+      .map(([key, sec]) => section(key, sec))
       .join("");
     const known = remembered().day || "";
     foot.innerHTML = footer(known);
