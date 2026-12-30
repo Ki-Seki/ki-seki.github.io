@@ -79,7 +79,7 @@ h1 { margin: 0; font-size: 24.9pt; line-height: 30pt; }
 h2 { margin: 0; font-size: 12pt; line-height: 15pt; }
 h2 .sc { font-size: 0.8em; text-transform: uppercase; letter-spacing: 0.066em; }
 
-/* beside the title of the papers: what the marks after the authors' names mean */
+/* beside the title of the projects: what the marks after the authors' names mean */
 .legend { margin: 0; font-size: 9pt; font-style: italic; font-family: var(--kai); }
 .legend span + span { margin-left: 1.2em; }
 

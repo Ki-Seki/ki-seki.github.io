@@ -1,5 +1,5 @@
 // The icons of the page: the box each is drawn in, and its outline.
-// phone, envelope, globe, book, tools, gamepad, pennib and star are from Font Awesome Free 5
+// phone, envelope, globe, book, tools, gamepad and pennib are from Font Awesome Free 5
 // (fontawesome.com, CC BY 4.0); github, google, huggingface and pypi are from Simple Icons (CC0).
 export default {
   phone: {
@@ -45,9 +45,5 @@ export default {
   pennib: {
     box: "0 -875 1000 1000",
     d: "M267 -604C227 -593 195 -562 182 -523L0 23L29 52L322 -241C316 -253 312 -267 312 -281C312 -333 354 -375 406 -375C458 -375 500 -333 500 -281C500 -229 458 -188 406 -188C392 -188 378 -191 366 -197L73 96L102 125L648 -57C687 -70 718 -102 729 -142L812 -438L562 -688ZM973 -730L855 -848C818 -885 759 -885 722 -848L612 -737L862 -487L973 -598C1010 -635 1010 -693 973 -730Z",
-  },
-  star: {
-    box: "0 -875 1125 1000",
-    d: "M506 -840L379 -582L94 -540C43 -533 22 -469 59 -433L265 -232L217 52C208 103 262 142 307 118L562 -16L818 118C863 142 917 103 908 52L860 -232L1066 -433C1103 -469 1082 -533 1031 -540L746 -582L619 -840C596 -886 529 -887 506 -840Z",
   },
 };

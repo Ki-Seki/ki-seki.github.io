@@ -132,31 +132,23 @@ const RENDER = {
       esc(t(e.place)),
     ) + bullets(e.items.map((it) => `<strong>${inline(t(it.title))}${esc(W.colon)}</strong>${inline(t(it.text))}`)),
 
-  papers: (e, cv) => {
-    const authors = e.authors.map((author) => {
+  // A paper, a piece of open-source work, or both at once: a venue, citations, stars and authors where there are any.
+  projects: (e, cv) => {
+    const authors = (e.authors || []).map((author) => {
       const [, name, mark] = author.match(/^(.*?)([*†]?)$/);
       const shown = esc(name) + (mark ? `<sup${mark === "†" ? ' class="dagger"' : ""}>${mark}</sup>` : "");
       return name === cv.person.author_name ? `<strong>${shown}</strong>` : shown;
     });
-    const venue = e.status ? fill(W.status[e.status], { venue: esc(e.venue) }) : esc(e.venue);
-    const meta = [venue, esc(t(e.role)), e.cited ? fill(W.cited, { n: esc(e.cited) }) : ""].filter(Boolean);
+    const venue = !e.venue ? "" : e.status ? fill(W.status[e.status], { venue: esc(e.venue) }) : esc(e.venue);
+    const meta = [venue, esc(t(e.role)), e.cited ? fill(W.cited, { n: esc(e.cited) }) : "", e.stars ? fill(W.stars, { n: esc(e.stars) }) : ""].filter(Boolean);
     const links = Object.keys(W.link_kinds)
       .filter((kind) => e.links && e.links[kind])
       .map((kind) => iconLink(e.links[kind], LINK_ICON[kind], W.link_kinds[kind]));
     return (
       head(esc(e.title), e.year, meta.join(BAR), `<span class="links">${links.join("")}</span>`) +
-      bullets([label(W.authors) + authors.join(", "), label(W.contribution) + inline(t(e.contribution))])
+      bullets([...(authors.length ? [label(W.authors) + authors.join(", ")] : []), label(W.contribution) + inline(t(e.contribution))])
     );
   },
-
-  open_source: (e) =>
-    head(
-      `${a(e.url, esc(e.name))}: ${esc(e.tagline)}`,
-      span(e),
-      [esc(t(e.role)), `${icon("star")} ${esc(e.stars)}`].join(BAR),
-      `<span class="links">${iconLink(e.url, "github", W.link_kinds.code)}</span>`,
-    ) +
-    bullets(e.items.map((it) => inline(t(it.text)))),
 };
 
 // Sections whose entries are one line each: a name or a label, then a text.
@@ -170,10 +162,10 @@ function section(key, sec, cv) {
     ? `<ul class="lines">${sec.entries.map((e) => `<li>${LINES[key](e)}</li>`).join("")}</ul>`
     : `<ul class="entries">${sec.entries.map((e) => `<li class="entry">${RENDER[key](e, cv)}</li>`).join("")}</ul>`;
   // Small capitals as the PDF sets them: the lower-case letters as capitals of a smaller size.
-  const title = esc(t(sec.title)).replace(/[a-z]+/g, '<span class="sc">$&</span>');
-  // Beside the title of the papers: what the marks after the authors' names mean.
+  const title = t(sec.title).replace(/[a-z]+|[^a-z]+/g, (run) => (/^[a-z]/.test(run) ? `<span class="sc">${run}</span>` : esc(run)));
+  // Beside the title of the projects: what the marks after the authors' names mean.
   const marks = Object.entries(W.author_marks).map(([mark, meaning]) => `<span><sup>${mark}</sup> ${esc(meaning)}</span>`);
-  const legend = key === "papers" ? `<p class="legend">${marks.join(" ")}</p>` : "";
+  const legend = key === "projects" ? `<p class="legend">${marks.join(" ")}</p>` : "";
   return `<section><div class="heading"><h2>${title}</h2>${legend}</div>${body}</section>`;
 }
 

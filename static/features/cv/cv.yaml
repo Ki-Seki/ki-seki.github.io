@@ -129,8 +129,8 @@ experience:
       items:
         - title: {en: "MemOS Development", zh: "MemOS 开发"}
           text:
-            en: "Core contributor to [*MemOS*](https://github.com/MemTensor/MemOS), an operating-system-level memory layer for AI agents, and main author of its initial open-source release. Designed its configuration-driven, factory-based architecture: every component, from LLMs and embedders to vector/graph databases and memory types, is declared in a validated config and instantiated by a factory, so new backends plug in without touching core code. Also drove feature development and open-source engineering (tests, CI/CD, packaging, docs) to enhance long-context handling, state management, and autonomous planning capabilities."
-            zh: "作为核心成员深度参与 [*MemOS*](https://github.com/MemTensor/MemOS)（面向 AI Agent 的操作系统级记忆层）的开发，是其首个开源版本的主要作者。设计了配置驱动、基于工厂模式的整体架构：从 LLM、Embedder 到向量库、图数据库和各类记忆，每个组件都由带校验的配置声明、经工厂实例化，新增后端无需改动核心代码。同时负责功能研发与开源工程化（测试、CI/CD、打包、文档），增强系统的长上下文处理、状态管理与自主规划能力。"
+            en: "Core contributor to [*MemOS*](https://github.com/MemTensor/MemOS), an operating-system-level memory layer for AI agents, and main author of its initial open-source release."
+            zh: "作为核心成员深度参与 [*MemOS*](https://github.com/MemTensor/MemOS)（面向 AI Agent 的操作系统级记忆层）的开发，是其首个开源版本的主要作者。"
 
     - org: {en: "Institute for Advanced Algorithms Research, Shanghai", zh: "上海算法创新研究院"}
       url: "https://www.iaar.ac.cn/"
@@ -166,8 +166,8 @@ experience:
             en: "Led research groups of 3–4 members on key problems in LLM evaluation and controllable generation, setting research directions, dividing the work, and keeping projects on track; this resulted in [*UHGEval*](https://github.com/IAAR-Shanghai/UHGEval), [*Grimoire*](https://github.com/IAAR-Shanghai/Grimoire), [*CTG*](https://github.com/IAAR-Shanghai/DATG), and [*xFinder*](https://github.com/IAAR-Shanghai/xFinder)."
             zh: "带领 3-4 人研究小组，围绕 LLM 评测与可控生成等关键问题开展研究，确定研究方向、分工并把握进度，完成 [*UHGEval*](https://github.com/IAAR-Shanghai/UHGEval)、[*Grimoire*](https://github.com/IAAR-Shanghai/Grimoire)、[*CTG*](https://github.com/IAAR-Shanghai/DATG)、[*xFinder*](https://github.com/IAAR-Shanghai/xFinder) 等研究工作。"
 
-papers:
-  title: {en: "Selected Research Projects", zh: "代表性研究项目"}
+projects:
+  title: {en: "Research & Engineering", zh: "研究与工程"}
   entries:
     - title: "Post-Hoc Reasoning Trace Structures Do Not Reliably Measure Reasoning Quality"
       venue: "AAAI 2027"
@@ -209,15 +209,36 @@ papers:
       status: "under_review"
       role: {en: "Core Member", zh: "核心成员"}
       cited: "375+"
+      stars: "12.5K+"
       year: 2025
       authors: ["Zhiyu Li", "Shichao Song", "Chenyang Xi", "Hanyu Wang", "et al."]
       contribution:
-        en: "Co-developed an operating system memory layer for AI agents to drastically enhance long-context handling, state management, and autonomous planning."
-        zh: "共同研发面向 AI Agent 的操作系统级记忆层，显著增强长上下文处理、状态管理与自主规划能力。"
+        en: "Main author of the initial open-source release: a strictly validated Pydantic config for every module, and a base-class + factory pattern that makes each component swappable by configuration, covering LLMs (OpenAI, Ollama, Hugging Face), embedders, chunkers, parsers, vector and graph databases (Qdrant, Neo4j), and textual, activation (KV-cache), and parametric (LoRA) memories. Implemented core modules such as MemCube, and set up a 60-file test suite, examples, packaging, CI/CD, and contribution guides."
+        zh: "仓库首个开源版本的主要作者：为每个模块设计严格校验的 Pydantic 配置，并用“基类 + 工厂”模式让各组件都能通过配置切换，包括 LLM（OpenAI、Ollama、Hugging Face）、Embedder、Chunker、Parser、向量库与图数据库（Qdrant、Neo4j），以及明文、激活（KV cache）、参数（LoRA）三类记忆。实现 MemCube 等核心模块，并搭建 60 个文件的测试集、示例、打包、CI/CD 与贡献指南。"
       links:
         paper: "https://arxiv.org/abs/2507.03724v3"
         code: "https://github.com/MemTensor/MemOS"
         website: "https://memos.openmem.net/"
+
+    - title: "Outlines: Structured Generation for LLMs"
+      role: {en: "Contributor", zh: "贡献者"}
+      stars: "16.0K+"
+      year: 2025
+      contribution:
+        en: "Added chat-template detection for best-effort chat completion across Transformers, vLLM, MLX-LM, and llama.cpp backends; migrated vLLM offline sampling to the new structured-outputs API."
+        zh: "新增 chat template 检测，使 Transformers、vLLM、MLX-LM、llama.cpp 后端尽力使用 chat completion；将 vLLM 离线采样迁移至新版结构化输出 API。"
+      links:
+        code: "https://github.com/dottxt-ai/outlines"
+
+    - title: "dowhen: Intuitive Code Instrumentation for Python"
+      role: {en: "Contributor", zh: "贡献者"}
+      stars: "1.2K+"
+      year: 2025
+      contribution:
+        en: "Fixed argument resolution for bound methods, added missing type hints, and improved the docs and PyPI publishing workflow."
+        zh: "修复绑定方法的参数解析问题，补充缺失的类型注解，并改进文档与 PyPI 发布流程。"
+      links:
+        code: "https://github.com/gaogaotiantian/dowhen"
 
     - title: "xFinder: Robust and Pinpoint Answer Extraction for Large Language Models"
       venue: "ICLR 2025"
@@ -288,43 +309,6 @@ papers:
         paper: "https://aclanthology.org/2024.acl-long.288/"
         code: "https://github.com/IAAR-Shanghai/UHGEval"
         dataset: "https://huggingface.co/datasets/Ki-Seki/UHGEvalDataset"
-
-open_source:
-  title: {en: "Open-Source Contributions", zh: "开源贡献"}
-  entries:
-    - name: "MemOS"
-      url: "https://github.com/MemTensor/MemOS"
-      tagline: "Memory Operating System for LLM Agents"
-      role: {en: "Core Contributor", zh: "核心贡献者"}
-      stars: "12.5K+"
-      start: "2025"
-      items:
-        - text:
-            en: "Main author of the initial open-source release: a strictly validated Pydantic config for every module, and a base-class + factory pattern that makes each component swappable by configuration, covering LLMs (OpenAI, Ollama, Hugging Face), embedders, chunkers, parsers, vector and graph databases (Qdrant, Neo4j), and textual, activation (KV-cache), and parametric (LoRA) memories. Implemented core modules such as MemCube, and set up a 60-file test suite, examples, packaging, CI/CD, and contribution guides."
-            zh: "仓库首个开源版本的主要作者：为每个模块设计严格校验的 Pydantic 配置，并用“基类 + 工厂”模式让各组件都能通过配置切换，包括 LLM（OpenAI、Ollama、Hugging Face）、Embedder、Chunker、Parser、向量库与图数据库（Qdrant、Neo4j），以及明文、激活（KV cache）、参数（LoRA）三类记忆。实现 MemCube 等核心模块，并搭建 60 个文件的测试集、示例、打包、CI/CD 与贡献指南。"
-
-    - name: "Outlines"
-      url: "https://github.com/dottxt-ai/outlines"
-      tagline: "Structured Generation for LLMs"
-      role: {en: "Core Contributor", zh: "核心贡献者"}
-      stars: "16.0K+"
-      start: "2025"
-      end: "2026"
-      items:
-        - text:
-            en: "Added chat-template detection for best-effort chat completion across Transformers, vLLM, MLX-LM, and llama.cpp backends; migrated vLLM offline sampling to the new structured-outputs API."
-            zh: "新增 chat template 检测，使 Transformers、vLLM、MLX-LM、llama.cpp 后端尽力使用 chat completion；将 vLLM 离线采样迁移至新版结构化输出 API。"
-
-    - name: "dowhen"
-      url: "https://github.com/gaogaotiantian/dowhen"
-      tagline: "Intuitive Code Instrumentation for Python"
-      role: {en: "Contributor", zh: "贡献者"}
-      stars: "1.2K+"
-      start: "2025"
-      items:
-        - text:
-            en: "Fixed argument resolution for bound methods, added missing type hints, and improved the docs and PyPI publishing workflow."
-            zh: "修复绑定方法的参数解析问题，补充缺失的类型注解，并改进文档与 PyPI 发布流程。"
 
 products:
   title: {en: "Personal Products", zh: "个人产品"}
