@@ -224,7 +224,6 @@ projects:
         zh: "把结构化 caption（带框、描述和文字的元素列表）按“计划增量”来监督，使微调后的 captioner 能写出超过常见标注长度的内容，并能续写其他模型的 caption：在 CaptionExam 上多答对 4.1 个点且精度不变，续写后把 Gemini 3 Flash 的 caption 从 37.3% 提到 42.1%。"
 
     - title: "MemOS: A Memory OS for AI System"
-      kind: "under_review"
       venue: "Journal of Machine Learning"
       role: {en: "Core Member", zh: "核心成员"}
       cited: "375+"
