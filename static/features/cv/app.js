@@ -128,7 +128,8 @@ const RENDER = {
 
   // A paper, a piece of open-source work, or both at once. The second row begins with what the work is: the venue
   // of a published paper, or its kind (under review at a venue, a preprint, an open-source project); then the
-  // role, and citations and stars where there are any.
+  // role, and citations and stars where there are any. The date is the month the work began; cv.yaml keeps the
+  // entries newest first by it.
   projects: (e) => {
     const what = e.kind ? fill(W.kind[e.kind], { venue: esc(e.venue || "") }) : esc(e.venue);
     const meta = [what, esc(t(e.role)), e.cited ? fill(W.cited, { n: esc(e.cited) }) : "", e.stars ? fill(W.stars, { n: esc(e.stars) }) : ""].filter(Boolean);
@@ -136,7 +137,7 @@ const RENDER = {
       .filter((kind) => e.links && e.links[kind])
       .map((kind) => iconLink(e.links[kind], LINK_ICON[kind], W.link_kinds[kind]));
     return (
-      head(esc(e.title), e.year, meta.join(BAR), `<span class="links">${links.join("")}</span>`) +
+      head(esc(e.title), date(e.date), meta.join(BAR), `<span class="links">${links.join("")}</span>`) +
       bullets([inline(t(e.contribution))])
     );
   },

@@ -165,24 +165,11 @@ experience:
 projects:
   title: {en: "Research & Engineering", zh: "研究与工程"}
   entries:
-    - title: "BBox-SigLIP: What-and-Where Image Retrieval with One Vector per Image"
-      kind: "under_review"
-      venue: "SIGIR 2027"
-      role: {en: "First Author", zh: "第一作者"}
-      year: 2026
-      contribution:
-        en: "Proposed BBox-SigLIP, which finds images by what and where while the gallery stores only one vector per image; its nDCG@10 on WhatWhereBench is 0.597, twice that of SigLIP2."
-        zh: "提出 BBox-SigLIP，按内容和位置检索图像，而图库中每张图只存一个向量；在 WhatWhereBench 上的 nDCG@10 为 0.597，是 SigLIP2 的两倍。"
-      links:
-        article: "https://ki-seki.github.io/posts/261228-bbox-siglip/"
-        code: "https://github.com/Ki-Seki/bbox-siglip"
-        artifact: "https://huggingface.co/collections/Ki-Seki/bbox-siglip"
-
     - title: "GlyphPeel: State of the Art in Pixel-Level Text Segmentation"
       kind: "under_review"
       venue: "ICML 2027"
       role: {en: "First Author", zh: "第一作者"}
-      year: 2026
+      date: "2026-10"
       contribution:
         en: "Built GlyphPeel, which beats every open-source text segmentation model and Gemini Nano Banana 3, averaging 82.0 foreground IoU over eight test sets."
         zh: "研发 GlyphPeel，超过所有开源文字分割模型和 Gemini Nano Banana 3，在 8 个测试集上的平均前景 IoU 为 82.0。"
@@ -191,10 +178,32 @@ projects:
         code: "https://github.com/Ki-Seki/glyphpeel"
         artifact: "https://huggingface.co/collections/Ki-Seki/glyphpeel"
 
+    - title: "BBox-SigLIP: What-and-Where Image Retrieval with One Vector per Image"
+      kind: "under_review"
+      venue: "SIGIR 2027"
+      role: {en: "First Author", zh: "第一作者"}
+      date: "2026-09"
+      contribution:
+        en: "Proposed BBox-SigLIP, which finds images by what and where while the gallery stores only one vector per image; its nDCG@10 on WhatWhereBench is 0.597, twice that of SigLIP2."
+        zh: "提出 BBox-SigLIP，按内容和位置检索图像，而图库中每张图只存一个向量；在 WhatWhereBench 上的 nDCG@10 为 0.597，是 SigLIP2 的两倍。"
+      links:
+        article: "https://ki-seki.github.io/posts/261228-bbox-siglip/"
+        code: "https://github.com/Ki-Seki/bbox-siglip"
+        artifact: "https://huggingface.co/collections/Ki-Seki/bbox-siglip"
+
+    - title: "DeltaCap: Planned Increments for Structured Captioning"
+      kind: "under_review"
+      venue: "CVPR 2027"
+      role: {en: "First Author", zh: "第一作者"}
+      date: "2026-08"
+      contribution:
+        en: "Supervised structured captions (elements with boxes, descriptions, and text) as planned increments, so that a fine-tuned captioner writes beyond the typical annotation length and can extend other models' captions: +4.1 points on CaptionExam at unchanged precision, and Gemini 3 Flash's captions rise from 37.3% to 42.1% when continued."
+        zh: "把结构化 caption（带框、描述和文字的元素列表）按“计划增量”来监督，使微调后的 captioner 能写出超过常见标注长度的内容，并能续写其他模型的 caption：在 CaptionExam 上多答对 4.1 个点且精度不变，续写后把 Gemini 3 Flash 的 caption 从 37.3% 提到 42.1%。"
+
     - title: "Post-Hoc Reasoning Trace Structures Do Not Reliably Measure Reasoning Quality"
       venue: "AAAI 2027"
       role: {en: "First Author", zh: "第一作者"}
-      year: 2026
+      date: "2026-05"
       contribution:
         en: "Audited three representative reasoning-trace structuring methods and showed that none stably beats a structure-free baseline: structural sophistication is not evidence of validity."
         zh: "对三种代表性推理轨迹结构化方法开展配对有效性审计，发现其均无法稳定超越无结构基线：结构复杂不等于有效。"
@@ -202,11 +211,22 @@ projects:
         code: "https://github.com/Ki-Seki/trace-structure"
         artifact: "https://huggingface.co/datasets/Ki-Seki/ReasoningTracePairs"
 
+    - title: "Outlines: Structured Generation for LLMs"
+      kind: "open_source"
+      role: {en: "Contributor", zh: "贡献者"}
+      stars: "16.0K+"
+      date: "2025-11"
+      contribution:
+        en: "Added chat-template detection for best-effort chat completion across Transformers, vLLM, MLX-LM, and llama.cpp backends; migrated vLLM offline sampling to the new structured-outputs API."
+        zh: "新增 chat template 检测，使 Transformers、vLLM、MLX-LM、llama.cpp 后端尽力使用 chat completion；将 vLLM 离线采样迁移至新版结构化输出 API。"
+      links:
+        code: "https://github.com/dottxt-ai/outlines"
+
     - title: "GIM: Guided Infilling Modeling for Structured Knowledge Mining from LLMs"
       kind: "under_review"
       venue: "SIGMOD 2027"
       role: {en: "First Author", zh: "第一作者"}
-      year: 2026
+      date: "2025-09"
       contribution:
         en: "Proposed Guided Infilling Modeling (GIM), which casts LLM-based structured extraction as constrained infilling so that one decoding pass fills every field of a record in a provably compliant format. Open-sourced a PyPI package, pre-trained models, and evaluation benchmarks."
         zh: "提出 Guided Infilling Modeling（GIM），把基于 LLM 的结构化抽取转化为带约束的填空：一次解码即可按可证明合规的格式填出一条记录的全部字段。开源了 PyPI 工具包、预训练模型与评测基准。"
@@ -214,21 +234,23 @@ projects:
         code: "https://github.com/SculptAI"
         artifact: "https://huggingface.co/collections/Sculpt-AI/gim-models"
 
-    - title: "DeltaCap: Planned Increments for Structured Captioning"
-      kind: "under_review"
-      venue: "CVPR 2027"
-      role: {en: "First Author", zh: "第一作者"}
-      year: 2026
+    - title: "dowhen: Intuitive Code Instrumentation for Python"
+      kind: "open_source"
+      role: {en: "Contributor", zh: "贡献者"}
+      stars: "1.2K+"
+      date: "2025-06"
       contribution:
-        en: "Supervised structured captions (elements with boxes, descriptions, and text) as planned increments, so that a fine-tuned captioner writes beyond the typical annotation length and can extend other models' captions: +4.1 points on CaptionExam at unchanged precision, and Gemini 3 Flash's captions rise from 37.3% to 42.1% when continued."
-        zh: "把结构化 caption（带框、描述和文字的元素列表）按“计划增量”来监督，使微调后的 captioner 能写出超过常见标注长度的内容，并能续写其他模型的 caption：在 CaptionExam 上多答对 4.1 个点且精度不变，续写后把 Gemini 3 Flash 的 caption 从 37.3% 提到 42.1%。"
+        en: "Fixed argument resolution for bound methods, added missing type hints, and improved the docs and PyPI publishing workflow."
+        zh: "修复绑定方法的参数解析问题，补充缺失的类型注解，并改进文档与 PyPI 发布流程。"
+      links:
+        code: "https://github.com/gaogaotiantian/dowhen"
 
     - title: "MemOS: A Memory OS for AI System"
       venue: "Journal of Machine Learning"
       role: {en: "Core Member", zh: "核心成员"}
       cited: "375+"
       stars: "12.5K+"
-      year: 2025
+      date: "2025-05"
       contribution:
         en: "Main author of the initial open-source release: a strictly validated Pydantic config for every module, and a base-class + factory pattern that makes each component swappable by configuration, covering LLMs (OpenAI, Ollama, Hugging Face), embedders, chunkers, parsers, vector and graph databases (Qdrant, Neo4j), and textual, activation (KV-cache), and parametric (LoRA) memories. Implemented core modules such as MemCube, and set up a 60-file test suite, examples, packaging, CI/CD, and contribution guides."
         zh: "仓库首个开源版本的主要作者：为每个模块设计严格校验的 Pydantic 配置，并用“基类 + 工厂”模式让各组件都能通过配置切换，包括 LLM（OpenAI、Ollama、Hugging Face）、Embedder、Chunker、Parser、向量库与图数据库（Qdrant、Neo4j），以及明文、激活（KV cache）、参数（LoRA）三类记忆。实现 MemCube 等核心模块，并搭建 60 个文件的测试集、示例、打包、CI/CD 与贡献指南。"
@@ -237,46 +259,11 @@ projects:
         code: "https://github.com/MemTensor/MemOS"
         website: "https://memos.openmem.net/"
 
-    - title: "Outlines: Structured Generation for LLMs"
-      kind: "open_source"
-      role: {en: "Contributor", zh: "贡献者"}
-      stars: "16.0K+"
-      year: 2025
-      contribution:
-        en: "Added chat-template detection for best-effort chat completion across Transformers, vLLM, MLX-LM, and llama.cpp backends; migrated vLLM offline sampling to the new structured-outputs API."
-        zh: "新增 chat template 检测，使 Transformers、vLLM、MLX-LM、llama.cpp 后端尽力使用 chat completion；将 vLLM 离线采样迁移至新版结构化输出 API。"
-      links:
-        code: "https://github.com/dottxt-ai/outlines"
-
-    - title: "dowhen: Intuitive Code Instrumentation for Python"
-      kind: "open_source"
-      role: {en: "Contributor", zh: "贡献者"}
-      stars: "1.2K+"
-      year: 2025
-      contribution:
-        en: "Fixed argument resolution for bound methods, added missing type hints, and improved the docs and PyPI publishing workflow."
-        zh: "修复绑定方法的参数解析问题，补充缺失的类型注解，并改进文档与 PyPI 发布流程。"
-      links:
-        code: "https://github.com/gaogaotiantian/dowhen"
-
-    - title: "xFinder: Robust and Pinpoint Answer Extraction for Large Language Models"
-      venue: "ICLR 2025"
-      role: {en: "Co-first Author", zh: "共同第一作者"}
-      cited: "50+"
-      year: 2024
-      contribution:
-        en: "Engineered a precise answer extraction framework to significantly improve factual accuracy and reduce hallucinations in complex evaluation systems and RL correctness judgment processes."
-        zh: "构建高精度答案抽取框架，显著提升复杂评测系统与强化学习正确性判别中的事实准确率并降低幻觉。"
-      links:
-        article: "https://iclr.cc/virtual/2025/poster/30821"
-        code: "https://github.com/IAAR-Shanghai/xFinder"
-        artifact: "https://huggingface.co/collections/IAAR-Shanghai/xfinder"
-
     - title: "TurtleBench: Evaluating Top Language Models via Real-World Yes/No Puzzles"
       venue: "ICASSP 2026"
       role: {en: "Co-first Author", zh: "共同第一作者"}
       cited: "10+"
-      year: 2024
+      date: "2024-08"
       contribution:
         en: "Built a real-world lateral thinking puzzle benchmark and evaluation workflow designed to rigorously assess the complex reasoning and deductive capabilities of top LLMs."
         zh: "构建真实世界横向思维谜题基准与评测流程，用于严格评估顶尖 LLM 的复杂推理与演绎能力。"
@@ -290,7 +277,7 @@ projects:
       venue: "Neural Networks"
       role: {en: "First Author", zh: "第一作者"}
       cited: "105+"
-      year: 2024
+      date: "2024-06"
       contribution:
         en: "Systematically reviewed internal consistency and self-feedback methods in LLMs, summarizing core paradigms and open challenges."
         zh: "系统梳理 LLM 内部一致性与自反馈方法，总结核心范式与关键开放问题。"
@@ -298,12 +285,25 @@ projects:
         article: "https://arxiv.org/abs/2407.14507"
         code: "https://github.com/IAAR-Shanghai/ICSFSurvey"
 
+    - title: "xFinder: Robust and Pinpoint Answer Extraction for Large Language Models"
+      venue: "ICLR 2025"
+      role: {en: "Co-first Author", zh: "共同第一作者"}
+      cited: "50+"
+      date: "2024-05"
+      contribution:
+        en: "Engineered a precise answer extraction framework to significantly improve factual accuracy and reduce hallucinations in complex evaluation systems and RL correctness judgment processes."
+        zh: "构建高精度答案抽取框架，显著提升复杂评测系统与强化学习正确性判别中的事实准确率并降低幻觉。"
+      links:
+        article: "https://iclr.cc/virtual/2025/poster/30821"
+        code: "https://github.com/IAAR-Shanghai/xFinder"
+        artifact: "https://huggingface.co/collections/IAAR-Shanghai/xfinder"
+
     - title: "Grimoire is All You Need for Enhancing Large Language Models"
       kind: "preprint"
       venue: "arXiv"
       role: {en: "Co-first Author", zh: "共同第一作者"}
       cited: "15+"
-      year: 2024
+      date: "2024-01"
       contribution:
         en: "Developed SLEICL, a technique utilizing strong LLMs to synthesize skill-specific prompts (“grimoires”) to autonomously enhance the performance of weak LLMs."
         zh: "提出 SLEICL 方法，利用强模型自动合成技能提示（grimoires），以自主提升弱模型性能。"
@@ -315,7 +315,7 @@ projects:
       venue: "ACL 2024"
       role: {en: "First Author (Except Advisor)", zh: "第一作者（除导师外）"}
       cited: "70+"
-      year: 2023
+      date: "2023-11"
       contribution:
         en: "Architected a highly scalable, open-source Python evaluation framework and released a comprehensive dataset containing 5000+ items to rigorously measure hallucination avoidance in Chinese LLMs."
         zh: "构建高可扩展开源 Python 评测框架，并发布 5000+ 条数据集，系统衡量中文 LLM 的幻觉抑制能力。"
