@@ -6,8 +6,8 @@ person:
   github: "https://github.com/Ki-Seki"
   scholar: "https://scholar.google.com/citations?user=6t4_yXMAAAAJ"
   bio:
-    en: "I am a Ph.D. candidate in computer science at Renmin University of China and a research intern at Canva Research. Before that, I interned at Ant Research, MemTensor, and IAAR. My research covers hallucination and reasoning in large language models, as well as image generation, structured generation, and representation learning. I am first or co-first author of papers accepted to ACL, ICLR, AAAI, and ICASSP, and a core contributor to the open-source projects MemOS and Outlines."
-    zh: "我是中国人民大学计算机专业 28 届博士，目前在 Canva Research 做研究实习，此前曾在蚂蚁技术研究院、记忆张量和上海算法创新研究院实习。研究方向包括大语言模型的幻觉与推理，以及图像生成、结构化生成和表征学习。有论文以第一作者或共同第一作者身份被 ACL、ICLR、AAAI 和 ICASSP 录用，同时是开源项目 MemOS 和 Outlines 的核心贡献者。"
+    en: "I am a Ph.D. candidate in computer science at Renmin University of China and a research intern at Canva Research. Before that, I interned at Ant Research, MemTensor, and IAAR. My research covers hallucination and reasoning in large language models, as well as image generation, structured generation, and representation learning. I am first or co-first author of papers accepted to ACL, ICLR, AAAI, and ICASSP, and a contributor to the open-source projects MemOS and Outlines."
+    zh: "我是中国人民大学计算机专业 28 届博士，目前在 Canva Research 做研究实习，此前曾在蚂蚁技术研究院、记忆张量和上海算法创新研究院实习。研究方向包括大语言模型的幻觉与推理，以及图像生成、结构化生成和表征学习。有论文以第一作者或共同第一作者身份被 ACL、ICLR、AAAI 和 ICASSP 录用，同时是开源项目 MemOS 和 Outlines 的贡献者。"
 
 education:
   title: {en: "Education", zh: "教育背景"}
@@ -25,8 +25,8 @@ education:
           title: "professor"
           url: "https://scholar.google.com/citations?user=d0E7YlcAAAAJ"
       focus:
-        en: "Large Language Models, Pre-training, Text-to-Image Models, Structured Generation, Model Evaluation, etc."
-        zh: "大语言模型、预训练、文生图模型、结构化生成、模型评测等"
+        en: "Large Language Models, Pre-training, Image Generation, Structured Generation, Model Evaluation, Agent Memory"
+        zh: "大语言模型、预训练、图像生成、结构化生成、模型评测、Agent 记忆"
 
     - school: {en: "Henan University of Economics and Law", zh: "河南财经政法大学"}
       url: "https://www.huel.edu.cn/index.htm"
@@ -73,9 +73,9 @@ experience:
             zh: "参与 Canva 首个自研图像生成模型 [*Canva Craft*](https://www.canva.com/newsroom/news/canva-craft/)（截至 2026 年 10 月 DesignArena 排名第四）的预训练工作：面向预训练语料构建并维护 5B+ SigLIP2 图像向量的 [GPU IVF-PQ 检索系统](https://ki-seki.github.io/posts/261025-training-data-retrieval/)，支持数据筛选、benchmark 防污染与 bad case 回捞；用 BM25 粗召回 + 向量或规则重排序，为结构化 caption 搭建 JSON-to-JSON 的两阶段检索；为挑选 Image-to-JSON caption 模型的 checkpoint 构建 3K+ 道人工核验的事实问答 benchmark，[*CaptionExam*](https://ki-seki.github.io/posts/261029-captionexam/)；在 sidecar-parquet-ops 数据平台上开发无需 Ray 的 SPMD 向量抽取与 vLLM 标注流水线；用 AI Agent 运维的爬取集群在 79 小时内[爬取 30 亿张网络原图](https://ki-seki.github.io/posts/261107-billion-image-download/)（744 TB）。"
         - title: {en: "Canva Craft 2 Post-training", zh: "Canva Craft 2 后训练"}
           text:
-            en: "Built an anime curation pipeline (top-aesthetic seeds → billion-scale retrieval → Qwen3.5-9B LoRA reward model → GPT judge; 82.9% reward-model/judge agreement) that delivered 11K images into the fine-tuning (SFT) data. From 11K+ archived DesignArena battles, found that prompt adherence and generator strength alone predict 66.2% of anime votes (2,400 pairs), more than any aesthetic judge tested. Across all categories, with a human-checked detail measure, a pixel-level sharpness measure, and box-by-box comparison of checkpoints on identical layouts and seeds, showed in controlled SFT experiments that training-image sharpness transfers to outputs (+22%) while amount of detail does not (under 1% from a 54% gap), which now guides data filtering."
-            zh: "搭建二次元数据筛选流程（顶美种子图 → 十亿级以图搜图 → Qwen3.5-9B LoRA 奖励模型 → GPT 评委；奖励模型与评委一致率 82.9%），交付 1.1 万张精选图并入 SFT 数据。基于归档的 1.1 万余场 DesignArena 对局发现，仅“是否对题 + 生成模型强弱”两项即可预测 66.2% 的二次元投票（2,400 对），高于所有受测美学评委。面向通用品类数据，建立经人工校验的细节度量和像素级锐度度量，在相同布局与随机种子下逐框对比不同 checkpoint，并通过对照 SFT 实验表明：训练图的锐度会传到出图（+22%），细节量则不会（数据相差 54%，出图相差不到 1%），据此指导数据筛选。"
-        - title: {en: "Research", zh: "研究工作"}
+            en: "Built an anime curation pipeline (top-aesthetic seeds → billion-scale retrieval → Qwen3.5-9B LoRA reward model → GPT judge; 82.9% reward-model/judge agreement) that delivered 11K images into the fine-tuning (SFT) data. From 11K+ archived DesignArena battles, found that prompt adherence and generator strength alone predict 66.2% of anime votes (2,400 pairs), more than any aesthetic judge tested. On general-category data, with a human-checked detail measure, a pixel-level sharpness measure, and box-by-box comparison of checkpoints on identical layouts and seeds, showed in controlled SFT experiments that training-image sharpness transfers to outputs (+22%) while amount of detail does not, which now guides data filtering."
+            zh: "搭建二次元数据筛选流程（顶美种子图 → 十亿级以图搜图 → Qwen3.5-9B LoRA 奖励模型 → GPT 评委；奖励模型与评委一致率 82.9%），交付 1.1 万张精选图并入 SFT 数据。基于归档的 1.1 万余场 DesignArena 对局发现，仅“是否对题 + 生成模型强弱”两项即可预测 66.2% 的二次元投票（2,400 对），高于所有受测美学评委。面向通用品类数据，建立经人工校验的细节度量和像素级锐度度量，在相同布局与随机种子下逐框对比不同 checkpoint，并通过对照 SFT 实验表明：训练图的锐度会传到出图（+22%），细节量则不会，据此指导数据筛选。"
+        - title: {en: "Independent Research", zh: "独立研究"}
           text:
             en: "Toward decoupling text rendering from diffusion, built [*GlyphPeel*](https://ki-seki.github.io/posts/261225-glyphpeel/), a state-of-the-art pixel-level text segmentation model; also built [*BBox-SigLIP*](https://ki-seki.github.io/posts/261228-bbox-siglip/), an image-text embedding model that retrieves images by what and where."
             zh: "为把文字渲染与扩散生成解耦，研发了 SOTA 的逐像素文字分割模型 [*GlyphPeel*](https://ki-seki.github.io/posts/261225-glyphpeel/)；另研发了按内容和位置检索图像的图文嵌入模型 [*BBox-SigLIP*](https://ki-seki.github.io/posts/261228-bbox-siglip/)。"
@@ -94,9 +94,9 @@ experience:
       end: "2026-05"
       mode: "onsite"
       items:
-        - title: {en: "Product Management & Leadership", zh: "产品管理与协作推进"}
+        - title: {en: "Product Management & Coordination", zh: "产品管理与协作推进"}
           text:
-            en: "Authored Product Requirements Documents (PRDs) and co-led a cross-functional engineering team to develop a Talent Relationship Management (TRM) system."
+            en: "Authored Product Requirements Documents (PRDs) and worked with a cross-functional engineering team to develop a Talent Relationship Management (TRM) system."
             zh: "撰写产品需求文档（PRD），并与跨职能工程团队协同推进人才关系管理（TRM）系统研发。"
         - title: {en: "LLM-Powered Data Pipelines", zh: "LLM 驱动的数据流水线"}
           text:
@@ -112,7 +112,7 @@ experience:
             zh: "推动蚂蚁健康与香港科技大学综合系统与设计学部（ISD）在普适感知医疗方向的合作，梳理对方团队在呼吸、神经、骨骼肌肉、血压和食品健康五个方向的研究并撰写合作提案。同时面向内部业务提供 AI 落地咨询，输出技术分享以打通学术研究与产业应用。"
 
     - org: {en: "MemTensor", zh: "记忆张量"}
-      url: "https://www.memtensor.com.cn/"
+      url: "https://memtensor.com/"
       logo: "logos/memtensor.png"
       place: {en: "Shanghai, China", zh: "上海，中国"}
       role: {en: "Research Intern", zh: "研究实习生"}
@@ -151,16 +151,16 @@ experience:
             zh: "深度参与训练数据配比设计与送入顺序调度策略研究；探索基于向量数据库与最近邻检索的动态数据选择策略；构建大规模数据预处理流水线，负责内存映射（memmap）格式数据的批量生成与管理；搭建独立评测服务（eval server），支持自动发现新增 checkpoint 并触发评测；在沐曦 GPU 集群上主导 0.5B–3B 规模模型端到端预训练。"
         - title: {en: "Open-Source Architecture & Engineering", zh: "开源架构与工程化"}
           text:
-            en: "Architected scalable, reusable Python packages (e.g. [*UHGEval*](https://github.com/IAAR-Shanghai/UHGEval), [*dowhen*](https://github.com/gaogaotiantian/dowhen), [*outlines*](https://github.com/dottxt-ai/outlines)) tailored for the PyPI open-source community. Championed clean code standards, modular API design, and maintainability for AI tooling."
-            zh: "设计并维护可扩展、可复用的 Python 包（如 [*UHGEval*](https://github.com/IAAR-Shanghai/UHGEval)、[*dowhen*](https://github.com/gaogaotiantian/dowhen)、[*outlines*](https://github.com/dottxt-ai/outlines)），持续推动代码规范、模块化 API 设计与长期可维护性。"
+            en: "Architected scalable, reusable Python packages (e.g. [*UHGEval*](https://github.com/IAAR-Shanghai/UHGEval)) tailored for the PyPI open-source community. Championed clean code standards, modular API design, and maintainability for AI tooling."
+            zh: "设计并维护可扩展、可复用的 Python 包（如 [*UHGEval*](https://github.com/IAAR-Shanghai/UHGEval)），持续推动代码规范、模块化 API 设计与长期可维护性。"
         - title: {en: "Independent Research", zh: "独立研究"}
           text:
             en: "Pursued independent research on open problems in LLMs (e.g., hallucination evaluation, evaluation instability, and uncontrollable generation), carrying each project from problem formulation and method design through experiments to publication at top-tier venues (ICLR, ACL)."
             zh: "聚焦前沿难题（如幻觉评测、评测不稳定、生成不可控），独立完成从选题、方法设计、实验到论文发表的完整研究过程，成果发表于 ICLR、ACL 等顶级会议。"
         - title: {en: "Research Leadership", zh: "研究带队"}
           text:
-            en: "Led research groups of 3–4 members on key problems in LLM evaluation and controllable generation, setting research directions, dividing the work, and keeping projects on track; this resulted in [*UHGEval*](https://github.com/IAAR-Shanghai/UHGEval), [*Grimoire*](https://github.com/IAAR-Shanghai/Grimoire), [*CTG*](https://github.com/IAAR-Shanghai/DATG), and [*xFinder*](https://github.com/IAAR-Shanghai/xFinder)."
-            zh: "带领 3-4 人研究小组，围绕 LLM 评测与可控生成等关键问题开展研究，确定研究方向、分工并把握进度，完成 [*UHGEval*](https://github.com/IAAR-Shanghai/UHGEval)、[*Grimoire*](https://github.com/IAAR-Shanghai/Grimoire)、[*CTG*](https://github.com/IAAR-Shanghai/DATG)、[*xFinder*](https://github.com/IAAR-Shanghai/xFinder) 等研究工作。"
+            en: "Led research groups of 3–4 members on key problems in LLM evaluation and controllable generation, setting research directions, dividing the work, and keeping projects on track; this resulted in [*UHGEval*](https://github.com/IAAR-Shanghai/UHGEval), [*Grimoire*](https://github.com/IAAR-Shanghai/Grimoire), [*DATG*](https://github.com/IAAR-Shanghai/DATG), and [*xFinder*](https://github.com/IAAR-Shanghai/xFinder)."
+            zh: "带领 3-4 人研究小组，围绕 LLM 评测与可控生成等关键问题开展研究，确定研究方向、分工并把握进度，完成 [*UHGEval*](https://github.com/IAAR-Shanghai/UHGEval)、[*Grimoire*](https://github.com/IAAR-Shanghai/Grimoire)、[*DATG*](https://github.com/IAAR-Shanghai/DATG)、[*xFinder*](https://github.com/IAAR-Shanghai/xFinder) 等研究工作。"
 
 projects:
   title: {en: "Research & Engineering", zh: "研究与工程"}
@@ -198,7 +198,7 @@ projects:
       date: "2026-08"
       contribution:
         en: "Supervised structured captions as planned increments, so that a fine-tuned captioner writes beyond the typical annotation length and can extend other models' captions: +4.1 points on CaptionExam at unchanged precision, and Gemini 3 Flash's captions rise from 37.3% to 42.1% when continued."
-        zh: "把结构化 caption按“计划增量”来监督，使微调后的 captioner 能写出超过常见标注长度的内容，并能续写其他模型的 caption：在 CaptionExam 上多答对 4.1 个点且精度不变，续写后把 Gemini 3 Flash 的 caption 从 37.3% 提到 42.1%。"
+        zh: "把结构化 caption 按“计划增量”来监督，使微调后的 captioner 能写出超过常见标注长度的内容，并能续写其他模型的 caption：在 CaptionExam 上多答对 4.1 个点且精度不变，续写后把 Gemini 3 Flash 的 caption 从 37.3% 提到 42.1%。"
 
     - title: "Post-Hoc Reasoning Trace Structures Do Not Reliably Measure Reasoning Quality"
       venue: "AAAI 2027"
@@ -265,8 +265,8 @@ projects:
       cited: "10+"
       date: "2024-08"
       contribution:
-        en: "Built a real-world lateral thinking puzzle benchmark and evaluation workflow designed to rigorously assess the complex reasoning and deductive capabilities of top LLMs."
-        zh: "构建真实世界横向思维谜题基准与评测流程，用于严格评估顶尖 LLM 的复杂推理与演绎能力。"
+        en: "Built TurtleBench from 1,532 real user guesses on the team's online Turtle Soup puzzle platform, each annotated as correct or not, and evaluated nine top LLMs on it; notably, the OpenAI o1 series did not lead."
+        zh: "基于团队线上海龟汤谜题平台的 1,532 条真实用户猜测及其正误标注构建 TurtleBench，并评测了 9 个顶尖 LLM；其中 OpenAI o1 系列并未领先。"
       links:
         article: "https://doi.org/10.1109/ICASSP55912.2026.11464244"
         code: "https://github.com/mazzzystar/TurtleBench"
@@ -285,14 +285,14 @@ projects:
         article: "https://arxiv.org/abs/2407.14507"
         code: "https://github.com/IAAR-Shanghai/ICSFSurvey"
 
-    - title: "xFinder: Robust and Pinpoint Answer Extraction for Large Language Models"
+    - title: "xFinder: Large Language Models as Automated Evaluators for Reliable Evaluation"
       venue: "ICLR 2025"
       role: {en: "Co-first Author", zh: "共同第一作者"}
       cited: "50+"
       date: "2024-05"
       contribution:
-        en: "Engineered a precise answer extraction framework to significantly improve factual accuracy and reduce hallucinations in complex evaluation systems and RL correctness judgment processes."
-        zh: "构建高精度答案抽取框架，显著提升复杂评测系统与强化学习正确性判别中的事实准确率并降低幻觉。"
+        en: "Built xFinder, an evaluator that replaces regular expressions in extracting and matching the key answer in LLM outputs, and the KAF dataset for training and evaluating it; the smallest model (500M parameters) reaches 93.42% extraction accuracy, against 74.38% for RegEx in the best evaluation framework, and 97.61% final judgment accuracy."
+        zh: "构建 xFinder，用模型代替正则表达式从 LLM 输出中抽取并匹配关键答案，并建立 KAF 数据集用于训练和评测；最小的模型（5 亿参数）抽取准确率为 93.42%，最好的评测框架里正则表达式只有 74.38%，最终判断准确率为 97.61%。"
       links:
         article: "https://iclr.cc/virtual/2025/poster/30821"
         code: "https://github.com/IAAR-Shanghai/xFinder"
@@ -305,20 +305,20 @@ projects:
       cited: "15+"
       date: "2024-01"
       contribution:
-        en: "Developed SLEICL, a technique utilizing strong LLMs to synthesize skill-specific prompts (“grimoires”) to autonomously enhance the performance of weak LLMs."
-        zh: "提出 SLEICL 方法，利用强模型自动合成技能提示（grimoires），以自主提升弱模型性能。"
+        en: "Developed SLEICL, in which a strong LLM learns from examples and summarizes the skill into a prompt (a “grimoire”) for weak LLMs to use; on up to eight datasets with five models, weak LLMs consistently improve over their own zero-shot and few-shot results, and some surpass zero-shot GPT-4-1106-preview."
+        zh: "提出 SLEICL：由强模型从示例中学习并把技能总结成提示（grimoire），交给弱模型使用；在最多 8 个数据集、5 个模型上，弱模型稳定超过自身的 zero-shot 和 few-shot 结果，部分还超过 zero-shot 的 GPT-4-1106-preview。"
       links:
         article: "https://arxiv.org/abs/2401.03385"
         code: "https://github.com/IAAR-Shanghai/Grimoire"
 
     - title: "UHGEval: Benchmarking the Hallucination of Chinese Large Language Models via Unconstrained Generation"
       venue: "ACL 2024"
-      role: {en: "First Author (Except Advisor)", zh: "第一作者（除导师外）"}
+      role: {en: "First Student Author", zh: "导师外第一作者"}
       cited: "70+"
       date: "2023-11"
       contribution:
-        en: "Architected a highly scalable, open-source Python evaluation framework and released a comprehensive dataset containing 5000+ items to rigorously measure hallucination avoidance in Chinese LLMs."
-        zh: "构建高可扩展开源 Python 评测框架，并发布 5000+ 条数据集，系统衡量中文 LLM 的幻觉抑制能力。"
+        en: "Built UHGEval, a Chinese hallucination benchmark of 5000+ items in which the hallucinations come from LLMs generating with minimal restrictions rather than from induced or deliberately altered text, with an open-source Python framework for scalable, reproducible evaluation; evaluated prominent Chinese LLMs and the GPT series."
+        zh: "构建 UHGEval：5000+ 条中文幻觉评测数据，幻觉来自 LLM 在极少限制下的生成，而非定向诱导或刻意改写原文；配套开源 Python 评测框架，支持可扩展、可复现的实验，并评测了主流中文大模型与 GPT 系列。"
       links:
         article: "https://aclanthology.org/2024.acl-long.288/"
         code: "https://github.com/IAAR-Shanghai/UHGEval"
@@ -356,8 +356,8 @@ skills:
   entries:
     - label: {en: "Research Areas", zh: "研究方向"}
       text:
-        en: "Large Language Models, Text-to-Image Models, Structured Generation, Representation Learning, Hallucination Mitigation, AI Agents"
-        zh: "大语言模型、文生图模型、结构化生成、表征学习、幻觉缓解、AI Agents"
+        en: "Large Language Models, Image Generation, Structured Generation, Representation Learning, Hallucination Mitigation, AI Agents"
+        zh: "大语言模型、图像生成、结构化生成、表征学习、幻觉缓解、AI Agents"
 
     - label: {en: "Machine Learning", zh: "机器学习"}
       text:
