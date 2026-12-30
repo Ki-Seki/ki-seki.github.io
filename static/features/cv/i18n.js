@@ -13,9 +13,13 @@ export default {
     focus: "Focus",
     mentor: "Mentor",
     mentors: "Mentors",
-    contribution: "Contribution",
     cited: "Cited by {n}",
     stars: "GitHub Stars {n}",
+    kind: {
+      under_review: "{venue} (Under Review)",
+      preprint: "{venue} Preprint",
+      open_source: "Open-Source Project",
+    },
     present: "Present",
     date: "{month} {year}",
     day: "{month} {day}, {year}",
@@ -28,10 +32,6 @@ export default {
       onsite: "Onsite",
       remote: "Remote",
       hybrid: "Hybrid",
-    },
-    status: {
-      under_review: "{venue} (Under Review)",
-      preprint: "{venue} Preprint",
     },
     link_kinds: {
       paper: "Paper",
@@ -59,9 +59,13 @@ export default {
     focus: "研究方向",
     mentor: "导师",
     mentors: "导师",
-    contribution: "贡献",
     cited: "被引 {n}",
     stars: "GitHub Star {n}",
+    kind: {
+      under_review: "{venue} 在审",
+      preprint: "{venue} 预印本",
+      open_source: "开源项目",
+    },
     present: "今",
     date: "{year} 年 {month} 月",
     day: "{year} 年 {month} 月 {day} 日",
@@ -74,10 +78,6 @@ export default {
       onsite: "线下",
       remote: "远程",
       hybrid: "混合办公",
-    },
-    status: {
-      under_review: "{venue} 在审",
-      preprint: "{venue} 预印本",
     },
     link_kinds: {
       paper: "论文",

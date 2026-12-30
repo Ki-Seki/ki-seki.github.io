@@ -180,8 +180,8 @@ projects:
         dataset: "https://huggingface.co/datasets/Ki-Seki/ReasoningTracePairs"
 
     - title: "GIM: Guided Infilling Modeling for Structured Knowledge Mining from LLMs"
+      kind: "under_review"
       venue: "SIGMOD 2027"
-      status: "under_review"
       role: {en: "First Author", zh: "第一作者"}
       year: 2026
       contribution:
@@ -192,8 +192,8 @@ projects:
         models: "https://huggingface.co/collections/Sculpt-AI/gim-models"
 
     - title: "DeltaCap: Planned Increments for Structured Captioning"
+      kind: "under_review"
       venue: "CVPR 2027"
-      status: "under_review"
       role: {en: "First Author", zh: "第一作者"}
       year: 2026
       contribution:
@@ -201,8 +201,8 @@ projects:
         zh: "把结构化 caption（带框、描述和文字的元素列表）按“计划增量”来监督，使微调后的 captioner 能写出超过常见标注长度的内容，并能续写其他模型的 caption：在 CaptionExam 上多答对 4.1 个点且精度不变，续写后把 Gemini 3 Flash 的 caption 从 37.3% 提到 42.1%。"
 
     - title: "MemOS: A Memory OS for AI System"
+      kind: "under_review"
       venue: "Journal of Machine Learning"
-      status: "under_review"
       role: {en: "Core Member", zh: "核心成员"}
       cited: "375+"
       stars: "12.5K+"
@@ -216,6 +216,7 @@ projects:
         website: "https://memos.openmem.net/"
 
     - title: "Outlines: Structured Generation for LLMs"
+      kind: "open_source"
       role: {en: "Contributor", zh: "贡献者"}
       stars: "16.0K+"
       year: 2025
@@ -226,6 +227,7 @@ projects:
         code: "https://github.com/dottxt-ai/outlines"
 
     - title: "dowhen: Intuitive Code Instrumentation for Python"
+      kind: "open_source"
       role: {en: "Contributor", zh: "贡献者"}
       stars: "1.2K+"
       year: 2025
@@ -262,8 +264,8 @@ projects:
         dataset: "https://huggingface.co/datasets/Duguce/TurtleBench1.5k"
 
     - title: "Internal Consistency and Self-Feedback in Large Language Models: A Survey"
+      kind: "under_review"
       venue: "Neural Networks"
-      status: "under_review"
       role: {en: "First Author", zh: "第一作者"}
       cited: "105+"
       year: 2024
@@ -275,8 +277,8 @@ projects:
         code: "https://github.com/IAAR-Shanghai/ICSFSurvey"
 
     - title: "Grimoire is All You Need for Enhancing Large Language Models"
+      kind: "preprint"
       venue: "arXiv"
-      status: "preprint"
       role: {en: "Co-first Author", zh: "共同第一作者"}
       cited: "15+"
       year: 2024
