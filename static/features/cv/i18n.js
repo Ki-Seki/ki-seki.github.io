@@ -13,7 +13,6 @@ export default {
     focus: "Focus",
     mentor: "Mentor",
     mentors: "Mentors",
-    authors: "Authors",
     contribution: "Contribution",
     cited: "Cited by {n}",
     stars: "GitHub Stars {n}",
@@ -25,10 +24,6 @@ export default {
     colon: ": ",
     comma: ", ",
     and: " and ",
-    author_marks: {
-      "*": "First or co-first author",
-      "†": "Corresponding author",
-    },
     mode: {
       onsite: "Onsite",
       remote: "Remote",
@@ -64,7 +59,6 @@ export default {
     focus: "研究方向",
     mentor: "导师",
     mentors: "导师",
-    authors: "作者",
     contribution: "贡献",
     cited: "被引 {n}",
     stars: "GitHub Star {n}",
@@ -76,10 +70,6 @@ export default {
     colon: "：",
     comma: "，",
     and: "、",
-    author_marks: {
-      "*": "第一作者或共同第一作者",
-      "†": "通讯作者",
-    },
     mode: {
       onsite: "线下",
       remote: "远程",
