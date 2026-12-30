@@ -74,14 +74,10 @@ experience:
           text:
             en: "Lead the fine-tuning (SFT) data research in two directions, aesthetics for the anime category and image detail across all categories. Built an anime curation pipeline (top-aesthetic seeds → billion-scale retrieval → Qwen3.5-9B LoRA reward model → GPT judge; 82.9% reward-model/judge agreement) that delivered 11K images into the SFT data. From 11K+ archived DesignArena battles, found that prompt adherence and generator strength alone predict 66.2% of anime votes (2,400 pairs), more than any aesthetic judge tested. With a human-checked detail measure, a pixel-level sharpness measure, and box-by-box comparison of checkpoints on identical layouts and seeds, showed in controlled SFT experiments that training-image sharpness transfers to outputs (+22%) while amount of detail does not (under 1% from a 54% gap), which now guides data filtering."
             zh: "负责 SFT（微调）数据研究的两个方向，即二次元品类的美学和通用品类的图像细节。搭建二次元数据筛选流程（顶美种子图 → 十亿级以图搜图 → Qwen3.5-9B LoRA 奖励模型 → GPT 评委；奖励模型与评委一致率 82.9%），交付 1.1 万张精选图并入 SFT 数据。基于归档的 1.1 万余场 DesignArena 对局发现，仅“是否对题 + 生成模型强弱”两项即可预测 66.2% 的二次元投票（2,400 对），高于所有受测美学评委。建立经人工校验的细节度量和像素级锐度度量，在相同布局与随机种子下逐框对比不同 checkpoint，并通过对照 SFT 实验表明：训练图的锐度会传到出图（+22%），细节量则不会（数据相差 54%，出图相差不到 1%），据此指导数据筛选。"
-        - title: {en: "Text Rendering (GlyphPeel)", zh: "文字渲染（GlyphPeel）"}
+        - title: {en: "Research", zh: "研究工作"}
           text:
-            en: "Toward decoupling text rendering from diffusion, turned cheap text boxes into pixel-level stroke labels (in-box color clustering + pretrained segmenters, no new manual annotation) and trained a general text stroke segmentation model on 80K images. State of the art across 8 benchmarks (5,897 images): 78.1 average fgIoU (+5.2 over the best released model) at less than half its missed-word rate, and +10.7 fgIoU on MLD-TS, our new multilingual design benchmark covering five scripts."
-            zh: "为把文字渲染与扩散生成解耦，利用现成的文字框生成逐像素笔画标签（框内颜色聚类 + 预训练分割模型，无需新增人工标注），并用 8 万张图训练出通用文字笔画分割模型。在 8 个测试集（5,897 张图）上达到 SOTA：平均 fgIoU 78.1（比最强已开源模型高 5.2），漏词率不到其一半；在自建的五种文字多语言设计图基准 MLD-TS 上领先 10.7 fgIoU。"
-        - title: {en: "Coordinate-Aware Region Retrieval (BBox-SigLIP)", zh: "坐标感知的区域检索（BBox-SigLIP）"}
-          text:
-            en: "Fine-tuned SigLIP2 with a masked pairwise sigmoid contrastive loss and wrong-box/wrong-location hard negatives so that bbox+description JSON queries retrieve images by region. Trained on 1M images, it ranks the correct box above a wrong box on the same image 97.9% of the time and improves weighted R@5 across five query types by 2.4× (26.8 → 63.8)."
-            zh: "基于 SigLIP2，用带掩码的成对 sigmoid 对比损失训练，并构造错误框、错误位置两类困难负样本，使模型支持以“bbox + 描述”的 JSON 查询检索图像区域。在 100 万张图像上训练后，同图正确框相对错位框的空间判别准确率达 97.9%，五类查询的加权 R@5 提升 2.4 倍（26.8 → 63.8）。"
+            en: "Toward decoupling text rendering from diffusion, built [*GlyphPeel*](https://ki-seki.github.io/posts/261225-glyphpeel/), a state-of-the-art pixel-level text segmentation model; also built [*BBox-SigLIP*](https://ki-seki.github.io/posts/261228-bbox-siglip/), an image-text embedding model that retrieves images by what and where."
+            zh: "为把文字渲染与扩散生成解耦，研发了 SOTA 的逐像素文字分割模型 [*GlyphPeel*](https://ki-seki.github.io/posts/261225-glyphpeel/)；另研发了按内容和位置检索图像的图文嵌入模型 [*BBox-SigLIP*](https://ki-seki.github.io/posts/261228-bbox-siglip/)。"
 
     - org: {en: "Ant Group", zh: "蚂蚁集团"}
       url: "https://www.antgroup.com/en"
@@ -168,6 +164,32 @@ experience:
 projects:
   title: {en: "Research & Engineering", zh: "研究与工程"}
   entries:
+    - title: "BBox-SigLIP: What-and-Where Image Retrieval with One Vector per Image"
+      kind: "under_review"
+      venue: "SIGIR 2027"
+      role: {en: "First Author", zh: "第一作者"}
+      year: 2026
+      contribution:
+        en: "Proposed BBox-SigLIP, which finds images by what and where while the gallery stores only one vector per image; its nDCG@10 on WhatWhereBench is 0.597, twice that of SigLIP2."
+        zh: "提出 BBox-SigLIP，按内容和位置检索图像，而图库中每张图只存一个向量；在 WhatWhereBench 上的 nDCG@10 为 0.597，是 SigLIP2 的两倍。"
+      links:
+        article: "https://ki-seki.github.io/posts/261228-bbox-siglip/"
+        code: "https://github.com/Ki-Seki/bbox-siglip"
+        artifact: "https://huggingface.co/collections/Ki-Seki/bbox-siglip"
+
+    - title: "GlyphPeel: State of the Art in Pixel-Level Text Segmentation"
+      kind: "under_review"
+      venue: "ICML 2027"
+      role: {en: "First Author", zh: "第一作者"}
+      year: 2026
+      contribution:
+        en: "Built GlyphPeel, which beats every open-source text segmentation model and Gemini Nano Banana 3, averaging 82.0 foreground IoU over eight test sets."
+        zh: "研发 GlyphPeel，超过所有开源文字分割模型和 Gemini Nano Banana 3，在 8 个测试集上的平均前景 IoU 为 82.0。"
+      links:
+        article: "https://ki-seki.github.io/posts/261225-glyphpeel/"
+        code: "https://github.com/Ki-Seki/glyphpeel"
+        artifact: "https://huggingface.co/collections/Ki-Seki/glyphpeel"
+
     - title: "Post-Hoc Reasoning Trace Structures Do Not Reliably Measure Reasoning Quality"
       venue: "AAAI 2027"
       role: {en: "First Author", zh: "第一作者"}
@@ -177,7 +199,7 @@ projects:
         zh: "对三种代表性推理轨迹结构化方法开展配对有效性审计，发现其均无法稳定超越无结构基线：结构复杂不等于有效。"
       links:
         code: "https://github.com/Ki-Seki/trace-structure"
-        dataset: "https://huggingface.co/datasets/Ki-Seki/ReasoningTracePairs"
+        artifact: "https://huggingface.co/datasets/Ki-Seki/ReasoningTracePairs"
 
     - title: "GIM: Guided Infilling Modeling for Structured Knowledge Mining from LLMs"
       kind: "under_review"
@@ -189,7 +211,7 @@ projects:
         zh: "提出 Guided Infilling Modeling（GIM），把基于 LLM 的结构化抽取转化为带约束的填空：一次解码即可按可证明合规的格式填出一条记录的全部字段。开源了 PyPI 工具包、预训练模型与评测基准。"
       links:
         code: "https://github.com/SculptAI"
-        models: "https://huggingface.co/collections/Sculpt-AI/gim-models"
+        artifact: "https://huggingface.co/collections/Sculpt-AI/gim-models"
 
     - title: "DeltaCap: Planned Increments for Structured Captioning"
       kind: "under_review"
@@ -211,7 +233,7 @@ projects:
         en: "Main author of the initial open-source release: a strictly validated Pydantic config for every module, and a base-class + factory pattern that makes each component swappable by configuration, covering LLMs (OpenAI, Ollama, Hugging Face), embedders, chunkers, parsers, vector and graph databases (Qdrant, Neo4j), and textual, activation (KV-cache), and parametric (LoRA) memories. Implemented core modules such as MemCube, and set up a 60-file test suite, examples, packaging, CI/CD, and contribution guides."
         zh: "仓库首个开源版本的主要作者：为每个模块设计严格校验的 Pydantic 配置，并用“基类 + 工厂”模式让各组件都能通过配置切换，包括 LLM（OpenAI、Ollama、Hugging Face）、Embedder、Chunker、Parser、向量库与图数据库（Qdrant、Neo4j），以及明文、激活（KV cache）、参数（LoRA）三类记忆。实现 MemCube 等核心模块，并搭建 60 个文件的测试集、示例、打包、CI/CD 与贡献指南。"
       links:
-        paper: "https://arxiv.org/abs/2507.03724v3"
+        article: "https://arxiv.org/abs/2507.03724v3"
         code: "https://github.com/MemTensor/MemOS"
         website: "https://memos.openmem.net/"
 
@@ -246,9 +268,9 @@ projects:
         en: "Engineered a precise answer extraction framework to significantly improve factual accuracy and reduce hallucinations in complex evaluation systems and RL correctness judgment processes."
         zh: "构建高精度答案抽取框架，显著提升复杂评测系统与强化学习正确性判别中的事实准确率并降低幻觉。"
       links:
-        paper: "https://iclr.cc/virtual/2025/poster/30821"
+        article: "https://iclr.cc/virtual/2025/poster/30821"
         code: "https://github.com/IAAR-Shanghai/xFinder"
-        models_dataset: "https://huggingface.co/collections/IAAR-Shanghai/xfinder"
+        artifact: "https://huggingface.co/collections/IAAR-Shanghai/xfinder"
 
     - title: "TurtleBench: Evaluating Top Language Models via Real-World Yes/No Puzzles"
       venue: "ICASSP 2026"
@@ -259,9 +281,9 @@ projects:
         en: "Built a real-world lateral thinking puzzle benchmark and evaluation workflow designed to rigorously assess the complex reasoning and deductive capabilities of top LLMs."
         zh: "构建真实世界横向思维谜题基准与评测流程，用于严格评估顶尖 LLM 的复杂推理与演绎能力。"
       links:
-        paper: "https://doi.org/10.1109/ICASSP55912.2026.11464244"
+        article: "https://doi.org/10.1109/ICASSP55912.2026.11464244"
         code: "https://github.com/mazzzystar/TurtleBench"
-        dataset: "https://huggingface.co/datasets/Duguce/TurtleBench1.5k"
+        artifact: "https://huggingface.co/datasets/Duguce/TurtleBench1.5k"
 
     - title: "Internal Consistency and Self-Feedback in Large Language Models: A Survey"
       kind: "under_review"
@@ -273,7 +295,7 @@ projects:
         en: "Systematically reviewed internal consistency and self-feedback methods in LLMs, summarizing core paradigms and open challenges."
         zh: "系统梳理 LLM 内部一致性与自反馈方法，总结核心范式与关键开放问题。"
       links:
-        paper: "https://arxiv.org/abs/2407.14507"
+        article: "https://arxiv.org/abs/2407.14507"
         code: "https://github.com/IAAR-Shanghai/ICSFSurvey"
 
     - title: "Grimoire is All You Need for Enhancing Large Language Models"
@@ -286,7 +308,7 @@ projects:
         en: "Developed SLEICL, a technique utilizing strong LLMs to synthesize skill-specific prompts (“grimoires”) to autonomously enhance the performance of weak LLMs."
         zh: "提出 SLEICL 方法，利用强模型自动合成技能提示（grimoires），以自主提升弱模型性能。"
       links:
-        paper: "https://arxiv.org/abs/2401.03385"
+        article: "https://arxiv.org/abs/2401.03385"
         code: "https://github.com/IAAR-Shanghai/Grimoire"
 
     - title: "UHGEval: Benchmarking the Hallucination of Chinese Large Language Models via Unconstrained Generation"
@@ -298,9 +320,9 @@ projects:
         en: "Architected a highly scalable, open-source Python evaluation framework and released a comprehensive dataset containing 5000+ items to rigorously measure hallucination avoidance in Chinese LLMs."
         zh: "构建高可扩展开源 Python 评测框架，并发布 5000+ 条数据集，系统衡量中文 LLM 的幻觉抑制能力。"
       links:
-        paper: "https://aclanthology.org/2024.acl-long.288/"
+        article: "https://aclanthology.org/2024.acl-long.288/"
         code: "https://github.com/IAAR-Shanghai/UHGEval"
-        dataset: "https://huggingface.co/datasets/Ki-Seki/UHGEvalDataset"
+        artifact: "https://huggingface.co/datasets/Ki-Seki/UHGEvalDataset"
 
 products:
   title: {en: "Personal Products", zh: "个人产品"}

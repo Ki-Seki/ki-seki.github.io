@@ -18,18 +18,12 @@ const BAR = ' <span class="bar">|</span> ';
 // last commit that changed it there.
 const SOURCE = { repo: "Ki-Seki/ki-seki.github.io", path: "static/features/cv/cv.yaml" };
 
-// The icon that stands for each kind of link of a paper.
+// The icon that stands for each kind of link of an entry.
 const LINK_ICON = {
-  paper: "book",
+  article: "book",
   code: "github",
-  dataset: "huggingface",
-  models: "huggingface",
-  models_dataset: "huggingface",
-  dataset_creation: "tools",
-  package: "pypi",
+  artifact: "huggingface",
   website: "globe",
-  game: "gamepad",
-  blog: "pennib",
 };
 
 // ---------------------------------------------------------------- small helpers
