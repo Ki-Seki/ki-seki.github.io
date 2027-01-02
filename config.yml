@@ -97,7 +97,7 @@ params:
   env: production # to enable google analytics, opengraph, twitter-cards and schema.
   description: Elliot Shichao Song's personal blog
   author:
-    - Shichao Song
+    - Elliot Shichao Song
 
   defaultTheme: auto
   disableThemeToggle: false
